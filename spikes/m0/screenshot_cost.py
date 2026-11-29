@@ -22,7 +22,7 @@ LONG_EDGE = 1568
 def measure(box, n):
     cap, scale, png, jpg = [], [], [], []
     sizes = {}
-    with mss.mss() as s:
+    with mss.MSS() as s:
         for _ in range(n):
             t = time.perf_counter()
             raw = s.grab(box)
@@ -50,7 +50,7 @@ def measure(box, n):
 def main():
     dpi_aware()
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 20
-    with mss.mss() as s:
+    with mss.MSS() as s:
         mon = s.monitors[1]
     l, t, r, b = window_rect(ctypes.windll.user32.GetForegroundWindow())
     for label, box in (("screen", mon), ("foreground window",

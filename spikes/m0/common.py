@@ -169,6 +169,6 @@ def crop(rect, path, pad=6):
     l, t, r, b = rect
     box = {"left": int(l) - pad, "top": int(t) - pad,
            "width": max(1, int(r - l) + 2 * pad), "height": max(1, int(b - t) + 2 * pad)}
-    with mss.mss() as s:
+    with mss.MSS() as s:
         img = s.grab(box)
         mss.tools.to_png(img.rgb, img.size, output=str(path))

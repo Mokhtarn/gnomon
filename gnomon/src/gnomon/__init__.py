@@ -1,2 +1,6 @@
+"""Gnomon: a guide that points at controls in any Windows app; you do every action."""
+
+
 def main() -> None:
-    print("Hello from gnomon!")
+    from gnomon.app import main as run
+    run()

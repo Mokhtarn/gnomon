@@ -189,3 +189,15 @@ def main_window_of(exe_names: tuple[str, ...]) -> tuple[int, int, str] | None:
 
 def contains(rect: Rect, x: int, y: int) -> bool:
     return rect[0] <= x < rect[2] and rect[1] <= y < rect[3]
+
+
+def virtual_screen() -> Rect:
+    l, t = user32.GetSystemMetrics(76), user32.GetSystemMetrics(77)
+    return (l, t, l + user32.GetSystemMetrics(78), t + user32.GetSystemMetrics(79))
+
+
+def on_screen(rect: Rect, min_px: int = 4) -> bool:
+    """True if at least a min_px square of rect is on the desktop (minimised windows sit at -32000)."""
+    v = virtual_screen()
+    return (min(rect[2], v[2]) - max(rect[0], v[0]) >= min_px and
+            min(rect[3], v[3]) - max(rect[1], v[1]) >= min_px)

@@ -4,6 +4,7 @@ Everything here is app-neutral. Rectangles are physical screen pixels (l, t, r, 
 """
 from __future__ import annotations
 
+import threading
 import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Literal, Protocol
@@ -25,15 +26,19 @@ class AppInfo:
 
     @property
     def key(self) -> str:
-        """Short app id used by recipes and the adapter registry: "excel", "fl", or the exe stem."""
-        e = self.exe.lower()
-        if e == "excel.exe":
-            return "excel"
-        if e == "winword.exe":
-            return "word"
-        if e.startswith("fl64"):
-            return "fl"
-        return e.rsplit(".", 1)[0]
+        return app_key(self.exe)
+
+
+def app_key(exe: str) -> str:
+    """Short app id used by recipes and the adapter registry: "excel", "fl", or the exe stem."""
+    e = (exe or "").lower()
+    if e == "excel.exe":
+        return "excel"
+    if e == "winword.exe":
+        return "word"
+    if e.startswith("fl64"):
+        return "fl"
+    return e.rsplit(".", 1)[0] or "unknown"
 
 
 @dataclass
@@ -126,6 +131,7 @@ class BaseAdapter:
     def __init__(self) -> None:
         self._subs: list[Callable[[Change], None]] = []
         self._state: dict[str, Value] = {}
+        self._lock = threading.RLock()
 
     def matches(self, app: AppInfo) -> bool:
         return False
@@ -143,7 +149,8 @@ class BaseAdapter:
         return []
 
     def snapshot(self) -> dict[str, Value]:
-        return dict(self._state)
+        with self._lock:
+            return dict(self._state)
 
     def subscribe(self, on_change: Callable[[Change], None]) -> None:
         self._subs.append(on_change)
@@ -160,13 +167,14 @@ class BaseAdapter:
     # helper for subclasses: diff against the last state and publish
     def publish(self, values: dict[str, Value], cause: str, t: float | None = None,
                 removed: list[str] | None = None) -> None:
-        changed = {k: v for k, v in values.items() if self._state.get(k, _MISSING) != v}
-        gone = [k for k in (removed or []) if k in self._state]
-        if not changed and not gone:
-            return
-        self._state.update(changed)
-        for k in gone:
-            self._state.pop(k, None)
+        with self._lock:
+            changed = {k: v for k, v in values.items() if self._state.get(k, _MISSING) != v}
+            gone = [k for k in (removed or []) if k in self._state]
+            if not changed and not gone:
+                return
+            self._state.update(changed)
+            for k in gone:
+                self._state.pop(k, None)
         ch = Change(t=t if t is not None else now(), changed=changed, removed=gone,
                     cause=cause, source=self.name)
         for s in self._subs:

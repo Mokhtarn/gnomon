@@ -1,0 +1,313 @@
+// Gnomon's overlay: one transparent, click-through window over the whole desktop.
+// Everything is drawn here: the soft region glow, the precise ring, the caption card,
+// the amber "something changed" edge, and the task picker. Python flips click-through
+// off only while the cursor is over the card (see stage.py).
+import QtQuick
+
+Item {
+    id: root
+    width: 800; height: 600
+
+    // ── palette ────────────────────────────────────────────────────────────
+    readonly property color accent: "#5B8CFF"
+    readonly property color good: "#34D399"
+    readonly property color amber: "#FFA62B"
+    readonly property color cardBg: "#EE18181B"
+    readonly property color cardLine: "#26FFFFFF"
+    readonly property color ink: "#F4F4F5"
+    readonly property color inkDim: "#A1A1AA"
+    readonly property string face: "Segoe UI Variable Display, Segoe UI"
+    readonly property real k: stage.scale            // DPI scale (1.0 at 96 dpi)
+
+    property var v: stage.view
+    property string mode: v.mode || "idle"
+    property bool hasTask: mode === "step" || mode === "done" || mode === "notice"
+    property bool away: !!v.away
+    property var ringR: (mode === "step" && v.ring) ? v.ring : null      // [l, t, r, b], window coords
+    property var regionR: (mode === "step" && v.region) ? v.region : null
+    property var anchorR: ringR || regionR
+
+    // card geometry, read by Python for the click-through hit test
+    property rect cardRect: Qt.rect(card.x, card.y, card.width, card.height)
+    property bool cardShown: card.opacity > 0.05
+
+    // ── region glow: "it's around here" ────────────────────────────────────
+    Item {
+        id: glow
+        property var r: root.regionR
+        visible: opacity > 0.01
+        opacity: (r && !root.away) ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        x: r ? r[0] - 8 * k : x
+        y: r ? r[1] - 8 * k : y
+        width: r ? r[2] - r[0] + 16 * k : width
+        height: r ? r[3] - r[1] + 16 * k : height
+        Behavior on x { SpringAnimation { spring: 4.5; damping: 0.42; epsilon: 0.3 } }
+        Behavior on y { SpringAnimation { spring: 4.5; damping: 0.42; epsilon: 0.3 } }
+        Behavior on width { SpringAnimation { spring: 4.5; damping: 0.42; epsilon: 0.3 } }
+        Behavior on height { SpringAnimation { spring: 4.5; damping: 0.42; epsilon: 0.3 } }
+        Rectangle {
+            id: glowFill
+            anchors.fill: parent
+            radius: 14 * k
+            color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.07)
+            border.width: 2 * k
+            border.color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.45)
+            // breathe while it's the only hint; settle once the precise ring is there
+            SequentialAnimation on opacity {
+                running: glow.visible && root.ringR === null
+                loops: Animation.Infinite
+                NumberAnimation { to: 0.5; duration: 1100; easing.type: Easing.InOutSine }
+                NumberAnimation { to: 1.0; duration: 1100; easing.type: Easing.InOutSine }
+            }
+        }
+    }
+
+    // ── the ring: "exactly here" ───────────────────────────────────────────
+    Item {
+        id: ring
+        property var r: root.ringR
+        property bool on: !!root.v.on_target
+        property real pad: 6 * k
+        property bool fly: false            // spring only once placed; first placement starts from the region
+        visible: opacity > 0.01
+        opacity: (r && !root.away) ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+
+        Behavior on x { enabled: ring.fly; SpringAnimation { spring: 5.2; damping: 0.36; epsilon: 0.25 } }
+        Behavior on y { enabled: ring.fly; SpringAnimation { spring: 5.2; damping: 0.36; epsilon: 0.25 } }
+        Behavior on width { enabled: ring.fly; SpringAnimation { spring: 5.2; damping: 0.36; epsilon: 0.25 } }
+        Behavior on height { enabled: ring.fly; SpringAnimation { spring: 5.2; damping: 0.36; epsilon: 0.25 } }
+
+        function place() {
+            if (!r) { fly = false; return }
+            if (!fly) {
+                // enter from the region if there is one, else from a slightly larger ring
+                var s = root.regionR
+                if (s) { x = s[0]; y = s[1]; width = s[2] - s[0]; height = s[3] - s[1] }
+                else {
+                    var cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2
+                    var w = (r[2] - r[0]) * 1.9 + 40 * k, h = (r[3] - r[1]) * 1.9 + 40 * k
+                    x = cx - w / 2; y = cy - h / 2; width = w; height = h
+                }
+                fly = true
+            }
+            x = r[0] - pad; y = r[1] - pad
+            width = r[2] - r[0] + 2 * pad; height = r[3] - r[1] + 2 * pad
+        }
+        onRChanged: place()
+
+        // outer halo
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -6 * k
+            radius: Math.min(height / 2, 16 * k)
+            color: "transparent"
+            border.width: 6 * k
+            border.color: Qt.rgba(halo.c.r, halo.c.g, halo.c.b, 0.16)
+            id: halo
+            property color c: ring.on ? root.good : root.accent
+        }
+        // the ring itself
+        Rectangle {
+            id: band
+            anchors.fill: parent
+            radius: Math.min(height / 2, 11 * k)
+            color: ring.on ? Qt.rgba(root.good.r, root.good.g, root.good.b, 0.08) : "transparent"
+            border.width: (ring.on ? 3.5 : 2.5) * k
+            border.color: ring.on ? root.good : root.accent
+            Behavior on border.color { ColorAnimation { duration: 140 } }
+            Behavior on color { ColorAnimation { duration: 140 } }
+        }
+        // breathing: alive while waiting, still once the pointer is on it
+        SequentialAnimation on scale {
+            running: ring.r !== null && !ring.on && !root.away
+            loops: Animation.Infinite
+            NumberAnimation { to: 1.045; duration: 900; easing.type: Easing.InOutSine }
+            NumberAnimation { to: 1.0; duration: 900; easing.type: Easing.InOutSine }
+        }
+        transformOrigin: Item.Center
+    }
+    Connections {
+        target: root
+        function onRingRChanged() { if (!root.ringR) ring.fly = false }
+    }
+
+    // ── amber edge: something changed that the plan didn't expect ──────────
+    Item {
+        anchors.fill: parent
+        visible: opacity > 0.01
+        opacity: (!!root.v.amber && root.mode === "step") ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.InOutSine } }
+        Rectangle {
+            anchors.fill: parent
+            color: "transparent"
+            border.width: 5 * k
+            border.color: root.amber
+            SequentialAnimation on opacity {
+                running: parent.visible
+                loops: Animation.Infinite
+                NumberAnimation { to: 0.2; duration: 1400; easing.type: Easing.InOutSine }
+                NumberAnimation { to: 0.6; duration: 1400; easing.type: Easing.InOutSine }
+            }
+        }
+    }
+
+    // ── the card: caption, why, steps, correction, controls ────────────────
+    Rectangle {
+        id: card
+        property bool picker: root.mode === "picker"
+        property real gap: 18 * k
+        width: Math.max(300 * k, Math.min(440 * k, col.implicitWidth + 36 * k))
+        height: col.implicitHeight + 30 * k
+        radius: 16 * k
+        color: root.cardBg
+        border.width: 1
+        border.color: root.v.amber ? Qt.rgba(root.amber.r, root.amber.g, root.amber.b, 0.55) : root.cardLine
+        visible: opacity > 0.01
+        opacity: (picker || root.hasTask) ? (root.away ? 0.0 : 1.0) : 0.0
+        Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+
+        // placement: beside the target if there's room, else below or above; otherwise bottom centre
+        property var place: {
+            var W = root.width, H = root.height, w = width, h = height, a = root.anchorR, g = gap
+            if (picker || !a) return [(W - w) / 2, H - h - 96 * k]
+            var right = a[2] + g, left = a[0] - g - w, below = a[3] + g, above = a[1] - g - h
+            var midY = Math.max(16 * k, Math.min(H - h - 16 * k, (a[1] + a[3]) / 2 - h / 2))
+            var midX = Math.max(16 * k, Math.min(W - w - 16 * k, (a[0] + a[2]) / 2 - w / 2))
+            if (a[2] - a[0] < W * 0.45) {
+                if (right + w < W - 16 * k) return [right, midY]
+                if (left > 16 * k) return [left, midY]
+            }
+            if (below + h < H - 56 * k) return [midX, below]
+            if (above > 16 * k) return [midX, above]
+            return [(W - w) / 2, H - h - 96 * k]
+        }
+        x: place[0]; y: place[1]
+        Behavior on x { SpringAnimation { spring: 3.6; damping: 0.42; epsilon: 0.3 } }
+        Behavior on y { SpringAnimation { spring: 3.6; damping: 0.42; epsilon: 0.3 } }
+
+        // a soft slide each time the step changes
+        property int stepNo: root.v.step === undefined ? -1 : root.v.step
+        onStepNoChanged: bump.restart()
+        transform: Translate { id: nudge; y: 0 }
+        SequentialAnimation {
+            id: bump
+            NumberAnimation { target: nudge; property: "y"; to: 6 * k; duration: 1 }
+            NumberAnimation { target: nudge; property: "y"; to: 0; duration: 260; easing.type: Easing.OutBack }
+        }
+
+        Column {
+            id: col
+            x: 18 * k; y: 15 * k
+            spacing: 6 * k
+            width: card.width - 36 * k
+
+            // header: step dots + title + close
+            Item {
+                width: parent.width; height: 16 * k
+                Row {
+                    id: dots
+                    visible: root.mode === "step" || root.mode === "done"
+                    spacing: 5 * k
+                    anchors.verticalCenter: parent.verticalCenter
+                    Repeater {
+                        model: root.v.total || 0
+                        Rectangle {
+                            width: (index === root.v.step ? 16 : 6) * k; height: 6 * k; radius: 3 * k
+                            color: root.mode === "done" || index < root.v.step ? root.inkDim
+                                 : index === root.v.step ? (root.v.amber ? root.amber : root.accent) : "#3F3F46"
+                            Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                            Behavior on color { ColorAnimation { duration: 200 } }
+                        }
+                    }
+                }
+                Text {
+                    anchors.left: dots.visible ? dots.right : parent.left
+                    anchors.leftMargin: dots.visible ? 10 * k : 0
+                    anchors.right: closeBtn.left; anchors.rightMargin: 8 * k
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: card.picker ? "Gnomon" : (root.v.title || "")
+                    color: root.inkDim; font.family: root.face; font.pixelSize: 12 * k
+                    elide: Text.ElideRight
+                }
+                Text {
+                    id: closeBtn
+                    anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                    text: "✕"; color: closeArea.containsMouse ? root.ink : root.inkDim
+                    font.pixelSize: 12 * k
+                    MouseArea {
+                        id: closeArea; anchors.fill: parent; anchors.margins: -8 * k
+                        hoverEnabled: true
+                        onClicked: (card.picker || root.mode === "notice") ? stage.closePicker() : stage.stop()
+                    }
+                }
+            }
+
+            // caption
+            Text {
+                visible: !card.picker
+                width: parent.width
+                text: root.v.caption || ""
+                color: root.ink; font.family: root.face; font.pixelSize: 19 * k; font.weight: Font.DemiBold
+                wrapMode: Text.WordWrap
+            }
+            // why
+            Text {
+                visible: !card.picker && text !== ""
+                width: parent.width
+                text: root.v.why || ""
+                color: root.inkDim; font.family: root.face; font.pixelSize: 13 * k
+                wrapMode: Text.WordWrap
+            }
+            // known-mistake correction
+            Text {
+                visible: !card.picker && !!root.v.message
+                width: parent.width
+                text: root.v.message || ""
+                color: root.amber; font.family: root.face; font.pixelSize: 13.5 * k; font.weight: Font.Medium
+                wrapMode: Text.WordWrap
+            }
+            // detour: quiet, never pushy
+            Row {
+                visible: !card.picker && !!root.v.amber && root.mode === "step"
+                spacing: 10 * k
+                topPadding: 4 * k
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Something changed."
+                    color: root.inkDim; font.family: root.face; font.pixelSize: 13 * k
+                }
+                Rectangle {
+                    width: resumeText.implicitWidth + 24 * k; height: 28 * k; radius: 14 * k
+                    color: resumeArea.containsMouse ? Qt.lighter(root.amber, 1.08) : root.amber
+                    Text {
+                        id: resumeText; anchors.centerIn: parent
+                        text: "Resume"; color: "#1A1205"
+                        font.family: root.face; font.pixelSize: 13 * k; font.weight: Font.DemiBold
+                    }
+                    MouseArea { id: resumeArea; anchors.fill: parent; hoverEnabled: true; onClicked: stage.resume() }
+                }
+            }
+
+            // picker
+            Repeater {
+                model: card.picker ? stage.tasks : []
+                Rectangle {
+                    width: col.width; height: 52 * k; radius: 11 * k
+                    property bool ok: modelData.ready
+                    color: taskArea.containsMouse && ok ? "#2A2A31" : "#202026"
+                    border.width: 1; border.color: root.cardLine
+                    opacity: ok ? 1 : 0.5
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: 14 * k; spacing: 2 * k
+                        Text { text: modelData.title; color: root.ink; font.family: root.face; font.pixelSize: 15 * k; font.weight: Font.DemiBold }
+                        Text { text: modelData.note; color: root.inkDim; font.family: root.face; font.pixelSize: 12 * k }
+                    }
+                    MouseArea { id: taskArea; anchors.fill: parent; hoverEnabled: true; enabled: parent.ok; onClicked: stage.pick(modelData.id) }
+                }
+            }
+        }
+    }
+}

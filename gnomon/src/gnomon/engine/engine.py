@@ -38,6 +38,7 @@ class LocatorLike(Protocol):
     def request(self, seq: int, target: Target, app: str) -> None: ...
     def cancel(self) -> None: ...
     def confirm(self, target: Target, app: str, hover_rect) -> None: ...
+    def hovered(self, target: Target, label: str | None, matches: bool) -> None: ...
 
 
 _FIELD = re.compile(r"\{([A-Za-z_][\w.]*)\}")
@@ -163,6 +164,13 @@ class Engine:
         if self.recipe:
             self._rec("task_stop", recipe=self.recipe.id, at_step=self.pos)
         self._idle()
+
+    def on_reset(self) -> None:
+        """New app, new adapters: forget the old state."""
+        self.state.clear()
+
+    def on_refresh(self) -> None:
+        self._push()
 
     def on_resume(self) -> None:
         if self.mode != "step":
@@ -337,7 +345,10 @@ class Engine:
 
     def _hover(self) -> bool:
         tgt = self.target()
-        on = bool(tgt and tgt.hover_matches(self.state.get("hover.label")))
+        label = self.state.get("hover.label")
+        on = bool(tgt and tgt.hover_matches(label))
+        if tgt and self.locator:
+            self.locator.hovered(tgt, label, on)
         if on != self.on_target:
             self.on_target = on
             if on and self.locator:

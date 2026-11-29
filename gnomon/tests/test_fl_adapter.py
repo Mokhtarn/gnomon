@@ -1,0 +1,59 @@
+"""The FL adapter's MIDI side without FL: synthetic SysEx frames, as the probe sends them."""
+import json
+
+import mido
+
+from gnomon.adapters.fl.mapping import map_record
+from gnomon.adapters.fl.script import FlScriptAdapter
+
+
+def frames(rec, channel=0, msg_id=5, chunk=900):
+    data = json.dumps(rec).encode("ascii")
+    parts = [data[i:i + chunk] for i in range(0, len(data), chunk)] or [b""]
+    return [mido.Message("sysex", data=(0x7D, 0x47, 0x7F, channel, msg_id, i, len(parts)) + tuple(p))
+            for i, p in enumerate(parts)]
+
+
+def test_reassembles_and_maps_state():
+    a = FlScriptAdapter()
+    got = []
+    a.subscribe(got.append)
+    rec = {"t": 1, "src": "fl", "kind": "state", "cause": "idle",
+           "changed": {"mixer_sel": 1, "mixer_sel_name": "Insert 1", "hint": "Effect slot 1",
+                       "mixer_sel_slots": ["Fruity Reeverb 2"] + [None] * 9,
+                       "reverb_params": {"Wet level": 0.4, "Decay time": 0.07},
+                       "form": "Fruity Reeverb 2 (Insert 1)"}, "removed": []}
+    for f in frames(rec, chunk=60):                    # force a multi-part message
+        a._on_midi(f)
+    assert len(got) == 1
+    s = a.snapshot()
+    assert s["mixer.selected"] == 1 and s["hover.label"] == "Effect slot 1"
+    assert s["mixer.slots_used"] == 1 and s["reverb.param.Wet level"] == 0.4
+    assert s["view.caption"] == "Fruity Reeverb 2 (Insert 1)"
+
+
+def test_pong_on_reply_channel_and_garbage_ignored():
+    a = FlScriptAdapter()
+    for f in frames({"kind": "pong", "seq": 3}, channel=1):
+        a._on_midi(f)
+    assert a._pong.is_set()
+    a._on_midi(mido.Message("sysex", data=(0x7D, 0x47, 0x7F, 0, 9, 1, 2) + tuple(b"xx")))   # part 1 without part 0
+    a._on_midi(mido.Message("note_on", note=60))
+    assert a.snapshot() == {}
+
+
+def test_reverb_params_removed_when_reverb_goes():
+    cur = {}
+    ch, gone = map_record({"kind": "state", "changed": {"reverb_params": {"Wet level": 0.4}}, "removed": []}, cur)
+    cur.update(ch)
+    ch, gone = map_record({"kind": "state", "changed": {}, "removed": ["reverb_params"]}, cur)
+    assert gone == ["reverb.param.Wet level"]
+
+
+def test_channel_names_track_replacement_not_selection():
+    cur = {"channel.names": ["Sampler", "Grand Piano"], "channel.selected": 0, "channel.selected_name": "Sampler"}
+    ch, _ = map_record({"kind": "state", "changed": {"chan_sel": 1, "chan_sel_name": "Grand Piano"}, "removed": []}, cur)
+    assert "channel.names" not in ch                                    # just selecting another channel
+    cur.update(ch)
+    ch, _ = map_record({"kind": "state", "changed": {"chan_sel_name": "Volt CleanCrash 05"}, "removed": []}, cur)
+    assert ch["channel.names"] == ["Sampler", "Volt CleanCrash 05"]     # same index, new sample

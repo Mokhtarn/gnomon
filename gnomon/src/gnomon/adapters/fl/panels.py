@@ -1,0 +1,129 @@
+"""FL's panels as Windows sees them: rectangles for region pointing, and "is a menu open".
+
+Windows can't see inside FL's panels (Milestone 0), but the panels themselves are real
+windows with readable class names, so this adapter answers `locate` with *regions*:
+
+  within: toolbar            FL's top toolbars
+          mixer              the Mixer window (TFXForm)
+          mixer.strips       the Mixer's track strips (its widest inner panel)
+          mixer.slots        the effect-slot column (its right-most inner panel)
+          menu               the open popup menu (the largest one, e.g. the plugin list)
+          plugin:<name>      a plugin window whose caption contains <name>
+
+Keys (exact):
+  menu.open                  an FL popup menu is open
+"""
+from __future__ import annotations
+
+import threading
+
+from gnomon.core.types import AppInfo, BaseAdapter, Capabilities, Health, KeySpec, Location, Target, now
+from gnomon.platform import win
+from gnomon.platform.winevents import DESTROY, HIDE, SHOW, WinEvents
+
+POPUP = "TQuickPopupMenuWindow"
+_PRIVATE = str.maketrans("", "", "")
+
+
+def _union(rects):
+    rects = list(rects)
+    if not rects:
+        return None
+    return (min(r[0] for r in rects), min(r[1] for r in rects), max(r[2] for r in rects), max(r[3] for r in rects))
+
+
+def _area(r):
+    return max(0, r[2] - r[0]) * max(0, r[3] - r[1])
+
+
+class FlPanelsAdapter(BaseAdapter):
+    name = "fl.panels"
+    capabilities = Capabilities(state=True, locate="region", locate_ms=2, event_ms=1)
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.app: AppInfo | None = None
+        self._popups: set[int] = set()
+        self._poll: threading.Timer | None = None
+
+    def matches(self, app: AppInfo) -> bool:
+        return app.key == "fl"
+
+    def start(self, app: AppInfo) -> Health:
+        self.app = app
+        self._popups = {w.hwnd for w in win.all_windows(app.pid) if w.cls == POPUP and _area(w.rect) > 0}
+        self.publish({"menu.open": bool(self._popups)}, "start")
+        WinEvents.get().add(self._on_event)
+        return Health()
+
+    def stop(self) -> None:
+        WinEvents.get().remove(self._on_event)
+        if self._poll:
+            self._poll.cancel()
+
+    def describe(self) -> list[KeySpec]:
+        return [KeySpec("menu.open", "bool", "an FL popup menu is open")]
+
+    # FL doesn't always send a hide event when a menu closes (seen in M0), so while a
+    # menu is open we also poll its visibility every 50 ms.
+    def _on_event(self, event: int, hwnd: int, t: float) -> None:
+        if self.app is None:
+            return
+        if event == SHOW and win.class_of(hwnd) == POPUP and win.pid_of(hwnd) == self.app.pid:
+            self._popups.add(hwnd)
+            self.publish({"menu.open": True}, "event:show", t)
+            self._schedule()
+        elif event in (HIDE, DESTROY) and hwnd in self._popups:
+            self._check(t, "event:hide")
+
+    def _check(self, t: float, cause: str) -> None:
+        self._popups = {h for h in self._popups
+                        if win.user32.IsWindow(h) and win.user32.IsWindowVisible(h) and _area(win.rect_of(h)) > 0}
+        self.publish({"menu.open": bool(self._popups)}, cause, t)
+
+    def _schedule(self) -> None:
+        if self._poll and self._poll.is_alive():
+            return
+
+        def tick():
+            self._check(now(), "poll")
+            self._poll = None
+            if self._popups:
+                self._schedule()
+        self._poll = threading.Timer(0.05, tick)
+        self._poll.daemon = True
+        self._poll.start()
+
+    # ── regions ─────────────────────────────────────────────────────────────
+    def locate(self, target: Target) -> Location | None:
+        if self.app is None or not target.within:
+            return None
+        ws = win.all_windows(self.app.pid)
+        within = target.within
+        rect = None
+        mixer = next((w for w in ws if w.cls == "TFXForm" and _area(w.rect) > 0), None)
+        if within == "toolbar":
+            main = next((w for w in ws if w.cls == "TFruityLoopsMainForm"), None)
+            if main:
+                rect = _union(w.rect for w in ws if w.cls == "TQuickControlBar" and w.parent == main.hwnd
+                              and _area(w.rect) > 0 and w.rect[1] <= main.rect[1] + 120)
+        elif within == "mixer" and mixer:
+            rect = mixer.rect
+        elif within in ("mixer.strips", "mixer.slots") and mixer:
+            inner = [w for w in ws if w.cls == "TVectorPanel" and w.parent == mixer.hwnd and _area(w.rect) > 0]
+            if inner:
+                pick = (max(inner, key=lambda w: w.size[0]) if within == "mixer.strips"
+                        else max(inner, key=lambda w: w.rect[0]))
+                rect = pick.rect
+        elif within == "menu":
+            pops = [w for w in ws if w.cls == POPUP and _area(w.rect) > 0]
+            if pops:
+                rect = max(pops, key=lambda w: _area(w.rect)).rect
+        elif within.startswith("plugin:"):
+            name = within.split(":", 1)[1].lower()
+            hits = [w for w in ws if w.cls == "TPluginForm" and name in w.title.translate(_PRIVATE).lower()]
+            if hits:
+                rect = hits[0].rect
+        if rect is None or _area(rect) == 0 or not win.on_screen(rect):
+            return None
+        return Location(rect=rect, precision="region", confidence=0.9, source=self.name)

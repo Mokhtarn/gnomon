@@ -5,3 +5,4 @@ __pycache__/
 .pytest_cache/
 # measurement output: kept locally, summarised in research/m0-findings.md
 spikes/**/runs/
+gnomon/runs/

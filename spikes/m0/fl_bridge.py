@@ -57,7 +57,8 @@ def main():
                     continue
                 partial[key][part] = payload
                 if len(partial[key]) == parts:
-                    line = b"".join(partial.pop(key)[i] for i in range(parts))
+                    got = partial.pop(key)            # pop once: popping inside the generator broke multi-part lines
+                    line = b"".join(got[i] for i in range(parts))
                     try:
                         json.loads(line)
                     except ValueError:

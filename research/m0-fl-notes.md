@@ -14,3 +14,12 @@
 - Hint bar is specific: control names ("View mixer", "Arm disk recording", "Swap left & right channels", "Insert 4"), values ("Volume: 100% 0.0dB 1.00", "Panning: Centered"), playlist positions ("7:04:18" = bar:step:tick), even file targets ("Record to: Project_4_...Insert 1.wav").
 - Popup menus are visible only as a window event (TQuickPopupMenuWindow show/hide), not their contents.
 - **Gnomon-relevant:** the user hunted for the effect slots for ~40 s, clicking the Insert 1 strip (polarity, swap, disk-record arm) — never hovered the slot column (no slot hint). The hint stream alone shows they were in the wrong area: a strong case for the hover check + "you're on X, the target is over there".
+
+## Run `shortcuts` (task completed: Reeverb on Insert 1 slot 1, Wet + Decay moved)
+- User found the slots once told "far right of the mixer"; added Reeverb via the slot's menu (not a browser drag).
+- Slot hover hints: "FX slot 1 options" (the small arrow), "Effect slot 1" (the slot), "Mix level: 100%" → slot-level hover check works.
+- Plugin insertion seen: 200 ms after the menu-pick click, one state record has focused plugin "Fruity Reeverb 2", mixer_sel_slots[0] = "Fruity Reeverb 2", reverb_slot 0 and all its params. The plugin window shows as `TPluginForm 'Fruity Reeverb 2 (Insert 1)'`.
+- Plugin hover hints carry name + live value: "Wet level: 50%", "Decay time: 1.5sec", "Room size: 50", "Predelay: 0ms".
+- Knob drags stream param values at the idle rate (~17/s): e.g. Decay time 0.0704 → 0.0 → 0.427 over ~1 s. First value change 160–240 ms after mouse-down (drag threshold). "Wet level 50% → 91%" visible in the hint too.
+- F9 key seen by the keyboard hook; FL state follows within ~60 ms (mixer focus, then mixer hidden: `visible` drops "mixer", TFXForm hide).
+- Popup menus (slot menu) again only as an opaque window.

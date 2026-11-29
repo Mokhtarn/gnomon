@@ -15,7 +15,6 @@ import time
 
 import pythoncom
 import win32com.client
-from win32com.client import VARIANT
 
 from common import ClickRecorder, crop, dpi_aware, run_dir, save_json, stats_ms
 
@@ -159,12 +158,12 @@ def word(seconds):
     win = wd.ActiveWindow
     rects = {}
     for label, rng in (("selection", wd.Selection.Range), ("first_paragraph", doc.Paragraphs(1).Range)):
-        l, t, w, h = (VARIANT(pythoncom.VT_BYREF | pythoncom.VT_I4, 0) for _ in range(4))
         t0 = time.perf_counter()
         try:
-            win.GetPoint(l, t, w, h, rng)
-            r = (l.value, t.value, l.value + w.value, t.value + h.value)
-        except pythoncom.com_error as e:
+            # typed (makepy) wrapper returns the four [in, out] ints as a tuple
+            l, t, w, h = win.GetPoint(0, 0, 0, 0, rng)
+            r = (l, t, l + w, t + h)
+        except (pythoncom.com_error, TypeError, ValueError) as e:
             r = None
             print(f"{label}: GetPoint failed: {e}")
         ms = round((time.perf_counter() - t0) * 1000, 2)

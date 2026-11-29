@@ -23,9 +23,11 @@ HEAD = [0x7D, 0x47]          # mido adds F0 / F7
 
 
 def open_out():
-    names = [n for n in mido.get_output_names() if n.lower().startswith("gnomon")]
+    outs = mido.get_output_names()
+    names = ([n for n in outs if n.lower().startswith("gnomon")]
+             or [n for n in outs if n.lower().startswith("loopmidi")])
     if not names:
-        sys.exit(f"No 'Gnomon' MIDI output. Outputs: {mido.get_output_names()}  (create the port in loopMIDI)")
+        sys.exit(f"No loopMIDI output. Outputs: {outs}  (create a port in loopMIDI)")
     return mido.open_output(names[0])
 
 

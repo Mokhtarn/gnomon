@@ -12,6 +12,7 @@ import sys
 
 sys.coinit_flags = 0   # COINIT_MULTITHREADED: UIA events arrive on UIA's own threads, no message pump
 
+import os
 import time
 from collections import Counter, defaultdict
 
@@ -135,8 +136,10 @@ def cmd_tree(app, label):
 def cmd_hover(app, label):
     out = run_dir("uia", f"{app}_{label}")
     win = main_window(app)
-    print(f"Switch to {app} now and leave the mouse still. Starting in 3 s...")
-    time.sleep(3)
+    delay = float(os.environ.get("GNOMON_DELAY", "3"))
+    if delay:
+        print(f"Switch to {app} now and leave the mouse still. Starting in {delay:g} s...")
+        time.sleep(delay)
     l, t, r, b = win["rect"]
     pts = [(int(l + (r - l) * (i + 0.5) / 20), int(t + (b - t) * (j + 0.5) / 12))
            for j in range(12) for i in range(20)]
@@ -219,9 +222,15 @@ def cmd_events(app, seconds):
     clicks = ClickRecorder()
     log = []
     h = Handler(clicks, log)
-    for ev in EVENT_NAMES:
-        uia.AddAutomationEventHandler(ev, root, U.TreeScope_Subtree, cr, h)
+    subscribed = []
+    for ev, name in EVENT_NAMES.items():
+        try:
+            uia.AddAutomationEventHandler(ev, root, U.TreeScope_Subtree, cr, h)
+            subscribed.append(name)
+        except comtypes.COMError as e:
+            print(f"cannot subscribe to {name}: {e}")
     uia.AddFocusChangedEventHandler(cr, h)
+    print(f"subscribed: {subscribed} + focus")
     print(f"Recording UIA events from {app} for {seconds} s. Click through ribbon tabs, buttons, "
           f"menus and a dialog.\n{'event':<16} {'delay':>10}  {'type':<12} name")
     try:

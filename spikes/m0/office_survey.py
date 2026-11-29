@@ -38,11 +38,15 @@ def time_reads(fn, n=50):
     return stats_ms(samples), last
 
 
-def pump(seconds, clicks, log):
+def pump(seconds, clicks, log, tick=None, tick_every=0.05):
     end = time.perf_counter() + seconds
+    next_tick = 0.0
     try:
         while time.perf_counter() < end:
             pythoncom.PumpWaitingMessages()
+            if tick and time.perf_counter() >= next_tick:
+                next_tick = time.perf_counter() + tick_every
+                tick()
             time.sleep(0.001)
     except KeyboardInterrupt:
         pass
@@ -176,19 +180,44 @@ def word(seconds):
     record = make_recorder(clicks, log)
 
     class Events:
+        # Word passes raw IDispatch objects to event handlers: wrap before use
         def OnWindowSelectionChange(self, sel):
-            record("window_selection_change", f"{sel.Start}-{sel.End}")
+            sel = win32com.client.Dispatch(sel)
+            style = sel.Style
+            record("window_selection_change",
+                   f"{sel.Start}-{sel.End} style={style.NameLocal if style is not None else None}")
 
         def OnDocumentChange(self):
             record("document_change")   # fires on switching documents, not on edits
 
         def OnWindowActivate(self, d, w):
-            record("window_activate", d.Name)
+            record("window_activate", win32com.client.Dispatch(d).Name)
 
     win32com.client.WithEvents(wd, Events)
-    print(f"\nListening to Word events for {seconds} s: click in the text, select words, type, "
-          f"apply a style. (Word has no 'content changed' event; edits will only show as selection moves.)")
-    ev = pump(seconds, clicks, log)
+
+    # Word has no "content changed" event, so edits are found by polling cheap state every 50 ms
+    last = {}
+    poll_cost = []
+
+    def poll():
+        t = time.perf_counter()
+        try:
+            # document-level reads only: touching wd.Selection here makes Word fire
+            # WindowSelectionChange on every poll (seen in testing); style comes from that event
+            now = {"doc_end": doc.Content.End, "tables": doc.Tables.Count,
+                   "saved": doc.Saved}
+        except pythoncom.com_error:
+            return                       # Word busy (dialog open): skip this tick
+        poll_cost.append(time.perf_counter() - t)
+        if last and now != last:
+            changed = {k: v for k, v in now.items() if last.get(k) != v}
+            record("poll_change", str(changed))
+        last.update(now)
+
+    print(f"\nListening to Word events for {seconds} s, plus a 50 ms poll for edits: "
+          f"click in the text, select words, type, apply a style.")
+    ev = pump(seconds, clicks, log, tick=poll)
+    ev["poll_cost_ms"] = stats_ms(poll_cost)
     save_json(out / f"word_{stamp}.json", {"state_read_ms": read_ms, "state": state,
                                           "rects": rects, "events": ev, "log": log})
     print(f"\n{ev}")

@@ -1,0 +1,241 @@
+# name=Gnomon Probe
+# url=
+"""Gnomon watcher probe: reports FL Studio state changes to the Gnomon listener.
+
+Read-only: it never changes the project. Each state change is sent as one
+JSON line over UDP to 127.0.0.1:47800. If sockets are unavailable inside FL,
+lines are appended to %TEMP%\\gnomon_probe.jsonl instead, and failing that
+they are printed to View > Script output.
+
+Every API call goes through _api(), so a missing or renamed function is
+reported once as an "api_error" instead of breaking the script. That makes
+this probe double as a check of which API functions this FL version has.
+"""
+import midi
+import ui
+import mixer
+import channels
+import plugins
+import transport
+
+try:
+    import time
+    _now = time.time
+except Exception:
+    _now = None
+
+try:
+    import json
+    _dumps = json.dumps
+except Exception:
+    _dumps = repr
+
+PORT = 47800
+SNAPSHOT_EVERY_S = 0.03       # idle snapshots are throttled to ~33 Hz
+SLOTS = 10                    # mixer effect slots per track
+MAX_PARAMS = 24               # params read from a focused reverb plugin
+
+_MODULES = {"ui": ui, "mixer": mixer, "channels": channels,
+            "plugins": plugins, "transport": transport}
+_WINDOWS = [(name, getattr(midi, attr)) for name, attr in (
+    ("mixer", "widMixer"), ("channel_rack", "widChannelRack"),
+    ("playlist", "widPlaylist"), ("piano_roll", "widPianoRoll"),
+    ("browser", "widBrowser"), ("plugin", "widPlugin"),
+    ("plugin_effect", "widPluginEffect"),
+    ("plugin_generator", "widPluginGenerator"),
+) if hasattr(midi, attr)]
+_FLAGS = sorted((getattr(midi, n), n) for n in dir(midi)
+                if n.startswith("HW_Dirty_") or n == "HW_ChannelEvent")
+
+_sock = None
+_file_path = None
+_api_errors = set()
+_last = {}
+_last_snap_t = 0.0
+_idle_count = 0
+_idle_window_t = 0.0
+
+
+# ── output ───────────────────────────────────────────────────────────────────
+
+def _open_sinks():
+    global _sock, _file_path
+    try:
+        import socket
+        _sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        return "udp"
+    except Exception as e:
+        print("Gnomon Probe: no sockets (%r), trying file" % (e,))
+    try:
+        import os
+        _file_path = os.path.join(os.environ.get("TEMP", "."), "gnomon_probe.jsonl")
+        with open(_file_path, "a", encoding="utf-8"):
+            pass
+        return "file"
+    except Exception as e:
+        _file_path = None
+        print("Gnomon Probe: no file access (%r), printing only" % (e,))
+        return "print"
+
+
+def _send(kind, **data):
+    rec = {"t": _now() if _now else None, "src": "fl", "kind": kind}
+    rec.update(data)
+    try:
+        line = _dumps(rec)
+    except Exception:
+        line = repr(rec)
+    if _sock is not None:
+        try:
+            _sock.sendto(line.encode("utf-8"), ("127.0.0.1", PORT))
+            return
+        except Exception:
+            pass
+    if _file_path is not None:
+        try:
+            with open(_file_path, "a", encoding="utf-8") as f:
+                f.write(line + "\n")
+            return
+        except Exception:
+            pass
+    print(line)
+
+
+def _api(mod, fn, *args):
+    name = mod + "." + fn
+    try:
+        return getattr(_MODULES[mod], fn)(*args)
+    except Exception as e:
+        if name not in _api_errors:
+            _api_errors.add(name)
+            _send("api_error", api=name, error=repr(e))
+        return None
+
+
+# ── state ────────────────────────────────────────────────────────────────────
+
+def _slot_names(track):
+    names = []
+    for s in range(SLOTS):
+        if _api("plugins", "isValid", track, s):
+            names.append(_api("plugins", "getPluginName", track, s))
+        else:
+            names.append(None)
+    return names
+
+
+def _params(track, slot):
+    count = _api("plugins", "getParamCount", track, slot) or 0
+    out = {}
+    for p in range(min(count, MAX_PARAMS)):
+        name = _api("plugins", "getParamName", p, track, slot)
+        value = _api("plugins", "getParamValue", p, track, slot)
+        if name:
+            out[name] = round(value, 4) if isinstance(value, float) else value
+    return out
+
+
+def _snapshot():
+    snap = {}
+    snap["focused"] = [n for n, w in _WINDOWS if _api("ui", "getFocused", w)]
+    snap["visible"] = [n for n, w in _WINDOWS if _api("ui", "getVisible", w)]
+    snap["form"] = _api("ui", "getFocusedFormCaption")
+    snap["focused_plugin"] = _api("ui", "getFocusedPluginName")
+
+    track = _api("mixer", "trackNumber")
+    snap["mixer_sel"] = track
+    if isinstance(track, int) and track >= 0:
+        snap["mixer_sel_name"] = _api("mixer", "getTrackName", track)
+        slots = _slot_names(track)
+        snap["mixer_sel_slots"] = slots
+        for s, name in enumerate(slots):
+            if name and "reeverb" in name.lower():
+                snap["reverb_slot"] = s
+                snap["reverb_params"] = _params(track, s)
+                break
+
+    chan = _api("channels", "selectedChannel")
+    snap["chan_sel"] = chan
+    if isinstance(chan, int) and chan >= 0:
+        snap["chan_sel_name"] = _api("channels", "getChannelName", chan)
+        snap["chan_sel_fx"] = _api("channels", "getTargetFxTrack", chan)
+
+    snap["playing"] = _api("transport", "isPlaying")
+    return snap
+
+
+def _check(cause):
+    global _last
+    snap = _snapshot()
+    changed = {k: v for k, v in snap.items() if _last.get(k) != v}
+    gone = [k for k in _last if k not in snap]
+    if changed or gone:
+        _send("state", cause=cause, changed=changed, removed=gone)
+    _last = snap
+
+
+def _project_dump():
+    chans = []
+    for c in range(_api("channels", "channelCount") or 0):
+        chans.append({"index": c,
+                      "name": _api("channels", "getChannelName", c),
+                      "fx": _api("channels", "getTargetFxTrack", c)})
+    tracks = []
+    for t in range(_api("mixer", "trackCount") or 0):
+        slots = _slot_names(t)
+        name = _api("mixer", "getTrackName", t)
+        if any(slots) or t in {c["fx"] for c in chans}:
+            tracks.append({"index": t, "name": name, "slots": slots})
+    _send("project", channels=chans, tracks=tracks)
+
+
+# ── FL callbacks ─────────────────────────────────────────────────────────────
+
+def OnInit():
+    sink = _open_sinks()
+    print("Gnomon Probe started, sending via " + sink)
+    _send("hello", sink=sink, windows=[n for n, _ in _WINDOWS])
+    _project_dump()
+    _check("init")
+
+
+def OnDeInit():
+    _send("bye")
+
+
+def OnRefresh(flags):
+    names = [n for v, n in _FLAGS if flags & v]
+    _send("refresh", flags=flags, names=names)
+    _check("refresh")
+
+
+def OnDirtyMixerTrack(index):
+    _send("dirty_mixer_track", index=index)
+    _check("dirty_mixer_track")
+
+
+def OnDirtyChannel(index, flag):
+    _send("dirty_channel", index=index, flag=flag)
+    _check("dirty_channel")
+
+
+def OnProjectLoad(status):
+    _send("project_load", status=status)
+    _project_dump()
+    _check("project_load")
+
+
+def OnIdle():
+    global _last_snap_t, _idle_count, _idle_window_t
+    if _now is None:
+        return
+    t = _now()
+    _idle_count += 1
+    if t - _idle_window_t >= 5.0:
+        if _idle_window_t:
+            _send("idle_rate", per_s=round(_idle_count / (t - _idle_window_t), 1))
+        _idle_count = 0
+        _idle_window_t = t
+    if t - _last_snap_t >= SNAPSHOT_EVERY_S:
+        _last_snap_t = t
+        _check("idle")

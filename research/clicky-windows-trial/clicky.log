@@ -1,0 +1,58 @@
+2026-11-02 20:30:40,739 INFO    clicky: === Clicky starting (python 3.12.1) ===
+2026-11-02 20:30:41,996 INFO    httpx: HTTP Request: GET https://api.anthropic.com/v1/models?limit=1000 "HTTP/1.1 200 OK"
+2026-11-02 20:32:35,886 INFO    clicky.manager: captured 2.4s of audio
+2026-11-02 20:32:36,787 INFO    httpx2: HTTP Request: GET https://huggingface.co/api/agent-harnesses "HTTP/1.1 200 OK"
+2026-11-02 20:32:36,939 INFO    httpx2: HTTP Request: GET https://huggingface.co/api/models/Systran/faster-whisper-base/revision/main "HTTP/1.1 200 OK"
+2026-11-02 20:32:37,100 INFO    httpx2: HTTP Request: GET https://huggingface.co/api/models/Systran/faster-whisper-base/tree/ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66?recursive=true&expand=false "HTTP/1.1 200 OK"
+2026-11-02 20:32:37,288 INFO    httpx2: HTTP Request: HEAD https://huggingface.co/Systran/faster-whisper-base/resolve/ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66/config.json "HTTP/1.1 307 Temporary Redirect"
+2026-11-02 20:32:37,289 WARNING huggingface_hub.utils._http: Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-11-02 20:32:37,337 INFO    httpx2: HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Systran/faster-whisper-base/ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66/config.json?%2FSystran%2Ffaster-whisper-base%2Fresolve%2Febe41f70d5b6dfa9166e2c581c45c9c0cfc57b66%2Fconfig.json=&etag=%22867cf1a0fece1394e01d55e287ba2f09a577c046%22 "HTTP/1.1 200 OK"
+2026-11-02 20:32:37,375 INFO    httpx2: HTTP Request: HEAD https://huggingface.co/Systran/faster-whisper-base/resolve/ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66/vocabulary.txt "HTTP/1.1 307 Temporary Redirect"
+2026-11-02 20:32:37,385 INFO    httpx2: HTTP Request: GET https://huggingface.co/api/resolve-cache/models/Systran/faster-whisper-base/ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66/config.json?%2FSystran%2Ffaster-whisper-base%2Fresolve%2Febe41f70d5b6dfa9166e2c581c45c9c0cfc57b66%2Fconfig.json=&etag=%22867cf1a0fece1394e01d55e287ba2f09a577c046%22 "HTTP/1.1 200 OK"
+2026-11-02 20:32:37,420 INFO    httpx2: HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Systran/faster-whisper-base/ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66/vocabulary.txt?%2FSystran%2Ffaster-whisper-base%2Fresolve%2Febe41f70d5b6dfa9166e2c581c45c9c0cfc57b66%2Fvocabulary.txt=&etag=%22c9074644d9d1205686f16d411564729461324b75%22 "HTTP/1.1 200 OK"
+2026-11-02 20:32:37,439 INFO    httpx2: HTTP Request: HEAD https://huggingface.co/Systran/faster-whisper-base/resolve/ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66/tokenizer.json "HTTP/1.1 307 Temporary Redirect"
+2026-11-02 20:32:37,474 INFO    httpx2: HTTP Request: GET https://huggingface.co/api/resolve-cache/models/Systran/faster-whisper-base/ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66/vocabulary.txt?%2FSystran%2Ffaster-whisper-base%2Fresolve%2Febe41f70d5b6dfa9166e2c581c45c9c0cfc57b66%2Fvocabulary.txt=&etag=%22c9074644d9d1205686f16d411564729461324b75%22 "HTTP/1.1 200 OK"
+2026-11-02 20:32:37,480 INFO    httpx2: HTTP Request: GET https://huggingface.co/api/models/Systran/faster-whisper-base/xet-read-token/ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66 "HTTP/1.1 200 OK"
+2026-11-02 20:32:37,486 INFO    httpx2: HTTP Request: HEAD https://huggingface.co/api/resolve-cache/models/Systran/faster-whisper-base/ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66/tokenizer.json?%2FSystran%2Ffaster-whisper-base%2Fresolve%2Febe41f70d5b6dfa9166e2c581c45c9c0cfc57b66%2Ftokenizer.json=&etag=%227818adb6de9fa3064d3ff81226fdd675be1f6344%22 "HTTP/1.1 200 OK"
+2026-11-02 20:32:37,541 INFO    httpx2: HTTP Request: GET https://huggingface.co/api/resolve-cache/models/Systran/faster-whisper-base/ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66/tokenizer.json?%2FSystran%2Ffaster-whisper-base%2Fresolve%2Febe41f70d5b6dfa9166e2c581c45c9c0cfc57b66%2Ftokenizer.json=&etag=%227818adb6de9fa3064d3ff81226fdd675be1f6344%22 "HTTP/1.1 200 OK"
+2026-11-02 20:32:57,241 INFO    faster_whisper: Processing audio with duration 00:00.990
+2026-11-02 20:32:57,760 INFO    faster_whisper: Detected language 'en' with probability 0.56
+2026-11-02 20:32:58,360 INFO    clicky.manager: transcript: '' (provider=claude)
+2026-11-02 20:33:05,778 INFO    clicky.figures: figure detect: [('quad', [(43, 340), (38, 749), (62, 760), (66, 349)]), ('quad', [(45, 343), (64, 351), (60, 757), (39, 746)]), ('quad', [(16, 343), (33, 351), (29, 757), (9, 747)]), ('poly', [(241, 967), (250, 992), (378, 992), (386, 979), (378, 951), (248, 951)])]
+2026-11-02 20:33:11,059 INFO    httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-11-02 20:33:41,272 INFO    clicky.figures: figure detect: [('quad', [(43, 340), (38, 749), (62, 760), (66, 349)]), ('quad', [(45, 343), (64, 351), (60, 757), (39, 746)]), ('quad', [(16, 343), (33, 351), (29, 757), (9, 747)]), ('poly', [(239, 964), (247, 992), (376, 992), (384, 978), (376, 951), (247, 951)])]
+2026-11-02 20:33:42,526 INFO    httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-11-02 20:34:00,784 INFO    clicky.figures: figure detect: [('quad', [(43, 340), (38, 749), (62, 760), (66, 349)]), ('quad', [(45, 343), (64, 351), (60, 757), (39, 746)]), ('quad', [(16, 343), (33, 351), (29, 757), (9, 747)]), ('poly', [(241, 967), (250, 992), (378, 992), (386, 979), (378, 951), (248, 951)])]
+2026-11-02 20:34:02,073 INFO    httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-11-02 20:35:40,662 INFO    clicky.figures: figure detect: [('poly', [(989, 901), (740, 856), (928, 690), (930, 838), (866, 839)]), ('poly', [(378, 669), (259, 782), (147, 701), (192, 665), (187, 714), (286, 735)]), ('poly', [(329, 794), (362, 758), (412, 835), (430, 785), (517, 903), (424, 885)]), ('poly', [(4, 594), (41, 575), (63, 632), (149, 611), (48, 664)])]
+2026-11-02 20:35:42,359 INFO    httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-11-02 20:36:00,145 INFO    clicky.figures: figure detect: [('quad', [(496, 182), (498, 340), (659, 336), (657, 178)]), ('quad', [(501, 186), (502, 331), (654, 331), (653, 185)]), ('poly', [(4, 594), (41, 575), (63, 632), (149, 611), (48, 664)]), ('poly', [(582, 188), (652, 190), (648, 306), (634, 310), (647, 326), (588, 306)])]
+2026-11-02 20:36:01,224 INFO    httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-11-02 20:36:22,697 INFO    clicky.figures: figure detect: [('quad', [(496, 182), (498, 340), (659, 336), (657, 178)]), ('quad', [(501, 186), (502, 331), (654, 331), (653, 185)]), ('poly', [(4, 594), (41, 575), (63, 632), (149, 611), (48, 664)]), ('poly', [(582, 188), (652, 190), (648, 306), (634, 310), (647, 326), (588, 306)])]
+2026-11-02 20:36:41,021 INFO    clicky.figures: figure detect: [('quad', [(496, 182), (498, 340), (659, 336), (657, 178)]), ('quad', [(501, 186), (502, 331), (654, 331), (653, 185)]), ('poly', [(4, 594), (41, 575), (63, 632), (149, 611), (48, 664)]), ('poly', [(582, 188), (652, 190), (648, 306), (634, 310), (647, 326), (588, 306)])]
+2026-11-02 20:36:43,085 INFO    httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-11-02 20:37:11,672 INFO    clicky.figures: figure detect: [('poly', [(989, 901), (740, 856), (928, 690), (930, 838), (866, 839)]), ('poly', [(378, 669), (259, 782), (147, 701), (192, 665), (187, 714), (286, 735)]), ('poly', [(329, 794), (362, 758), (412, 835), (430, 785), (517, 903), (424, 885)]), ('poly', [(4, 594), (41, 575), (63, 632), (149, 611), (48, 664)])]
+2026-11-02 20:37:13,617 INFO    httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-11-02 20:38:38,553 INFO    clicky.manager: captured 0.8s of audio
+2026-11-02 20:38:38,556 INFO    faster_whisper: Processing audio with duration 00:00.360
+2026-11-02 20:38:39,162 INFO    faster_whisper: Detected language 'en' with probability 0.63
+2026-11-02 20:38:39,730 INFO    clicky.manager: transcript: '' (provider=claude)
+2026-11-02 20:38:45,823 INFO    clicky.manager: captured 3.4s of audio
+2026-11-02 20:38:45,826 INFO    faster_whisper: Processing audio with duration 00:02.700
+2026-11-02 20:38:46,388 INFO    faster_whisper: Detected language 'en' with probability 0.96
+2026-11-02 20:38:47,009 INFO    clicky.manager: transcript: 'How do you think the center action layer could be improved?' (provider=claude)
+2026-11-02 20:38:47,161 INFO    clicky.figures: figure detect: [('quad', [(289, 100), (705, 96), (705, 928), (291, 924)]), ('poly', [(989, 901), (740, 856), (928, 690), (930, 838), (866, 839)]), ('poly', [(4, 594), (41, 575), (63, 632), (149, 611), (48, 664)]), ('poly', [(163, 558), (184, 533), (171, 500), (268, 543), (225, 554), (223, 588), (218, 532), (189, 578)])]
+2026-11-02 20:38:54,741 INFO    clicky.manager: captured 4.0s of audio
+2026-11-02 20:38:54,745 INFO    faster_whisper: Processing audio with duration 00:03.330
+2026-11-02 20:38:55,200 INFO    faster_whisper: Detected language 'en' with probability 0.95
+2026-11-02 20:38:55,740 INFO    clicky.manager: transcript: 'I said, how do you think this interaction layer could be improved?' (provider=claude)
+2026-11-02 20:38:55,874 INFO    clicky.figures: figure detect: [('poly', [(989, 901), (740, 856), (928, 690), (930, 838), (866, 839)]), ('poly', [(378, 669), (259, 782), (147, 701), (192, 665), (187, 714), (286, 735)]), ('poly', [(329, 794), (362, 758), (412, 835), (430, 785), (517, 903), (424, 885)]), ('poly', [(4, 594), (41, 575), (63, 632), (149, 611), (48, 664)])]
+2026-11-02 20:38:57,777 INFO    httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-11-02 20:40:40,641 INFO    clicky.figures: figure detect: [('poly', [(989, 901), (740, 856), (928, 690), (930, 838), (866, 839)]), ('poly', [(378, 669), (259, 782), (147, 701), (192, 665), (187, 714), (286, 735)]), ('poly', [(329, 794), (362, 758), (412, 835), (430, 785), (517, 903), (424, 885)]), ('poly', [(4, 594), (41, 575), (63, 632), (149, 611), (48, 664)])]
+2026-11-02 20:40:42,700 INFO    httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"
+2026-11-02 20:41:05,440 INFO    clicky.manager: captured 0.5s of audio
+2026-11-02 20:41:05,442 INFO    faster_whisper: Processing audio with duration 00:00.300
+2026-11-02 20:41:05,941 INFO    faster_whisper: Detected language 'en' with probability 0.84
+2026-11-02 20:41:06,462 INFO    clicky.manager: transcript: 'Thanks.' (provider=claude)
+2026-11-02 20:41:06,558 INFO    clicky.figures: figure detect: [('poly', [(989, 901), (740, 856), (928, 690), (930, 838), (866, 839)]), ('poly', [(378, 669), (259, 782), (147, 701), (192, 665), (187, 714), (286, 735)]), ('poly', [(329, 794), (362, 758), (412, 835), (430, 785), (517, 903), (424, 885)]), ('poly', [(4, 594), (41, 575), (63, 632), (149, 611), (48, 664)])]
+2026-11-02 20:41:08,723 INFO    httpx2: HTTP Request: POST https://api.anthropic.com/v1/messages "HTTP/1.1 200 OK"

@@ -6,7 +6,8 @@
   python fl_cmd.py rack <l> <t> <r> <b>      highlight a channel-rack rectangle for 2 s
   python fl_cmd.py dump                      ask the probe for a full project + state report
 
-Needs FL running with the Gnomon Probe script attached to the `Gnomon` loopMIDI input.
+Needs FL running with the Gnomon Probe script attached to the `loopMIDI Port` input,
+and fl_bridge.py running (FL's replies come back as SysEx on `Gnomon out`).
 Replies arrive on UDP 127.0.0.1:47801, so the listener (47800) can run at the same time.
 """
 import json
@@ -23,9 +24,10 @@ HEAD = [0x7D, 0x47]          # mido adds F0 / F7
 
 
 def open_out():
+    # Commands go to the port FL *reads* (its input, "loopMIDI Port"). "Gnomon out" is
+    # the probe's own output, read by fl_bridge.py: sending there would never reach FL.
     outs = mido.get_output_names()
-    names = ([n for n in outs if n.lower().startswith("gnomon")]
-             or [n for n in outs if n.lower().startswith("loopmidi")])
+    names = [n for n in outs if n.lower().startswith("loopmidi")]
     if not names:
         sys.exit(f"No loopMIDI output. Outputs: {outs}  (create a port in loopMIDI)")
     return mido.open_output(names[0])

@@ -23,3 +23,20 @@
 - Knob drags stream param values at the idle rate (~17/s): e.g. Decay time 0.0704 → 0.0 → 0.427 over ~1 s. First value change 160–240 ms after mouse-down (drag threshold). "Wet level 50% → 91%" visible in the hint too.
 - F9 key seen by the keyboard hook; FL state follows within ~60 ms (mixer focus, then mixer hidden: `visible` drops "mixer", TFXForm hide).
 - Popup menus (slot menu) again only as an opaque window.
+
+## Run `mistake` (off-plan on purpose, then recover) — every detour visible without a model
+- F7 → Piano Roll: focused/visible gain "piano_roll", form "Piano roll -", window TEventEditForm; within ~0.4 s of the key. Toggling F7 back is seen too.
+- Wrong track: click Insert 3 → mixer_sel=3 in the same ms; mixer_sel_slots shows its (empty) slots.
+- Wrong plugin on the wrong track: "Fruity dB meter" in Insert 3 slot 1, seen 190 ms after the menu pick (focused_plugin + mixer_sel_slots + TPluginForm caption with "(Insert 3)").
+- Undo: Ctrl+Z → slots cleared 30 ms later AND the hint bar says **"Undone: insert effect plugin"** → FL narrates undo; a free "what just happened" signal.
+- Unplanned detour (user's own): dragged a cymbal sample from the Browser onto the Channel Rack. Drag visible as hint "Dragging Volt CleanCrash 05.wv"; result visible as dirty_channel + chan_sel_name "Sampler" → "Volt CleanCrash 05". So drags ARE observable: the hint names what is dragged, the state diff shows where it landed.
+- Browser hover hints give full file paths of samples and folder descriptions.
+- Recovery: click Insert 1 → state shows Reeverb still in slot 0 with Wet 0.7312 → "back on plan" is a plain state comparison.
+- Limit: the probe only lists slots of the *selected* mixer track; a change on another track is seen via dirty events + the next selection, or by the project dump.
+- First Ctrl+Z (nothing to undo yet) produced no state change — fine.
+
+## What Windows itself sees inside FL (Mixer + Reeverb open)
+- `fl_windows.py`: 178 windows (44 visible), Delphi classes: TFXForm (mixer), TEventEditForm (playlist / piano roll), TStepSeqForm (channel rack), TPluginForm (+ caption with "(Insert N)"), TSampleListForm (browser), TQuickPopupMenuWindow (menus), TVectorPanel (panels).
+- UI Automation: 38 elements, all `Pane`, 7 named (only window captions: "Mixer - Insert 1", "Playlist -", "Browser"). Tree walk 150–170 ms. Hover grid: 240/240 points land on unnamed Panes (lookup 3.4 ms cached) → **UIA names nothing inside FL**: no buttons, knobs, slots.
+- Coarse rectangles do exist: e.g. the mixer's insert-slot column is a TVectorPanel 220x1284 @ 2339,107 (exactly where the user failed to look in run `normal`). Usable as a region hint for vision, not for exact pointing.
+- Consequence for the FL adapter: **state = FL script (exact)**, **hover confirmation = hint bar (exact names)**, **pointing = vision**, narrowed to the right panel by window/panel rects; FL's own `miDisplayRect` highlight for mixer tracks as a bonus.

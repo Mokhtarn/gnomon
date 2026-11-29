@@ -1,6 +1,6 @@
 # Milestone 0: truth run
 
-Status: proposed 2026-11-29, not yet approved. Scope: Excel, Word, FL Studio.
+Status: **done 2026-11-29.** Results: `research/m0-findings.md`, adapter draft: `docs/adapter-interface.md`. Scope: Excel, Word, FL Studio. (The `hover` FL run, the Word style/table rerun and the Excel zoom check were dropped by choice; see the findings.)
 
 ## Goal
 

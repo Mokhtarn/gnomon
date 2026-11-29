@@ -13,7 +13,7 @@ Status: proposed 2026-11-16 (second version, general purpose), not yet approved.
 - **Apps for now: Excel, Word, FL Studio.** Blender is not installed and is dropped for now.
 - **loopMIDI:** the user has given permission to install it.
 - **Re-planning after an unexpected detour** (agreed 2026-11-29): when Gnomon detects the detour, it starts the re-plan quietly at once, with a fresh screenshot and state, and shows the result only when the user resumes. Resuming is instant and the user is never pushed.
-- **Milestone 0 plan:** `MILESTONE0.md`.
+- **Milestone 0 plan:** `MILESTONE0.md`. Done 2026-11-29: findings in `research/m0-findings.md` (FL pointing needs vision; see "What this changes for Milestone 1"), adapter draft in `docs/adapter-interface.md`.
 
 ## What Gnomon has to be
 

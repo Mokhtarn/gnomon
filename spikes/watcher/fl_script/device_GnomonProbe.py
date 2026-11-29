@@ -10,6 +10,15 @@ they are printed to View > Script output.
 Every API call goes through _api(), so a missing or renamed function is
 reported once as an "api_error" instead of breaking the script. That makes
 this probe double as a check of which API functions this FL version has.
+
+Commands come in as SysEx on the MIDI input this script is attached to
+(a loopMIDI port): F0 7D 47 <cmd> <args...> F7, all bytes 7-bit.
+Replies go to UDP 127.0.0.1:47801 (so they never clash with the listener).
+  01 s1 s2              ping            -> {"kind": "pong", "seq": s1*128+s2}
+  02 a b d              mixer highlight -> ui.miDisplayRect(a, b, d*100 ms)
+  03 l t r b d          rack highlight  -> ui.crDisplayRect(l, t, r, b, d*100 ms)
+  04                    full dump       -> "project" record plus a fresh "state"
+Highlights change the view only, never the project.
 """
 import midi
 import ui
@@ -31,6 +40,8 @@ except Exception:
     _dumps = repr
 
 PORT = 47800
+REPLY_PORT = 47801
+SYSEX_HEAD = (0xF0, 0x7D, 0x47)   # 7D = non-commercial manufacturer id, 47 = "G"
 SNAPSHOT_EVERY_S = 0.03       # idle snapshots are throttled to ~33 Hz
 SLOTS = 10                    # mixer effect slots per track
 MAX_PARAMS = 24               # params read from a focused reverb plugin
@@ -78,7 +89,7 @@ def _open_sinks():
         return "print"
 
 
-def _send(kind, **data):
+def _send(kind, _port=PORT, **data):
     rec = {"t": _now() if _now else None, "src": "fl", "kind": kind}
     rec.update(data)
     try:
@@ -87,7 +98,7 @@ def _send(kind, **data):
         line = repr(rec)
     if _sock is not None:
         try:
-            _sock.sendto(line.encode("utf-8"), ("127.0.0.1", PORT))
+            _sock.sendto(line.encode("utf-8"), ("127.0.0.1", _port))
             return
         except Exception:
             pass
@@ -141,6 +152,7 @@ def _snapshot():
     snap["visible"] = [n for n, w in _WINDOWS if _api("ui", "getVisible", w)]
     snap["form"] = _api("ui", "getFocusedFormCaption")
     snap["focused_plugin"] = _api("ui", "getFocusedPluginName")
+    snap["hint"] = _api("ui", "getHintMsg")     # text of FL's hint bar = what is under the mouse
 
     track = _api("mixer", "trackNumber")
     snap["mixer_sel"] = track
@@ -223,6 +235,33 @@ def OnProjectLoad(status):
     _send("project_load", status=status)
     _project_dump()
     _check("project_load")
+
+
+def _reply(kind, **data):
+    _send(kind, _port=REPLY_PORT, **data)
+
+
+def OnSysEx(event):
+    data = tuple(bytes(event.sysex or b""))
+    if data[:3] != SYSEX_HEAD or len(data) < 5:
+        return
+    event.handled = True
+    cmd, args = data[3], data[4:-1]           # drop the trailing F7
+    if cmd == 0x01 and len(args) >= 2:
+        _reply("pong", seq=args[0] * 128 + args[1])
+    elif cmd == 0x02 and len(args) >= 3:
+        r = _api("ui", "miDisplayRect", args[0], args[1], args[2] * 100)
+        _reply("highlight", target="mixer", args=list(args), result=repr(r))
+    elif cmd == 0x03 and len(args) >= 5:
+        r = _api("ui", "crDisplayRect", args[0], args[1], args[2], args[3], args[4] * 100)
+        _reply("highlight", target="channel_rack", args=list(args), result=repr(r))
+    elif cmd == 0x04:
+        _project_dump()
+        _last.clear()
+        _check("command")
+        _reply("dumped")
+    else:
+        _reply("unknown_command", cmd=cmd, args=list(args))
 
 
 def OnIdle():

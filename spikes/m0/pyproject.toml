@@ -1,0 +1,16 @@
+[project]
+name = "gnomon-m0"
+version = "0.1.0"
+description = "Milestone 0 measurement scripts for Gnomon"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "comtypes",
+    "pywin32",
+    "mss",
+    "pillow",
+    "mido",
+    "python-rtmidi",
+]
+
+[tool.uv]
+package = false

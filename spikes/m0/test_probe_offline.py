@@ -1,0 +1,144 @@
+"""Offline check of the FL probe script, using stand-in FL modules (no FL needed).
+
+Loads fl_script/device_GnomonProbe.py with fake `midi`, `ui`, `mixer`,
+`channels`, `plugins`, `transport` modules, then drives its callbacks and
+checks what arrives on the UDP ports.
+
+Usage:  python test_probe_offline.py
+"""
+import importlib.util
+import json
+import socket
+import sys
+import types
+from pathlib import Path
+
+PROBE = Path(__file__).resolve().parents[1] / "watcher" / "fl_script" / "device_GnomonProbe.py"
+
+
+def fake_modules(state):
+    midi = types.ModuleType("midi")
+    for i, n in enumerate(["widMixer", "widChannelRack", "widPlaylist", "widPianoRoll",
+                           "widBrowser", "widPlugin", "widPluginEffect", "widPluginGenerator"]):
+        setattr(midi, n, i)
+    midi.HW_Dirty_Mixer_Sel = 1
+    midi.HW_Dirty_FocusedWindow = 2
+
+    ui = types.ModuleType("ui")
+    ui.getFocused = lambda w: w == state["focused"]
+    ui.getVisible = lambda w: w in (0, 1)
+    ui.getFocusedFormCaption = lambda: "Mixer - Insert 1"
+    ui.getFocusedPluginName = lambda: ""
+    ui.getHintMsg = lambda: state["hint"]
+    ui.miDisplayRect = lambda a, b, d, flags=0: state["calls"].append(("mi", a, b, d))
+    ui.crDisplayRect = lambda l, t, r, b, d, flags=0: state["calls"].append(("cr", l, t, r, b, d))
+
+    mixer = types.ModuleType("mixer")
+    mixer.trackNumber = lambda: 1
+    mixer.trackCount = lambda: 3
+    mixer.getTrackName = lambda t: f"Insert {t}"
+
+    plugins = types.ModuleType("plugins")
+    plugins.isValid = lambda t, s: t == 1 and s == 0 and state["reverb"]
+    plugins.getPluginName = lambda t, s: "Fruity Reeverb 2"
+    plugins.getParamCount = lambda t, s: 2
+    plugins.getParamName = lambda p, t, s: ["Wet", "Decay"][p]
+    plugins.getParamValue = lambda p, t, s: [0.25, 0.5][p]
+
+    channels = types.ModuleType("channels")
+    channels.selectedChannel = lambda: 0
+    channels.channelCount = lambda: 1
+    channels.getChannelName = lambda c: "Piano"
+    channels.getTargetFxTrack = lambda c: 1
+
+    transport = types.ModuleType("transport")
+    # isPlaying deliberately missing: must surface once as an api_error
+    return dict(midi=midi, ui=ui, mixer=mixer, channels=channels,
+                plugins=plugins, transport=transport)
+
+
+def recv_all(sock):
+    out = []
+    while True:
+        try:
+            out.append(json.loads(sock.recvfrom(65535)[0]))
+        except (BlockingIOError, socket.timeout):
+            return out
+
+
+class Ev:
+    def __init__(self, data):
+        self.sysex = bytes(data)
+        self.handled = False
+
+
+def main():
+    state = {"focused": 0, "hint": "", "reverb": False, "calls": []}
+    sys.modules.update(fake_modules(state))
+    spec = importlib.util.spec_from_file_location("probe", PROBE)
+    probe = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(probe)
+
+    socks = {}
+    for port in (probe.PORT, probe.REPLY_PORT):
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.bind(("127.0.0.1", port))
+        s.settimeout(0.2)
+        socks[port] = s
+
+    fails = []
+
+    def check(cond, msg):
+        print(("ok   " if cond else "FAIL ") + msg)
+        if not cond:
+            fails.append(msg)
+
+    probe.OnInit()
+    main_recs = recv_all(socks[probe.PORT])
+    kinds = [r["kind"] for r in main_recs]
+    check(kinds[:2] == ["hello", "project"], f"init sends hello + project ({kinds})")
+    check(any(r["kind"] == "api_error" and r["api"] == "transport.isPlaying" for r in main_recs),
+          "missing API reported as api_error")
+
+    state["hint"] = "Insert 1 - Slot 1 (empty)"
+    probe._last_snap_t = 0
+    probe.OnIdle()
+    recs = recv_all(socks[probe.PORT])
+    check(any(r["kind"] == "state" and r["changed"].get("hint") == state["hint"] for r in recs),
+          "hint change reported")
+
+    state["reverb"] = True
+    probe.OnDirtyMixerTrack(1)
+    recs = recv_all(socks[probe.PORT])
+    st = [r for r in recs if r["kind"] == "state"]
+    check(bool(st) and st[-1]["changed"].get("reverb_slot") == 0
+          and st[-1]["changed"].get("reverb_params") == {"Wet": 0.25, "Decay": 0.5},
+          "reverb insertion reported with params")
+
+    ev = Ev([0xF0, 0x7D, 0x47, 0x01, 0x03, 0x05, 0xF7])
+    probe.OnSysEx(ev)
+    r = recv_all(socks[probe.REPLY_PORT])
+    check(ev.handled and r and r[0]["kind"] == "pong" and r[0]["seq"] == 3 * 128 + 5, f"ping -> pong ({r})")
+
+    probe.OnSysEx(Ev([0xF0, 0x7D, 0x47, 0x02, 1, 1, 20, 0xF7]))
+    probe.OnSysEx(Ev([0xF0, 0x7D, 0x47, 0x03, 0, 0, 4, 1, 10, 0xF7]))
+    recv_all(socks[probe.REPLY_PORT])
+    check(state["calls"] == [("mi", 1, 1, 2000), ("cr", 0, 0, 4, 1, 1000)],
+          f"highlight commands call FL ({state['calls']})")
+
+    other = Ev([0xF0, 0x41, 0x10, 0xF7])
+    probe.OnSysEx(other)
+    check(not other.handled, "foreign SysEx ignored")
+
+    probe.OnSysEx(Ev([0xF0, 0x7D, 0x47, 0x04, 0xF7]))
+    main_recs = recv_all(socks[probe.PORT])
+    replies = recv_all(socks[probe.REPLY_PORT])
+    check([r["kind"] for r in main_recs][:2] == ["project", "state"] and replies[0]["kind"] == "dumped",
+          "dump command resends project + full state")
+
+    print("\nall passed" if not fails else f"\n{len(fails)} failed")
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == "__main__":
+    main()

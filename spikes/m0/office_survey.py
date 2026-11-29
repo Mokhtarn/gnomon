@@ -178,11 +178,13 @@ def word(seconds):
 
     clicks, log = ClickRecorder(), []
     record = make_recorder(clicks, log)
+    cursor = [wd.Selection.Start]      # last known cursor position, updated by the selection event
 
     class Events:
         # Word passes raw IDispatch objects to event handlers: wrap before use
         def OnWindowSelectionChange(self, sel):
             sel = win32com.client.Dispatch(sel)
+            cursor[0] = sel.Start
             style = sel.Style
             record("window_selection_change",
                    f"{sel.Start}-{sel.End} style={style.NameLocal if style is not None else None}")
@@ -204,8 +206,15 @@ def word(seconds):
         try:
             # document-level reads only: touching wd.Selection here makes Word fire
             # WindowSelectionChange on every poll (seen in testing); style comes from that event
-            now = {"doc_end": doc.Content.End, "tables": doc.Tables.Count,
-                   "saved": doc.Saved}
+            now = {"doc_end": doc.Content.End, "tables": doc.Tables.Count, "saved": doc.Saved}
+            # Style costs ~15 ms of Word's time, so read it only within 1 s of a click
+            # ("triggered polling"). Read through a Range: that fires no selection events.
+            if clicks.last_click_before(time.perf_counter(), window_s=1.0) is not None:
+                pos = min(cursor[0], doc.Content.End - 1)
+                st = doc.Range(pos, pos).Style
+                now["style_at_cursor"] = st.NameLocal if st is not None else None
+            elif "style_at_cursor" in last:
+                now["style_at_cursor"] = last["style_at_cursor"]
         except pythoncom.com_error:
             return                       # Word busy (dialog open): skip this tick
         poll_cost.append(time.perf_counter() - t)

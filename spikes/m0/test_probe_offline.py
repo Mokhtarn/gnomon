@@ -143,6 +143,11 @@ def main():
     check([r["kind"] for r in main_recs][:2] == ["project", "state"] and replies[0]["kind"] == "dumped",
           "dump command resends project + full state")
 
+    echo = Ev([0xF0, 0x7D, 0x47, 0x7F, 0, 1, 0, 1, 0x7B, 0x7D, 0xF7])
+    probe.OnSysEx(echo)
+    check(echo.handled and not recv_all(socks[probe.REPLY_PORT]) and not recv_all(socks[probe.PORT]),
+          "own output echoed back is swallowed (no reply loop)")
+
     # FL 2025 blocks sockets and files: the MIDI path must carry everything
     probe._sock, probe._file_path = None, None
     big = "x" * 2500                                  # forces 3+ SysEx parts

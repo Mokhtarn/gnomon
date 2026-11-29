@@ -290,6 +290,8 @@ def OnSysEx(event):
         return
     event.handled = True
     cmd, args = data[3], data[4:-1]           # drop the trailing F7
+    if cmd == 0x7F:
+        return      # our own output frame echoed back (output routed to our input): never reply, or it loops
     if cmd == 0x01 and len(args) >= 2:
         _reply("pong", seq=args[0] * 128 + args[1])
     elif cmd == 0x02 and len(args) >= 3:

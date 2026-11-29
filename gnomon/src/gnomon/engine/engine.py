@@ -1,0 +1,370 @@
+"""The step engine: one recipe at a time, driven only by neutral state changes.
+
+It never knows which adapter a key came from, and it never calls an adapter
+directly: changes arrive on its queue, views go to the stage, locate requests go
+to the locator, whose answers come back on the queue.
+
+Step rules (MILESTONE1.md, and the off-script decisions from 2026-11-03):
+- Advance at once when the current step's `done_when` holds.
+- Skip ahead when a later step's `done_when` holds (different route, already done).
+- Step back when an earlier `hold` step stops holding for longer than GRACE_S
+  (the menu closed without a choice, the mixer was closed).
+- Known mistakes show a short correction while their condition holds.
+- A change to a `watch` key that no step or mistake explains is a detour: amber,
+  and Resume. Nothing is pushed at the user.
+- When the user leaves the app, guidance pauses quietly and comes back by itself.
+"""
+from __future__ import annotations
+
+import queue
+import re
+import threading
+from typing import Any, Callable, Protocol
+
+from gnomon.core.types import Change, Location, Target, now
+from gnomon.engine.conditions import Context
+from gnomon.engine.recipe import Recipe, Step
+
+GRACE_S = 0.4            # how long an earlier step must stay undone before stepping back
+DONE_LINGER_S = 8.0      # the recap stays this long
+ACTION_WINDOW_S = 5.0    # an action older than this is not "the action that did it"
+
+
+class StageLike(Protocol):
+    def show(self, view: dict) -> None: ...
+
+
+class LocatorLike(Protocol):
+    def request(self, seq: int, target: Target, app: str) -> None: ...
+    def cancel(self) -> None: ...
+    def confirm(self, target: Target, app: str, hover_rect) -> None: ...
+
+
+_FIELD = re.compile(r"\{([A-Za-z_][\w.]*)\}")
+
+
+class Engine:
+    def __init__(self, stage: StageLike, locator: LocatorLike | None = None,
+                 record: Callable[..., None] | None = None, clock: Callable[[], float] = now):
+        self.stage, self.locator, self.clock = stage, locator, clock
+        self._rec = record or (lambda kind, **d: None)
+        self.q: queue.Queue = queue.Queue()
+        self.state: dict[str, Any] = {}
+        self.recipe: Recipe | None = None
+        self.mode = "idle"                      # idle | step | done
+        self.pos = 0
+        self.baselines: dict[int, dict] = {}
+        self.params: dict[str, Any] = {}
+        self.mistake: str | None = None
+        self._mistake_keys: set[str] = set()      # keys the active mistake explains
+        self.detour: str | None = None
+        self.away = False
+        self.on_target = False
+        self.ring: Location | None = None
+        self.region: Location | None = None
+        self.step_seq = 0
+        self.view_seq = 0
+        self._regress: tuple[int, float] | None = None
+        self._done_at = 0.0
+        self._actions: list[tuple[float, str]] = []
+        self._pending_timing: dict | None = None
+        self.timings: list[dict] = []
+        self.history: list[dict] = []          # step entries, for tests and the recap
+
+    # ── thread entry points: everything goes through the queue ──────────────
+    def post(self, kind: str, *args) -> None:
+        self.q.put((kind, args))
+
+    def run_forever(self, stop: threading.Event) -> None:
+        while not stop.is_set():
+            try:
+                kind, args = self.q.get(timeout=0.05)
+            except queue.Empty:
+                self.tick(self.clock())
+                continue
+            try:
+                getattr(self, "on_" + kind)(*args)
+            except Exception as e:                # never let one bad event kill the engine
+                self._rec("engine_error", event=kind, error=repr(e))
+            self.tick(self.clock())
+
+    # ── events ──────────────────────────────────────────────────────────────
+    def on_change(self, ch: Change) -> None:
+        for k in ch.removed:
+            self.state.pop(k, None)
+        self.state.update(ch.changed)
+        self._rec("change", t=ch.t, source=ch.source, cause=ch.cause, changed=ch.changed,
+                  removed=ch.removed)
+        if self.mode != "step":
+            return
+        self._params()
+        before = (self.pos, self.mode)
+        dirty = self._resync(ch.t)
+        moved = (self.pos, self.mode) != before
+        dirty |= self._mistakes()
+        dirty |= self._away()
+        if "hover.label" in ch.changed:
+            dirty |= self._hover()
+        if not moved and self.mode == "step" and self.detour is None:
+            explained = self._mistake_keys
+            hits = [k for k in ch.changed if k in self.recipe.watch and k not in explained]
+            if hits:
+                self.detour = hits[0]
+                self._rec("detour", key=hits[0], value=ch.changed[hits[0]])
+                dirty = True
+        if dirty or moved:
+            self._push()
+
+    def on_input(self, kind: str, t: float) -> None:
+        self._actions.append((t, kind))
+        if len(self._actions) > 64:
+            del self._actions[:32]
+
+    def on_located(self, seq: int, loc: Location | None, kind: str) -> None:
+        if seq != self.step_seq or self.mode != "step":
+            return
+        if kind == "region":
+            if loc != self.region:
+                self.region = loc
+                self._push()
+        else:
+            if loc != self.ring:
+                self.ring = loc
+                self._push()
+
+    def on_frame(self, view_seq: int, t: float) -> None:
+        p = self._pending_timing
+        if p and view_seq >= p["view_seq"]:
+            p["t_frame"] = t
+            rec = {"step": p["step"], "reason": p["reason"],
+                   "change_to_frame_ms": round((t - p["t_change"]) * 1000, 1),
+                   "engine_to_frame_ms": round((t - p["t_engine"]) * 1000, 1)}
+            if p["t_action"] is not None:
+                rec["action_to_frame_ms"] = round((t - p["t_action"]) * 1000, 1)
+                rec["action_to_change_ms"] = round((p["t_change"] - p["t_action"]) * 1000, 1)
+                rec["action"] = p["action"]
+            self.timings.append(rec)
+            self._rec("timing", **rec)
+            self._pending_timing = None
+
+    def on_start(self, recipe: Recipe) -> None:
+        self.recipe, self.mode, self.pos = recipe, "step", 0
+        self.detour = self.mistake = None
+        self.history.clear()
+        self._params()
+        self._rec("task_start", recipe=recipe.id)
+        self._enter(0, self.clock(), "start")
+        self._resync(self.clock())
+        self._mistakes()
+        self._away()
+        self._push()
+
+    def on_stop(self) -> None:
+        if self.recipe:
+            self._rec("task_stop", recipe=self.recipe.id, at_step=self.pos)
+        self._idle()
+
+    def on_resume(self) -> None:
+        if self.mode != "step":
+            return
+        self.detour = None
+        self._rec("resume", step=self.pos)
+        self._resync(self.clock())
+        self._push()
+
+    def tick(self, t: float) -> None:
+        if self.mode == "step" and self._regress is not None:
+            if self._resync(t):
+                self._push()
+        elif self.mode == "done" and t - self._done_at > DONE_LINGER_S:
+            self._idle()
+
+    # ── step machine ────────────────────────────────────────────────────────
+    @property
+    def step(self) -> Step | None:
+        return self.recipe.steps[self.pos] if self.recipe and self.mode == "step" else None
+
+    def _ctx(self, i: int | None = None) -> Context:
+        base = self.baselines.get(self.pos if i is None else i, {})
+        return Context(self.state, base, self.params)
+
+    def _params(self) -> None:
+        ctx = Context(self.state, {}, {})
+        new = {k: c.value(ctx) for k, c in self.recipe.params.items()}
+        if new != self.params:
+            old, self.params = self.params, new
+            if self.mode == "step" and old:
+                self._locate()                  # a target label may depend on a param
+
+    def _resync(self, t: float) -> bool:
+        """Advance, skip ahead or step back so `pos` matches the state. True if anything moved."""
+        steps, moved = self.recipe.steps, False
+        while self.mode == "step":
+            ctx = self._ctx()
+            # A later step counts as done only if every `hold` step before it still holds:
+            # otherwise skipping there would bounce straight back.
+            k = next((i for i in range(len(steps) - 1, self.pos - 1, -1)
+                      if steps[i].done_when(ctx) and self._held_before(i)), None)
+            if k is None:
+                break
+            if k == len(steps) - 1:
+                self._complete(t)
+                return True
+            self._enter(k + 1, t, "advance" if k == self.pos else "skip")
+            moved = True
+        if moved or self.mode != "step":
+            self._regress = None
+            return moved
+        j = next((i for i in range(self.pos) if steps[i].hold and not steps[i].done_when(self._ctx(i))), None)
+        cur = steps[self.pos]
+        if j is None and cur.needs is not None and self.pos > 0 and not cur.needs(self._ctx()):
+            j = self.pos - 1                    # this step only makes sense while `needs` holds
+        if j is None:
+            self._regress = None
+            return False
+        if self._regress is None or self._regress[0] != j:
+            self._regress = (j, t)
+            return False
+        if t - self._regress[1] >= GRACE_S:
+            self._regress = None
+            self._enter(j, t, "back")
+            return True
+        return False
+
+    def _held_before(self, k: int) -> bool:
+        steps = self.recipe.steps
+        return all(steps[j].done_when(self._ctx(j)) for j in range(k) if steps[j].hold)
+
+    def _enter(self, i: int, t: float, reason: str) -> None:
+        leaving = self.baselines.get(self.pos)
+        self.pos = i
+        if reason == "back":
+            # Stepping back keeps a baseline from before the user's action, so changed() still
+            # sees it: the step's own first baseline, or (if it was skipped) the one we leave.
+            self.baselines[i] = self.baselines.get(i) or leaving or dict(self.state)
+        else:
+            self.baselines[i] = dict(self.state)
+        for later in [k for k in self.baselines if k > i]:
+            del self.baselines[later]
+        self.step_seq += 1
+        self.on_target = False
+        self.ring = self.region = None
+        self.mistake = None
+        if reason != "back":
+            self.detour = None
+        action = self._last_action(t)
+        self._pending_timing = {"step": self.recipe.steps[i].id, "reason": reason, "t_change": t,
+                                "t_engine": self.clock(), "t_action": action[0] if action else None,
+                                "action": action[1] if action else None, "view_seq": self.view_seq + 1}
+        self.history.append({"step": self.recipe.steps[i].id, "reason": reason, "t": t})
+        self._rec("step", step=self.recipe.steps[i].id, index=i, reason=reason)
+        self._locate()
+
+    def _complete(self, t: float) -> None:
+        action = self._last_action(t)
+        self._pending_timing = {"step": "done", "reason": "complete", "t_change": t, "t_engine": self.clock(),
+                                "t_action": action[0] if action else None,
+                                "action": action[1] if action else None, "view_seq": self.view_seq + 1}
+        self.mode, self._done_at = "done", self.clock()
+        self.ring = self.region = None
+        self.mistake = self.detour = None
+        self.history.append({"step": "done", "reason": "complete", "t": t})
+        self._rec("task_done", recipe=self.recipe.id)
+        if self.locator:
+            self.locator.cancel()
+
+    def _idle(self) -> None:
+        self.mode, self.recipe = "idle", None
+        self.ring = self.region = None
+        if self.locator:
+            self.locator.cancel()
+        self._push()
+
+    def _last_action(self, t: float):
+        for ta, kind in reversed(self._actions):
+            if ta <= t + 0.001:
+                return (ta, kind) if t - ta <= ACTION_WINDOW_S else None
+        return None
+
+    # ── helpers ─────────────────────────────────────────────────────────────
+    def fmt(self, text: str) -> str:
+        def sub(m):
+            name = m.group(1)
+            v = self.params.get(name, self.state.get(name))
+            return "?" if v is None else str(v)
+        return _FIELD.sub(sub, text)
+
+    def target(self) -> Target | None:
+        s = self.step
+        if s is None or s.target is None:
+            return None
+        t = s.target
+        return Target(label=self.fmt(t.label), role=t.role, within=self.fmt(t.within) if t.within else None,
+                      describe=self.fmt(t.describe), hover_labels=[self.fmt(h) for h in t.hover_labels])
+
+    def _locate(self) -> None:
+        if not self.locator:
+            return
+        tgt = self.target()
+        if tgt is None:
+            self.locator.cancel()
+        else:
+            self.locator.request(self.step_seq, tgt, self.recipe.app)
+
+    def _mistakes(self) -> bool:
+        msg, keys = None, set()
+        ctx = self._ctx()
+        for m in (self.step.mistakes if self.step else []) + self.recipe.mistakes:
+            if m.when(ctx):
+                msg, keys = self.fmt(m.say), m.when.keys
+                break
+        self._mistake_keys = keys
+        if msg != self.mistake:
+            if msg:
+                self._rec("mistake", step=self.step.id if self.step else None, say=msg)
+            self.mistake = msg
+            return True
+        return False
+
+    def _away(self) -> bool:
+        fg = self.state.get("window.foreground_app")
+        away = fg is not None and self.recipe is not None and fg not in (self.recipe.app, "gnomon")
+        if away != self.away:
+            self.away = away
+            self._rec("away" if away else "back", app=fg)
+            return True
+        return False
+
+    def _hover(self) -> bool:
+        tgt = self.target()
+        on = bool(tgt and tgt.hover_matches(self.state.get("hover.label")))
+        if on != self.on_target:
+            self.on_target = on
+            if on and self.locator:
+                self.locator.confirm(tgt, self.recipe.app, self.state.get("hover.rect"))
+            return True
+        return False
+
+    def view(self) -> dict:
+        v: dict[str, Any] = {"mode": self.mode}
+        if self.mode == "idle" or not self.recipe:
+            return v
+        r = self.recipe
+        v.update(title=r.title, total=len(r.steps), away=self.away)
+        if self.mode == "done":
+            v.update(caption=r.done_caption, why=r.recap, step=len(r.steps))
+            return v
+        s = self.step
+        ring = self.ring if self.ring and self.ring.confidence >= 0.75 and not self.away else None
+        v.update(step=self.pos, caption=self.fmt(s.caption), why=self.fmt(s.why),
+                 ring=list(ring.rect) if ring else None,
+                 region=list(self.region.rect) if self.region and not self.away else None,
+                 on_target=self.on_target, message=self.mistake, amber=self.detour is not None)
+        return v
+
+    def _push(self) -> None:
+        self.view_seq += 1
+        v = self.view()
+        v["seq"] = self.view_seq
+        self._rec("view", **v)
+        self.stage.show(v)

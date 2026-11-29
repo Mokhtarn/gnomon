@@ -1,0 +1,191 @@
+"""Small Win32 helpers (ctypes): windows, processes, cursor. Physical pixels throughout."""
+from __future__ import annotations
+
+import ctypes
+import ctypes.wintypes as wt
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+user32 = ctypes.WinDLL("user32", use_last_error=True)
+kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+
+EnumProc = ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
+user32.GetWindowThreadProcessId.argtypes = [wt.HWND, ctypes.POINTER(wt.DWORD)]
+user32.EnumWindows.argtypes = [EnumProc, wt.LPARAM]
+user32.EnumChildWindows.argtypes = [wt.HWND, EnumProc, wt.LPARAM]
+user32.GetParent.restype = wt.HWND
+user32.GetParent.argtypes = [wt.HWND]
+user32.GetAncestor.restype = wt.HWND
+user32.GetAncestor.argtypes = [wt.HWND, wt.UINT]
+user32.WindowFromPoint.restype = wt.HWND
+user32.WindowFromPoint.argtypes = [wt.POINT]
+user32.GetForegroundWindow.restype = wt.HWND
+user32.GetWindowRect.argtypes = [wt.HWND, ctypes.POINTER(wt.RECT)]
+user32.GetClassNameW.argtypes = [wt.HWND, wt.LPWSTR, ctypes.c_int]
+user32.GetWindowTextW.argtypes = [wt.HWND, wt.LPWSTR, ctypes.c_int]
+user32.IsWindowVisible.argtypes = [wt.HWND]
+user32.IsWindow.argtypes = [wt.HWND]
+user32.GetWindowLongPtrW.restype = ctypes.c_ssize_t
+user32.GetWindowLongPtrW.argtypes = [wt.HWND, ctypes.c_int]
+user32.SetWindowLongPtrW.restype = ctypes.c_ssize_t
+user32.SetWindowLongPtrW.argtypes = [wt.HWND, ctypes.c_int, ctypes.c_ssize_t]
+user32.SetWindowPos.argtypes = [wt.HWND, wt.HWND, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, wt.UINT]
+user32.SetWindowDisplayAffinity.argtypes = [wt.HWND, wt.DWORD]
+kernel32.OpenProcess.restype = wt.HANDLE
+kernel32.QueryFullProcessImageNameW.argtypes = [wt.HANDLE, wt.DWORD, wt.LPWSTR, ctypes.POINTER(wt.DWORD)]
+
+Rect = tuple[int, int, int, int]
+OWN_PID = os.getpid()
+
+
+def dpi_aware() -> None:
+    """Per-monitor v2, so every coordinate is a physical pixel. Call before Qt starts."""
+    try:
+        user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
+    except (AttributeError, OSError):
+        pass
+
+
+@dataclass
+class Win:
+    hwnd: int
+    cls: str
+    title: str
+    rect: Rect
+    parent: int
+    visible: bool
+
+    @property
+    def size(self) -> tuple[int, int]:
+        return self.rect[2] - self.rect[0], self.rect[3] - self.rect[1]
+
+
+def class_of(hwnd) -> str:
+    b = ctypes.create_unicode_buffer(256)
+    user32.GetClassNameW(hwnd, b, 256)
+    return b.value
+
+
+def title_of(hwnd) -> str:
+    b = ctypes.create_unicode_buffer(512)
+    user32.GetWindowTextW(hwnd, b, 512)
+    return b.value
+
+
+def rect_of(hwnd) -> Rect:
+    r = wt.RECT()
+    user32.GetWindowRect(hwnd, ctypes.byref(r))
+    return (r.left, r.top, r.right, r.bottom)
+
+
+def info(hwnd) -> Win:
+    return Win(hwnd=hwnd or 0, cls=class_of(hwnd), title=title_of(hwnd), rect=rect_of(hwnd),
+               parent=user32.GetParent(hwnd) or 0, visible=bool(user32.IsWindowVisible(hwnd)))
+
+
+def pid_of(hwnd) -> int:
+    pid = wt.DWORD()
+    user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+    return pid.value
+
+
+_exe_cache: dict[int, str] = {}
+
+
+def exe_of_pid(pid: int) -> str:
+    if pid in _exe_cache:
+        return _exe_cache[pid]
+    h = kernel32.OpenProcess(0x1000, False, pid)            # PROCESS_QUERY_LIMITED_INFORMATION
+    name = ""
+    if h:
+        buf = ctypes.create_unicode_buffer(1024)
+        n = wt.DWORD(1024)
+        if kernel32.QueryFullProcessImageNameW(h, 0, buf, ctypes.byref(n)):
+            name = Path(buf.value).name
+        kernel32.CloseHandle(h)
+    if len(_exe_cache) > 512:
+        _exe_cache.clear()
+    _exe_cache[pid] = name
+    return name
+
+
+def exe_of(hwnd) -> str:
+    return exe_of_pid(pid_of(hwnd))
+
+
+def top_windows(pid: int | None = None, visible_only: bool = True) -> list[int]:
+    out: list[int] = []
+
+    @EnumProc
+    def cb(h, _):
+        if (pid is None or pid_of(h) == pid) and (not visible_only or user32.IsWindowVisible(h)):
+            out.append(h)
+        return True
+
+    user32.EnumWindows(cb, 0)
+    return out
+
+
+def all_windows(pid: int, visible_only: bool = True) -> list[Win]:
+    """Top-level windows of a process and all their descendants."""
+    found: list[int] = []
+
+    @EnumProc
+    def child(h, _):
+        found.append(h)
+        return True
+
+    for t in top_windows(pid, visible_only):
+        found.append(t)
+        user32.EnumChildWindows(t, child, 0)
+    ws = [info(h) for h in found]
+    return [w for w in ws if w.visible] if visible_only else ws
+
+
+def foreground() -> int:
+    return user32.GetForegroundWindow() or 0
+
+
+def cursor() -> tuple[int, int]:
+    p = wt.POINT()
+    user32.GetCursorPos(ctypes.byref(p))
+    return p.x, p.y
+
+
+def window_at(x: int, y: int) -> int:
+    return user32.WindowFromPoint(wt.POINT(x, y)) or 0
+
+
+def ancestors(hwnd: int) -> list[int]:
+    chain = []
+    while hwnd:
+        chain.append(hwnd)
+        hwnd = user32.GetParent(hwnd) or 0
+    return chain
+
+
+def root_of(hwnd: int) -> int:
+    return user32.GetAncestor(hwnd, 2) or hwnd      # GA_ROOT
+
+
+def main_window_of(exe_names: tuple[str, ...]) -> tuple[int, int, str] | None:
+    """(hwnd, pid, title) of the largest visible titled top-level window of these exes."""
+    names = {n.lower() for n in exe_names}
+    best = None
+    for h in top_windows():
+        t = title_of(h)
+        if not t:
+            continue
+        pid = pid_of(h)
+        if exe_of_pid(pid).lower() not in names:
+            continue
+        l, tp, r, b = rect_of(h)
+        area = (r - l) * (b - tp)
+        if best is None or area > best[0]:
+            best = (area, h, pid, t)
+    return None if best is None else best[1:]
+
+
+def contains(rect: Rect, x: int, y: int) -> bool:
+    return rect[0] <= x < rect[2] and rect[1] <= y < rect[3]

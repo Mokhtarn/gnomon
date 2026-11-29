@@ -1,0 +1,60 @@
+id: fl_reverb
+app: fl
+title: Add reverb to the piano
+recap: Reverb sits in an effect slot on the piano's mixer track. Wet sets how much of it you hear.
+
+params:
+  piano_track: lookup(channel.routes, "piano")
+  free_slot: index_of(mixer.slots, None) + 1
+
+# Changes to these that no step explains are an unexpected detour (amber, Resume).
+watch: [channel.names]
+
+mistakes:
+  - when: '"piano_roll" in view.focused'
+    say: That's the Piano Roll. Press F9 for the Mixer.
+
+steps:
+  - id: open_mixer
+    caption: Open the Mixer
+    why: Effects live on mixer tracks.
+    target: {label: View mixer, role: button, within: toolbar, hover: [View mixer],
+             describe: Mixer button in the top toolbar}
+    done_when: '"mixer" in view.visible'
+
+  - id: select_track
+    caption: Select Insert {piano_track}, the piano's track
+    why: The piano's sound is routed to this track.
+    target: {label: "Insert {piano_track}", role: strip, within: mixer.strips,
+             hover: ["Insert {piano_track}"], describe: "mixer strip labelled Insert {piano_track}"}
+    done_when: mixer.selected == $piano_track
+    mistakes:
+      - when: changed(mixer.selected) and mixer.selected != $piano_track
+        say: That's {mixer.selected_name}. The piano is on Insert {piano_track}.
+
+  - id: open_slot_menu
+    caption: Click effect slot {free_slot}
+    why: Each track has ten slots for effects, on the right of the Mixer.
+    target: {label: "Effect slot {free_slot}", role: slot, within: mixer.slots,
+             hover: ["Effect slot {free_slot}", "FX slot {free_slot} options"],
+             describe: "empty effect slot {free_slot}, right-hand column of the mixer"}
+    done_when: menu.open == True
+    hold: false
+
+  - id: choose_reverb
+    caption: Choose Fruity Reeverb 2
+    why: A clean, light reverb that ships with FL.
+    target: {label: Fruity Reeverb 2, role: menu_item, within: menu,
+             describe: Fruity Reeverb 2 in the plugin menu}
+    done_when: contains(mixer.slots, "Fruity Reeverb 2") and mixer.selected == $piano_track
+    needs: menu.open == True
+    mistakes:
+      - when: grows(mixer.slots_used) and not contains(mixer.slots, "Fruity Reeverb 2")
+        say: That's {plugin.focused}. Ctrl+Z undoes it.
+
+  - id: set_wet
+    caption: Turn Wet down a little
+    why: Wet sets how much reverb you hear.
+    target: {label: Wet level, role: knob, within: "plugin:Fruity Reeverb 2", hover: ["Wet level*"],
+             describe: Wet knob in the Fruity Reeverb 2 window}
+    done_when: changed(k("reverb.param.Wet level"))

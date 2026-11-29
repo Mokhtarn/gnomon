@@ -1,0 +1,40 @@
+id: excel_chart
+app: excel
+title: Make a column chart of this data
+recap: Charts live on the Insert tab. Select the data first and Excel draws it.
+
+params:
+  data_range: sheet.used_range
+
+watch: [sheet.name, sheet.last_edit]
+
+steps:
+  - id: select_data
+    caption: Select the data, {data_range}
+    why: Excel charts whatever is selected.
+    target: {label: "{data_range}", role: range, describe: "cells {data_range}"}
+    done_when: selection.range == $data_range
+    mistakes:
+      - when: changed(selection.range) and selection.range != $data_range and not menu.open
+        say: That's {selection.range}. Drag across all of {data_range}.
+
+  - id: insert_tab
+    caption: Open the Insert tab
+    why: Charts, tables and pictures are all on Insert.
+    target: {label: Insert, role: tab, within: ribbon, hover: [Insert]}
+    done_when: tab.selected == "Insert"
+
+  - id: open_chart_menu
+    caption: Open the column chart menu
+    why: Column charts compare values side by side.
+    target: {label: Insert Column or Bar Chart, role: button, within: ribbon,
+             hover: [Insert Column or Bar Chart]}
+    done_when: menu.open == True
+    hold: false
+
+  - id: pick_chart
+    caption: Pick Clustered Column
+    why: One bar per row, the simplest comparison.
+    target: {label: Clustered Column, role: list_item, within: menu, hover: [Clustered Column]}
+    done_when: grows(sheet.charts)
+    needs: menu.open == True

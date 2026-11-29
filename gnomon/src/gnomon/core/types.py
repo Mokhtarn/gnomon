@@ -1,0 +1,176 @@
+"""The adapter interface (docs/adapter-interface.md) and the values that cross it.
+
+Everything here is app-neutral. Rectangles are physical screen pixels (l, t, r, b).
+"""
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass, field
+from typing import Any, Callable, Literal, Protocol
+
+Rect = tuple[int, int, int, int]
+Value = Any
+
+
+def now() -> float:
+    return time.perf_counter()
+
+
+@dataclass(frozen=True)
+class AppInfo:
+    exe: str                  # "EXCEL.EXE", "FL64.exe"
+    pid: int
+    hwnd: int                 # main window
+    title: str = ""
+
+    @property
+    def key(self) -> str:
+        """Short app id used by recipes and the adapter registry: "excel", "fl", or the exe stem."""
+        e = self.exe.lower()
+        if e == "excel.exe":
+            return "excel"
+        if e == "winword.exe":
+            return "word"
+        if e.startswith("fl64"):
+            return "fl"
+        return e.rsplit(".", 1)[0]
+
+
+@dataclass
+class Capabilities:
+    state: bool = False
+    hover: Literal["any_point", "cursor_only", "none"] = "none"
+    locate: Literal["exact", "region", "none"] = "none"
+    locate_ms: float = 0.0
+    event_ms: float = 0.0
+
+
+@dataclass
+class KeySpec:
+    key: str
+    type: str
+    meaning: str
+    exact: bool = True
+
+
+@dataclass
+class Change:
+    t: float                                   # perf_counter when the source saw it
+    changed: dict[str, Value] = field(default_factory=dict)
+    removed: list[str] = field(default_factory=list)
+    cause: str = ""
+    source: str = ""                           # adapter name, logs only
+
+
+@dataclass
+class Target:
+    label: str
+    role: str | None = None
+    within: str | None = None
+    describe: str = ""
+    hover_labels: list[str] = field(default_factory=list)
+
+    def hover_matches(self, label: str | None) -> bool:
+        if not label:
+            return False
+        lab = label.strip().lower()
+        for h in self.hover_labels or [self.label]:
+            h = h.strip().lower()
+            if h.endswith("*"):
+                if lab.startswith(h[:-1]):
+                    return True
+            elif lab == h:
+                return True
+        return False
+
+
+@dataclass
+class Location:
+    rect: Rect
+    precision: Literal["exact", "region"]
+    confidence: float = 1.0
+    source: str = ""                           # logs only
+
+
+@dataclass
+class Health:
+    status: Literal["ok", "degraded", "down"] = "ok"
+    reason: str = ""
+    fix: str = ""
+
+    @property
+    def ok(self) -> bool:
+        return self.status == "ok"
+
+
+class Adapter(Protocol):
+    name: str
+    capabilities: Capabilities
+
+    def matches(self, app: AppInfo) -> bool: ...
+    def start(self, app: AppInfo) -> Health: ...
+    def stop(self) -> None: ...
+    def health(self) -> Health: ...
+    def describe(self) -> list[KeySpec]: ...
+    def snapshot(self) -> dict[str, Value]: ...
+    def subscribe(self, on_change: Callable[[Change], None]) -> None: ...
+    def locate(self, target: Target) -> Location | None: ...
+    def highlight(self, target: Target) -> bool: ...
+
+
+class BaseAdapter:
+    """Defaults so each adapter only writes what it supports."""
+    name = "base"
+    capabilities = Capabilities()
+
+    def __init__(self) -> None:
+        self._subs: list[Callable[[Change], None]] = []
+        self._state: dict[str, Value] = {}
+
+    def matches(self, app: AppInfo) -> bool:
+        return False
+
+    def start(self, app: AppInfo) -> Health:
+        return Health()
+
+    def stop(self) -> None:
+        pass
+
+    def health(self) -> Health:
+        return Health()
+
+    def describe(self) -> list[KeySpec]:
+        return []
+
+    def snapshot(self) -> dict[str, Value]:
+        return dict(self._state)
+
+    def subscribe(self, on_change: Callable[[Change], None]) -> None:
+        self._subs.append(on_change)
+
+    def locate(self, target: Target) -> Location | None:
+        return None
+
+    def highlight(self, target: Target) -> bool:
+        return False
+
+    def user_acted(self, kind: str, t: float) -> None:
+        """Engine broadcast: the user just clicked or pressed a key (for triggered reads)."""
+
+    # helper for subclasses: diff against the last state and publish
+    def publish(self, values: dict[str, Value], cause: str, t: float | None = None,
+                removed: list[str] | None = None) -> None:
+        changed = {k: v for k, v in values.items() if self._state.get(k, _MISSING) != v}
+        gone = [k for k in (removed or []) if k in self._state]
+        if not changed and not gone:
+            return
+        self._state.update(changed)
+        for k in gone:
+            self._state.pop(k, None)
+        ch = Change(t=t if t is not None else now(), changed=changed, removed=gone,
+                    cause=cause, source=self.name)
+        for s in self._subs:
+            s(ch)
+
+
+_MISSING = object()

@@ -1,6 +1,22 @@
 # Milestone 1: feel slice on two apps
 
-Status: proposed 2026-11-30, not approved. FL pointing uses option (a), remembered positions with guards (see "Pointing in FL").
+Status: approved 2026-11-30. **Built and unit-tested; the live run with you is still to do** (see "Progress"). FL pointing uses option (a), remembered positions with guards (see "Pointing in FL").
+
+## Progress (2026-11-30)
+
+| Step | State |
+|---|---|
+| 1. Skeleton, core types, recorder | Done |
+| 2. Engine and conditions | Done. 25 tests, including replays of the Milestone 0 FL sessions: the `shortcuts` run finishes in order; the `mistake` run shows the Piano Roll and wrong-track corrections, steps back to the track, flags the dragged sample as a detour, then finishes; the `normal` run never claims success |
+| 3. Overlay | Done. Click-through, never took focus, **4–12 ms from the engine's view to the frame on screen**. Checked once on screen. |
+| 4. Adapters | Done. Accessibility checked live: a control is found by name in 54–63 ms the first time, about 1 ms after. **FL not checked live:** FL is showing an "ASIO Error" dialog and its script sends nothing. Excel not checked live: Excel wasn't open. |
+| 5. Recipes, locator, end-to-end | Code done. **The end-to-end run needs you** (`gnomon/README.md`) |
+
+Changes from the plan while building:
+- **One process, not two.** Accessibility runs on its own thread (multi-threaded COM), not in its own process. Qt draws on the GPU without the Python lock, so the overlay doesn't stall. Splitting into processes stays available if the live run shows stalls.
+- **Recipes got `needs`.** A step that follows a transient one (a menu opening) says what it needs (`menu.open`). If that stops holding for 0.4 s, the engine steps back one. The replay showed this was necessary: without it the engine bounced between two steps on every event.
+- **Key names as built:** `tab.selected` (not `ribbon.tab`), `menu.open`, `reverb.param.<name>`, `channel.names`. The full lists are in each adapter's docstring.
+- **Found and fixed:** the Milestone 0 bridge crashed on FL messages longer than one MIDI packet.
 
 ## Goal
 

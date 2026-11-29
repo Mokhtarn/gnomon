@@ -139,9 +139,9 @@ Milestone 0 showed that FL's hint bar also produces useful non-state signals ("D
 | FL Studio | fl.script (state, hover) → win.windows (regions) → vision (pointing) |
 | Anything else | uia → vision |
 
-## Open questions
+## Open questions, as answered in Milestone 1 (`gnomon/`)
 
-1. **Key naming across apps:** should `selection.range` (Excel) and `selection.text` (Word) share one `selection.*` family? This matters for the model's prompts. The current lean is yes, with app-specific sub-keys.
-2. **Remembered FL positions:** how should they be stored (relative to which panel), and when do they become invalid (window resize, mixer layout change)?
-3. **Who triggers expensive reads:** Word's style read should happen only after a click. Either adapters get a "user just acted" signal from the engine's input hook, or each keeps its own hook. The current lean is that the engine broadcasts it.
-4. **Condition language:** a small expression set (`==`, `in`, `changed`, `exists`, numeric ranges) or plain Python predicates inside recipes. The current lean is a small expression set the model can also write.
+1. **Key naming across apps:** one shared `selection.*` family with app-specific sub-keys. Excel reports `selection.range`; Word will report `selection.text` in Milestone 2.
+2. **Remembered positions:** these are generic, not FL-specific (`locator/memory.py`). A position is stored relative to the deepest real window under the point, with that window's class chain and size. It's used only while a window with the same chain has the same size, and it's dropped when the hover check names something else on it.
+3. **Expensive reads:** the Raw Input thread broadcasts "user acted" to every adapter (`user_acted`). Excel uses it for 1.5 s of polling, because charts raise no event.
+4. **Condition language:** a Python-subset expression language (`engine/conditions.py`): `==`, `in`, `contains`, `matches`, `between`, `changed`, `grows`, `exists`, `lookup`, `index_of`, `+`/`-`, and `$params`. It's parsed with `ast`, and nothing else is allowed. Steps also have `hold` and `needs`; the semantics are in `engine/engine.py`.

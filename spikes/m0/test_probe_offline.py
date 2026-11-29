@@ -53,8 +53,12 @@ def fake_modules(state):
 
     transport = types.ModuleType("transport")
     # isPlaying deliberately missing: must surface once as an api_error
+
+    device = types.ModuleType("device")
+    device.isAssigned = lambda: True
+    device.midiOutSysex = lambda b: state["sysex"].append(bytes(b))
     return dict(midi=midi, ui=ui, mixer=mixer, channels=channels,
-                plugins=plugins, transport=transport)
+                plugins=plugins, transport=transport, device=device)
 
 
 def recv_all(sock):
@@ -73,11 +77,14 @@ class Ev:
 
 
 def main():
-    state = {"focused": 0, "hint": "", "reverb": False, "calls": []}
+    state = {"focused": 0, "hint": "", "reverb": False, "calls": [], "sysex": []}
     sys.modules.update(fake_modules(state))
     spec = importlib.util.spec_from_file_location("probe", PROBE)
     probe = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(probe)
+    # own ports, so the test can run while the real listener holds 47800/47801
+    probe.PORT, probe.REPLY_PORT = 47900, 47901
+    probe._send.__defaults__ = (probe.PORT,)
 
     socks = {}
     for port in (probe.PORT, probe.REPLY_PORT):
@@ -135,6 +142,22 @@ def main():
     replies = recv_all(socks[probe.REPLY_PORT])
     check([r["kind"] for r in main_recs][:2] == ["project", "state"] and replies[0]["kind"] == "dumped",
           "dump command resends project + full state")
+
+    # FL 2025 blocks sockets and files: the MIDI path must carry everything
+    probe._sock, probe._file_path = None, None
+    big = "x" * 2500                                  # forces 3+ SysEx parts
+    probe._send("state", note=big)
+    probe._reply("pong", seq=7)
+    msgs = state["sysex"]
+    ok_frame = all(m[:4] == bytes([0xF0, 0x7D, 0x47, 0x7F]) and m[-1] == 0xF7
+                   and all(b < 0x80 for b in m[1:-1]) for m in msgs)
+    check(ok_frame, f"MIDI frames are valid 7-bit SysEx ({len(msgs)} parts)")
+    parts = [m for m in msgs if m[4] == 0]
+    joined = json.loads(b"".join(m[8:-1] for m in sorted(parts, key=lambda m: m[6])))
+    check(joined.get("note") == big and len(parts) == parts[0][7] >= 3,
+          f"multi-part state message reassembles ({len(parts)} parts)")
+    reply = [m for m in msgs if m[4] == 1]
+    check(len(reply) == 1 and json.loads(reply[0][8:-1])["seq"] == 7, "reply goes on channel 1")
 
     print("\nall passed" if not fails else f"\n{len(fails)} failed")
     sys.exit(1 if fails else 0)

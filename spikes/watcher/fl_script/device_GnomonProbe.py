@@ -2,10 +2,15 @@
 # url=
 """Gnomon watcher probe: reports FL Studio state changes to the Gnomon listener.
 
-Read-only: it never changes the project. Each state change is sent as one
-JSON line over UDP to 127.0.0.1:47800. If sockets are unavailable inside FL,
-lines are appended to %TEMP%\\gnomon_probe.jsonl instead, and failing that
-they are printed to View > Script output.
+Read-only: it never changes the project. Each state change is one JSON line.
+Ways out, first that works: UDP 127.0.0.1:47800; %TEMP%\\gnomon_probe.jsonl;
+SysEx on this device's MIDI output; print to View > Script output.
+FL 2025 blocks sockets and file access in scripts (seen 2026-11-29), so in
+practice it is MIDI: set an Output port in FL's MIDI settings (a second
+loopMIDI port) with the same port number as the input, and run
+spikes/m0/fl_bridge.py, which turns the SysEx back into the UDP lines.
+MIDI framing: F0 7D 47 7F <channel 0|1> <msg id> <part> <parts> <ascii json> F7,
+up to 900 json bytes per part (channel 1 = command replies).
 
 Every API call goes through _api(), so a missing or renamed function is
 reported once as an "api_error" instead of breaking the script. That makes
@@ -26,6 +31,11 @@ import mixer
 import channels
 import plugins
 import transport
+
+try:
+    import device
+except Exception:
+    device = None
 
 try:
     import time
@@ -58,8 +68,11 @@ _WINDOWS = [(name, getattr(midi, attr)) for name, attr in (
 _FLAGS = sorted((getattr(midi, n), n) for n in dir(midi)
                 if n.startswith("HW_Dirty_") or n == "HW_ChannelEvent")
 
+MIDI_CHUNK = 900             # json bytes per SysEx part; stays under 1 KB MIDI input buffers
+
 _sock = None
 _file_path = None
+_msg_id = 0
 _api_errors = set()
 _last = {}
 _last_snap_t = 0.0
@@ -85,8 +98,32 @@ def _open_sinks():
         return "file"
     except Exception as e:
         _file_path = None
-        print("Gnomon Probe: no file access (%r), printing only" % (e,))
-        return "print"
+        print("Gnomon Probe: no file access (%r), trying MIDI out" % (e,))
+    if _midi_ok():
+        return "midi"
+    print("Gnomon Probe: no MIDI output assigned (set an Output port with the same "
+          "number as the input), printing only")
+    return "print"
+
+
+def _midi_ok():
+    try:
+        return device is not None and bool(device.isAssigned())
+    except Exception:
+        return False
+
+
+def _midi_send(line, channel):
+    global _msg_id
+    data = line.encode("ascii", "replace")          # json.dumps output is ASCII already
+    parts = [data[i:i + MIDI_CHUNK] for i in range(0, len(data), MIDI_CHUNK)] or [b""]
+    if len(parts) > 127:
+        return False
+    _msg_id = (_msg_id + 1) % 128
+    for i, p in enumerate(parts):
+        device.midiOutSysex(bytes([0xF0, 0x7D, 0x47, 0x7F, channel, _msg_id, i, len(parts)])
+                            + p + bytes([0xF7]))
+    return True
 
 
 def _send(kind, _port=PORT, **data):
@@ -107,6 +144,12 @@ def _send(kind, _port=PORT, **data):
             with open(_file_path, "a", encoding="utf-8") as f:
                 f.write(line + "\n")
             return
+        except Exception:
+            pass
+    if _midi_ok():
+        try:
+            if _midi_send(line, 1 if _port == REPLY_PORT else 0):
+                return
         except Exception:
             pass
     print(line)

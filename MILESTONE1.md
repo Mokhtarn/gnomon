@@ -1,6 +1,20 @@
 # Milestone 1: feel slice on two apps
 
-Status: approved 2026-11-30. **Built and unit-tested; the live run with you is still to do** (see "Progress"). FL pointing uses option (a), remembered positions with guards (see "Pointing in FL").
+Status: **done 2026-11-30.** Both tasks ran live; see "Live run". FL pointing ended up as region-only: remembered positions (option a) were turned off after the live run (see "Live run").
+
+## Live run (2026-11-30)
+
+- **Excel:** works end to end. Most steps reached the screen 13–100 ms after the click (slowest 184 ms, when the chart menu opened; about half of that was Excel). You: "WOW the speed and flow".
+- **FL:** works end to end once FL's MIDI output settings were fixed.
+- **Found and fixed during the run** (commits `0178d43`, `d19e583`, `8d4e00f`):
+  - The Excel task looped: inserting a chart selects it, which undid "Select the data". The engine now lets a step finish when its own action undoes an earlier one (within 0.4 s).
+  - Excel's chart menu never reported closing. Gnomon now watches the menu's popup window.
+  - The card set off toward its resting spot between steps. It now holds its place while the next target is found.
+  - FL couldn't connect: a second MIDI output shared the script's port number. Gnomon now reads FL's MIDI settings and names the exact setting to fix.
+  - FL remembered rings were centred on the cursor, not the control, and moved with every hover. Turned off; the panel highlight turns green on a confirmed hover instead. Precise FL pointing waits for vision (Milestone 3).
+  - The FL project routes the piano to Master, and the Mixer was shrunk to a bar. The recipe now handles both (two steps, skipped when not needed).
+  - One crash when starting a task right after an Excel task. Not reproduced; a likely cause was fixed, and crashes now write `crash.log`.
+- **Not rerun after the last fixes:** the two new FL steps (route with Ctrl+L, open the Mixer out). They're covered by tests and will be exercised in Milestone 2.
 
 ## Progress (2026-11-30)
 
@@ -10,7 +24,7 @@ Status: approved 2026-11-30. **Built and unit-tested; the live run with you is s
 | 2. Engine and conditions | Done. 25 tests, including replays of the Milestone 0 FL sessions: the `shortcuts` run finishes in order; the `mistake` run shows the Piano Roll and wrong-track corrections, steps back to the track, flags the dragged sample as a detour, then finishes; the `normal` run never claims success |
 | 3. Overlay | Done. Click-through, never took focus, **4–12 ms from the engine's view to the frame on screen**. Checked once on screen. |
 | 4. Adapters | Done. Accessibility checked live: a control is found by name in 54–63 ms the first time, about 1 ms after. **FL not checked live:** FL is showing an "ASIO Error" dialog and its script sends nothing. Excel not checked live: Excel wasn't open. |
-| 5. Recipes, locator, end-to-end | Code done. **The end-to-end run needs you** (`gnomon/README.md`) |
+| 5. Recipes, locator, end-to-end | Done. Live run with you on 2026-11-30 (see "Live run") |
 
 Changes from the plan while building:
 - **One process, not two.** Accessibility runs on its own thread (multi-threaded COM), not in its own process. Qt draws on the GPU without the Python lock, so the overlay doesn't stall. Splitting into processes stays available if the live run shows stalls.

@@ -1,0 +1,123 @@
+# Milestone 2: the model writes the plan
+
+Status: proposed 2026-11-30, **not approved**. Nothing here is built yet.
+
+## Goal
+
+You type what you want. The model writes a recipe, and the Milestone 1 engine runs it exactly as it runs the hand-written ones. Steps still advance locally, with no model call, wherever an adapter reports well-defined state.
+
+The milestone is done when:
+
+1. **Unscripted requests work** in Excel, Word and FL: about 10 test requests per app, none of them hand-written as recipes. "Work" means the plan is right, the targets are found, and the steps advance on their own.
+2. **The first step appears in under 2 s** (median) after you press Enter. This is measured on every request.
+3. **Detours re-plan quietly.** The new plan is ready by the time you press Resume.
+4. **Nothing the model writes can run as code.** Plans are data, checked locally before use (as in Milestone 1).
+
+Out of scope: vision pointing and the vision fallback for unknown apps (Milestone 3), new hand-written recipes (Milestone 4), diagnosis tasks like "sounds robotic" (Milestone 5), voice.
+
+## How a request flows
+
+```
+ Ctrl+Alt+G ──► command bar opens ──► (while you type) Gnomon gathers context
+                                                      │
+ Enter ──► planner call (streaming) ──► step 1 arrives ──► checked ──► engine shows it
+                          │                                       (later steps stream in behind it)
+                          └─► ambiguous? ──► chips on the card ──► you pick ──► plan continues
+```
+
+### 1. The command bar
+- **Ctrl+Alt+G** opens a small text field on the overlay. It replaces the Milestone 1 task picker; the two recipes stay reachable by typing their names.
+- It's the only part of Gnomon that takes keyboard focus. Focus goes back to your app the moment you press Enter or Esc.
+- **Acknowledgement in the same frame:** the card shows your request and a working state the instant you press Enter.
+
+### 2. What the model sees (the context)
+Gathering starts the moment the bar opens, while you type, so it's ready when you press Enter:
+
+| Part | What it is | Why |
+|---|---|---|
+| Your request | The text you typed | |
+| Screenshot | The app's window only, not the whole desktop, downscaled. The overlay is already excluded from captures | Your rule: the first planner call always includes a screenshot |
+| Current facts | Every state key from the adapters, with its value | So the plan starts from where you actually are |
+| Fact catalogue | For each key: name, type, one-line meaning, and whether it's well-defined | So conditions only use keys that exist |
+| Control names | Excel and Word: a compact list of the visible named controls from the accessibility tree (name and kind) | So targets use the exact names Excel uses, in your language and version. This is the fuzzy-name problem from your earlier question, solved once at plan time |
+| Pointing areas | FL: the panel regions Gnomon can highlight (mixer slots, plugin windows, …) | So FL targets name an area Gnomon can actually show |
+| Recipes | The names and parameters of hand-written recipes | If one fits, the model just names it (fastest path) |
+
+The fixed part (instructions, the condition language, the recipe format) sits at the start of every call and is cached by the API, so it's paid for and processed once.
+
+### 3. The planner call
+- **Output is a recipe in the Milestone 1 format.** The steps have captions, "why" lines, targets, done-when conditions, `hold`/`needs`, mistakes and watched keys. The API is asked for this exact structure (structured output), so the reply is always valid JSON in the right shape.
+- **Streaming:** the reply arrives token by token. As soon as step 1 is complete and passes the checks, the engine shows it, while the later steps are still arriving. This is the main lever for the 2 s target. Without it, you'd wait for the whole plan.
+- **Ambiguity:** if two things fit (e.g. two columns of numbers), the model returns a short question with choices instead of guessing. The choices appear as **chips** on the card; you click one.
+
+### 4. Local checks on every plan (before anything is shown)
+- Every condition must compile in the condition language.
+- Every key a condition uses must exist in the fact catalogue.
+- Every target must resolve: an accessibility name present in the control list, a cell range, or a known FL area.
+- **Well-defined state only, now enforced.** A step advances locally only if its done-when uses well-defined keys. Other steps become **model-checked steps**:
+  - The card shows them with a small "Done" control.
+  - After you act, a quick background check (screenshot plus facts, "is this step done?") confirms it.
+  - The next step shows at once; if the check says no, Gnomon steps back gently. That's your rule from 2026-11-28.
+
+A plan that fails a check gets one automatic repair round: the errors go back to the model. If it still fails, the step is shown with its caption only and no pointer, rather than pointing at the wrong thing.
+
+### 5. Detours re-plan quietly
+When the amber state appears, Gnomon starts a re-plan in the background with a fresh screenshot, the current facts, your request and the steps already done. Resume swaps the new plan in. The engine's re-sync places you on the right step, so steps you've already completed aren't repeated.
+
+### 6. Word joins
+A Word adapter on the same pattern as Excel:
+- **Facts:** selection text and position, style, paragraph formatting, document structure.
+- **Pointing:** exact rectangles for text ranges.
+- **Events:** selection events (about 28 ms in Milestone 0), plus a 50 ms read after each action for edits.
+- **Ribbon and dialogs:** the existing accessibility adapter.
+
+## Model and speed
+
+- **Model:** `claude-opus-5-5` at low effort, as PLAN.md says.
+- **Speed levers, to be measured before choosing:**
+  - `claude-haiku-5-5` for planning and for the step checks. It's about 40 times cheaper and may respond sooner. I'd switch only where the test set shows the same plan quality, and only with your OK.
+  - **Fast mode** on Opus 5.5: about 2.5 times faster output at twice the price.
+  - Recipes: when a recipe fits, the model only names it, so the reply is a few tokens.
+- **What I expect:** about 1–1.5 s before the first token arrives, then step 1 within about 1 s more. That's borderline for 2 s, which is why gathering context while you type and streaming step 1 matter.
+- **Cost estimate** (Opus 5.5, $4 / $20 per million tokens in/out): about 3–6 cents per plan; a step check about 1 cent. Development and evaluation should stay under about $10. I'll check with you before any run expected to cost more than that.
+
+## Evaluation
+
+- **About 30 requests:** 10 each for Excel, Word and FL, with a starting file for each. A mix of clear ("make a pie chart of this"), vague ("make this table look better") and ambiguous ("sum this").
+- **Recorded once:** for each request, Gnomon captures the context (screenshot, facts, control names). Planner runs then replay those recordings, so tuning prompts or models doesn't need you or the apps open.
+- **Scored per request:**
+  - the plan passes the checks
+  - its targets resolve
+  - its steps are right (I judge these by hand at first)
+  - time to the first step
+  - cost
+- **One live session with you at the end:** about 20 minutes, a handful of requests across the three apps.
+
+## Order of work
+
+| Step | What | Days |
+|---|---|---|
+| 1 | API connection, context gathering (screenshot, facts, control names), context recordings | 1 |
+| 2 | Planner: instructions, recipe structure, streaming with step 1 shown early, local checks, repair round | 1.5 |
+| 3 | Command bar and chips on the overlay | 0.5–1 |
+| 4 | Model-checked steps, quiet re-plan on detours | 1 |
+| 5 | Word adapter | 0.5–1 |
+| 6 | Test set, replay runs, model and speed choices | 1 |
+| 7 | Live session with you | about 20 min |
+
+About 5–6 working days. You're needed for the API key at the start, for decisions on the model and spend along the way, and for the final session.
+
+## Risks
+
+| Risk | If it happens |
+|---|---|
+| First step slower than 2 s | Measure where the time goes (gathering, first token, step 1 generation). Then try Haiku, fast mode, or more recipes. Report honestly if it stays above 2 s |
+| Plans point at controls that aren't visible yet (in a closed menu or another tab) | The control list covers what's on screen; the plan opens the menu or tab first. The local check catches names that don't exist |
+| The model writes conditions on facts that don't change the way it expects | The test set shows it; the instructions get examples. Model-checked steps are the safety net |
+| Screenshots of your apps go to Anthropic's API | Only the app window, only when you submit or a detour re-plans. Kept in local recordings for replay; never uploaded anywhere else |
+
+## Needed from you
+
+1. **Approve this plan, or change it.**
+2. **An Anthropic API key** (console.anthropic.com > API keys), set as the user environment variable `ANTHROPIC_API_KEY`. I can't create one for you. Nothing is set on this machine yet.
+3. **A spend limit you're comfortable with** for development and evaluation. My estimate is under $10.

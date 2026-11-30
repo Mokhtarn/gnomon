@@ -57,3 +57,27 @@ def test_channel_names_track_replacement_not_selection():
     cur.update(ch)
     ch, _ = map_record({"kind": "state", "changed": {"chan_sel_name": "Volt CleanCrash 05"}, "removed": []}, cur)
     assert ch["channel.names"] == ["Sampler", "Volt CleanCrash 05"]     # same index, new sample
+
+
+def _settings(outputs, probe_port="10", enabled="1"):
+    return {"version": "FL Studio 25",
+            "inputs": {"loopMIDI Port": {"ScriptFolder": "Gnomon Probe", "Port": probe_port, "Enabled": enabled},
+                       "Gnomon out": {"ScriptFolder": "", "Port": "10", "Enabled": "0"}},
+            "outputs": {n: {"Port": p} for n, p in outputs.items()}}
+
+
+def test_diagnose_finds_a_second_output_on_the_script_port():
+    from gnomon.adapters.fl.script import diagnose
+    # the live run on 2026-11-30: FL had 'loopMIDI Port' output on 10 too
+    fix = diagnose(_settings({"loopMIDI Port": "10", "Gnomon out": "10", "Microsoft MIDI Mapper": "-1"}))
+    assert "'loopMIDI Port' also uses port 10" in fix
+    assert diagnose(_settings({"loopMIDI Port": "-1", "Gnomon out": "10"})) is None
+    assert "give 'Gnomon out' port number 10" in diagnose(_settings({"Gnomon out": "-1"}))
+    assert "enable 'loopMIDI Port'" in diagnose(_settings({"Gnomon out": "10"}, enabled="0"))
+
+
+def test_port_names_lose_the_rtmidi_index():
+    from gnomon.adapters.fl.script import _base
+    assert _base("loopMIDI Port 1") == "loopMIDI Port"
+    assert _base("loopMIDI Port 1 2") == "loopMIDI Port 1"
+    assert _base("Gnomon out 3") == "Gnomon out"

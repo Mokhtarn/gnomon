@@ -26,6 +26,17 @@ Item {
     property var ringR: (mode === "step" && v.ring) ? v.ring : null      // [l, t, r, b], window coords
     property var regionR: (mode === "step" && v.region) ? v.region : null
     property var anchorR: ringR || regionR
+    // What the card sits beside. When a step changes, the old target is cleared before the
+    // new one is located (~50-150 ms later); holding the last anchor meanwhile stops the
+    // card from setting off toward its resting spot and turning back mid-flight.
+    property var cardAnchor: null
+    onAnchorRChanged: {
+        if (anchorR) { cardAnchor = anchorR; anchorHold.stop() }
+        else if (mode === "step" && !away && cardAnchor) anchorHold.restart()
+        else cardAnchor = null
+    }
+    onModeChanged: if (mode !== "step") { cardAnchor = null; anchorHold.stop() }
+    Timer { id: anchorHold; interval: 600; onTriggered: root.cardAnchor = null }
 
     // card geometry, read by Python for the click-through hit test
     property rect cardRect: Qt.rect(card.x, card.y, card.width, card.height)
@@ -170,7 +181,7 @@ Item {
 
         // placement: beside the target if there's room, else below or above; otherwise bottom centre
         property var place: {
-            var W = root.width, H = root.height, w = width, h = height, a = root.anchorR, g = gap
+            var W = root.width, H = root.height, w = width, h = height, a = root.cardAnchor, g = gap
             if (picker || !a) return [(W - w) / 2, H - h - 96 * k]
             var right = a[2] + g, left = a[0] - g - w, below = a[3] + g, above = a[1] - g - h
             var midY = Math.max(16 * k, Math.min(H - h - 16 * k, (a[1] + a[3]) / 2 - h / 2))

@@ -8,6 +8,7 @@ The bridge from Milestone 0 (spikes/m0/fl_bridge.py) is folded in here.
 from __future__ import annotations
 
 import json
+import re
 import threading
 
 import mido
@@ -24,6 +25,82 @@ FIX_SCRIPT = ("FL isn't answering. In FL: Options > MIDI settings. Input 'loopMI
               "controller type 'Gnomon Probe', port 10; output 'Gnomon out' on port 10 and no other "
               "output on 10. If all that's right: close FL, quit loopMIDI, restart the "
               "'Windows MIDI Service', start loopMIDI, then FL.")
+
+
+PROBE = "Gnomon Probe"
+
+
+def _base(name: str) -> str:
+    """rtmidi appends an index to Windows port names: 'loopMIDI Port 1' is 'loopMIDI Port'."""
+    return re.sub(r" \d+$", "", name)
+
+
+def fl_midi_settings() -> dict | None:
+    """FL's saved MIDI settings from the registry: {"inputs": {name: {...}}, "outputs": {...}}.
+    Uses the newest 'FL Studio NN' key that has MIDI devices. None if not found."""
+    try:
+        import winreg
+    except ImportError:
+        return None
+    root = r"Software\Image-Line"
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, root) as k:
+            names = [winreg.EnumKey(k, i) for i in range(winreg.QueryInfoKey(k)[0])]
+    except OSError:
+        return None
+    versions = sorted((n for n in names if re.fullmatch(r"FL Studio \d+", n)),
+                      key=lambda n: int(n.split()[-1]), reverse=True)
+
+    def read(path):
+        out = {}
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path) as k:
+            for i in range(winreg.QueryInfoKey(k)[0]):
+                dev = winreg.EnumKey(k, i)
+                with winreg.OpenKey(k, dev) as d:
+                    out[dev] = {winreg.EnumValue(d, j)[0]: winreg.EnumValue(d, j)[1]
+                                for j in range(winreg.QueryInfoKey(d)[1])}
+        return out
+    for v in versions:
+        try:
+            base = rf"{root}\{v}\Devices"
+            return {"version": v, "inputs": read(base + r"\MIDI input"), "outputs": read(base + r"\MIDI output")}
+        except OSError:
+            continue
+    return None
+
+
+def _int(v) -> int | None:
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def diagnose(settings: dict | None) -> str | None:
+    """The exact FL MIDI setting that stops the script's replies reaching Gnomon, or None."""
+    if not settings:
+        return None
+    probe = next(((n, d) for n, d in settings["inputs"].items() if d.get("ScriptFolder") == PROBE), None)
+    if probe is None:
+        return ("In FL: Options > MIDI settings > Input: select 'loopMIDI Port', set its controller "
+                f"type to '{PROBE}', and enable it.")
+    name, d = probe
+    if not _int(d.get("Enabled")):
+        return f"In FL: Options > MIDI settings > Input: enable '{name}' (it has the {PROBE} script)."
+    port = _int(d.get("Port"))
+    if port is None or port < 0:
+        return f"In FL: Options > MIDI settings > Input: give '{name}' port number 10."
+    same = [n for n, o in settings["outputs"].items() if _int(o.get("Port")) == port]
+    others = [n for n in same if n.lower() != "gnomon out"]
+    if "gnomon out" not in (n.lower() for n in same):
+        return f"In FL: Options > MIDI settings > Output: give 'Gnomon out' port number {port}."
+    if others:
+        listed = ", ".join(f"'{n}'" for n in others)
+        verb = "uses" if len(others) == 1 else "use"
+        return (f"In FL: Options > MIDI settings > Output: {listed} also {verb} port {port}, so FL sends "
+                f"the script's replies there instead of to 'Gnomon out'. Select {listed} and clear "
+                f"its port number so it shows ---. Leave 'Gnomon out' on {port}.")
+    return None
 
 
 class FlScriptAdapter(BaseAdapter):
@@ -45,14 +122,21 @@ class FlScriptAdapter(BaseAdapter):
     def start(self, app: AppInfo) -> Health:
         ins = mido.get_input_names()
         outs = mido.get_output_names()
-        src = next((n for n in ins if n.lower().startswith("gnomon out")), None)
-        dst = next((n for n in outs if n.lower().startswith("loopmidi") and "gnomon" not in n.lower()), None)
+        settings = fl_midi_settings()
+        probe_in = next((n for n, d in (settings or {}).get("inputs", {}).items()
+                         if d.get("ScriptFolder") == PROBE), "loopMIDI Port")
+        src = next((n for n in ins if _base(n).lower() == "gnomon out"), None)
+        dst = next((n for n in outs if _base(n).lower() == probe_in.lower()), None)
         if not src or not dst:
             self._health = Health("down", f"MIDI ports missing (in: {ins}, out: {outs})", FIX_PORTS)
             return self._health
         self._in = mido.open_input(src, callback=self._on_midi)
         self._out = mido.open_output(dst)
         self._health = self.ping()
+        if not self._health.ok:
+            fix = diagnose(settings)
+            if fix:
+                self._health = Health("down", "FL's MIDI settings send the script's replies elsewhere", fix)
         if self._health.ok:
             self.command(CMD_DUMP)                    # full project + state, so we start complete
         return self._health

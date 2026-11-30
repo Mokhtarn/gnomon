@@ -146,6 +146,7 @@ class Gnomon:
     def _stop_adapters(self) -> None:
         for a in self.adapters:
             try:
+                a.unsubscribe_all()
                 a.stop()
             except Exception:
                 pass

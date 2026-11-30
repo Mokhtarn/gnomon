@@ -66,6 +66,8 @@ class Engine:
         self.step_seq = 0
         self.view_seq = 0
         self._regress: tuple[int, float] | None = None
+        self._broke: dict[int, float] = {}       # hold step -> when it stopped holding
+        self._was_held: dict[int, bool] = {}
         self._done_at = 0.0
         self._actions: list[tuple[float, str]] = []
         self._pending_timing: dict | None = None
@@ -152,6 +154,10 @@ class Engine:
         self.recipe, self.mode, self.pos = recipe, "step", 0
         self.detour = self.mistake = None
         self.history.clear()
+        self.baselines.clear()
+        self._broke.clear()
+        self._was_held.clear()
+        self._regress = None
         self._params()
         self._rec("task_start", recipe=recipe.id)
         self._enter(0, self.clock(), "start")
@@ -207,12 +213,13 @@ class Engine:
     def _resync(self, t: float) -> bool:
         """Advance, skip ahead or step back so `pos` matches the state. True if anything moved."""
         steps, moved = self.recipe.steps, False
+        self._note_breaks(t)
         while self.mode == "step":
             ctx = self._ctx()
             # A later step counts as done only if every `hold` step before it still holds:
             # otherwise skipping there would bounce straight back.
             k = next((i for i in range(len(steps) - 1, self.pos - 1, -1)
-                      if steps[i].done_when(ctx) and self._held_before(i)), None)
+                      if steps[i].done_when(ctx) and self._held_before(i, t)), None)
             if k is None:
                 break
             if k == len(steps) - 1:
@@ -239,9 +246,25 @@ class Engine:
             return True
         return False
 
-    def _held_before(self, k: int) -> bool:
+    def _note_breaks(self, t: float) -> None:
+        """Remember when each `hold` step stopped holding (cleared when it holds again)."""
+        for j, s in enumerate(self.recipe.steps):
+            if not s.hold:
+                continue
+            if s.done_when(self._ctx(j)):
+                self._broke.pop(j, None)
+            elif j not in self._broke:
+                # it just broke if it was holding until now; a step never done gets no grace
+                self._broke[j] = t if self._was_held.get(j) else float("-inf")
+            self._was_held[j] = j not in self._broke
+
+    def _held_before(self, k: int, t: float) -> bool:
+        """Every `hold` step before k holds, or broke less than GRACE_S ago. The grace matters
+        because the action that finishes a step often undoes an earlier one as a side effect:
+        inserting a chart selects the chart, so the data is no longer selected."""
         steps = self.recipe.steps
-        return all(steps[j].done_when(self._ctx(j)) for j in range(k) if steps[j].hold)
+        return all(j not in self._broke or t - self._broke[j] < GRACE_S
+                   for j in range(k) if steps[j].hold)
 
     def _enter(self, i: int, t: float, reason: str) -> None:
         leaving = self.baselines.get(self.pos)

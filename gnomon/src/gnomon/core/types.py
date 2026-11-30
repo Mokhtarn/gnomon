@@ -155,6 +155,10 @@ class BaseAdapter:
     def subscribe(self, on_change: Callable[[Change], None]) -> None:
         self._subs.append(on_change)
 
+    def unsubscribe_all(self) -> None:
+        """Adapters can outlive a task (the shared accessibility worker): drop old listeners."""
+        self._subs.clear()
+
     def locate(self, target: Target) -> Location | None:
         return None
 

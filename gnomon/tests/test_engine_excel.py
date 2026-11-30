@@ -112,3 +112,37 @@ def test_hover_on_target_and_stale_locations_ignored():
     assert stage.views[-1]["on_target"] is True
     change(eng, clock, hover__label="Home")
     assert stage.views[-1]["on_target"] is False
+
+
+# From the first live run (2026-11-30): inserting a chart selects the chart, so
+# selection.range goes to None in the same poll that sees the new chart. The engine
+# stepped back to "Select the data" instead of finishing, and the task looped.
+def test_chart_insert_deselecting_the_data_still_completes():
+    eng, stage, events, clock = setup()
+    change(eng, clock, selection__range="A1:B7")
+    change(eng, clock, tab__selected="Insert")
+    change(eng, clock, menu__open=True)
+    change(eng, clock, menu__open=False, selection__range=None, sheet__charts=1)
+    assert eng.mode == "done"
+
+
+def test_chart_count_arriving_just_after_the_deselect_still_completes():
+    eng, stage, events, clock = setup()
+    change(eng, clock, selection__range="A1:B7")
+    change(eng, clock, tab__selected="Insert")
+    change(eng, clock, menu__open=True)
+    change(eng, clock, menu__open=False, selection__range=None)
+    change(eng, clock, dt=0.1, sheet__charts=1, tab__selected="Chart Design")
+    assert eng.mode == "done"
+
+
+def test_clicking_away_from_the_data_still_steps_back():
+    eng, stage, events, clock = setup()
+    change(eng, clock, selection__range="A1:B7")
+    assert eng.step.id == "insert_tab"
+    change(eng, clock, selection__range="C4")
+    change(eng, clock, dt=GRACE_S + 0.05)
+    assert eng.step.id == "select_data"
+    assert stage.views[-1]["message"] == "That's C4. Drag across all of A1:B7."
+    change(eng, clock, tab__selected="Insert")              # Insert alone doesn't count without the data
+    assert eng.step.id == "select_data"

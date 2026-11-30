@@ -29,6 +29,13 @@ TYPES = {50000: "button", 50002: "checkbox", 50003: "combobox", 50004: "edit", 5
          50025: "custom", 50026: "group", 50029: "cell", 50031: "split_button", 50033: "pane"}
 
 
+MENU_POLL_S = 0.08
+
+
+def _area(r) -> int:
+    return max(0, r[2] - r[0]) * max(0, r[3] - r[1])
+
+
 class UiaAdapter(BaseAdapter):
     name = "uia"
     capabilities = Capabilities(state=True, hover="any_point", locate="exact", locate_ms=40, event_ms=50)
@@ -41,6 +48,7 @@ class UiaAdapter(BaseAdapter):
         self._hover_lock = threading.Lock()
         self._cache: dict[str, object] = {}          # label -> element, revalidated on use
         self._health = Health()
+        self._menu_hwnds: set[int] = set()            # popup windows of the open menu
         self._ready = threading.Event()
         threading.Thread(target=self._run, name="uia", daemon=True).start()
         self._ready.wait(5)
@@ -100,10 +108,24 @@ class UiaAdapter(BaseAdapter):
         self.cr = cr
         self._handler = None
         self._ready.set()
+        last_check = 0.0
         while True:
-            kind, arg, fut = self._jobs.get()
             try:
-                if kind == "start":
+                kind, arg, fut = self._jobs.get(timeout=MENU_POLL_S if self._menu_hwnds else None)
+            except queue.Empty:
+                kind, arg, fut = "menu_check", None, None
+            # a moving mouse keeps the queue busy, so the poll can't rely on the timeout alone
+            if kind != "menu_check" and self._menu_hwnds and now() - last_check >= MENU_POLL_S:
+                last_check = now()
+                self._menu_check(None)
+            if kind == "menu_check":
+                last_check = now()
+            try:
+                if kind == "menu_check":
+                    self._menu_check(arg)
+                elif kind == "menu_track":
+                    self._track_menu(arg)
+                elif kind == "start":
                     fut.set_result(self._start(arg))
                 elif kind == "stop":
                     self._unsubscribe()
@@ -118,6 +140,9 @@ class UiaAdapter(BaseAdapter):
     def _start(self, app: AppInfo) -> Health:
         self._unsubscribe()
         self._cache.clear()
+        self._menu_hwnds.clear()
+        with self._lock:
+            self._state.clear()                       # shared across tasks: drop the last app's values
         root = self.uia.ElementFromHandle(app.hwnd)
         self.root = root
         # initial ribbon tab: the selected TabItem
@@ -154,12 +179,22 @@ class UiaAdapter(BaseAdapter):
                     pid = sender.CachedProcessId
                 except Exception:
                     return 0
-                if adapter.app is None or pid != adapter.app.pid:
+                if adapter.app is None:
+                    return 0
+                if event_id == EV_MENU_CLOSED:
+                    # A closing menu is often already half gone: its process id can read as 0.
+                    # So don't trust the event either way; re-check the popup we're tracking.
+                    adapter._jobs.put(("menu_check", "closed_event", None))
+                    return 0
+                if pid != adapter.app.pid:
                     return 0                          # another app's menu
                 if event_id == EV_MENU_OPENED:
+                    try:
+                        r = sender.CachedBoundingRectangle
+                        adapter._jobs.put(("menu_track", (r.left, r.top, r.right, r.bottom), None))
+                    except Exception:
+                        pass
                     adapter.publish({"menu.open": True, "menu.name": name}, "event:menu_opened", t)
-                elif event_id == EV_MENU_CLOSED:
-                    adapter.publish({"menu.open": False}, "event:menu_closed", t)
                 elif event_id == EV_SELECTED and ctype == T_TABITEM:
                     adapter.publish({"tab.selected": name}, "event:tab_selected", t)
                 return 0
@@ -169,6 +204,28 @@ class UiaAdapter(BaseAdapter):
         for ev in (EV_MENU_OPENED, EV_MENU_CLOSED):
             self.uia.AddAutomationEventHandler(ev, desktop, U.TreeScope_Subtree, self.cr, self._handler)
         self.uia.AddAutomationEventHandler(EV_SELECTED, root, U.TreeScope_Subtree, self.cr, self._handler)
+
+    # Excel's chart gallery opens with a "menu opened" event but its "menu closed" event
+    # didn't reach us in the first live run, so menu.open stuck at True. Like FL's menus:
+    # remember the popup window the menu sits in, and poll its visibility while it's open.
+    def _track_menu(self, rect) -> None:
+        cx, cy = (rect[0] + rect[2]) // 2, (rect[1] + rect[3]) // 2
+        hwnd = win.window_at(cx, cy)
+        root = win.root_of(hwnd) if hwnd else 0
+        if root and self.app and win.pid_of(root) == self.app.pid and root != self.app.hwnd:
+            self._menu_hwnds.add(root)                 # the worker now polls every MENU_POLL_S
+
+    def _menu_check(self, why: str | None) -> None:
+        if not self._menu_hwnds:
+            # no popup window found for this menu: fall back to trusting the closed event
+            if why == "closed_event" and self.snapshot().get("menu.open"):
+                self.publish({"menu.open": False}, "event:menu_closed", now())
+            return
+        self._menu_hwnds = {h for h in self._menu_hwnds
+                            if win.user32.IsWindow(h) and win.user32.IsWindowVisible(h)
+                            and _area(win.rect_of(h)) > 0}
+        if not self._menu_hwnds:
+            self.publish({"menu.open": False}, "menu_gone", now())
 
     def _unsubscribe(self) -> None:
         if self._handler is not None:

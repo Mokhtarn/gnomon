@@ -62,6 +62,9 @@ class ExcelAdapter(BaseAdapter):
 
     def stop(self) -> None:
         self._stop.set()
+        # wait for the COM thread to let go of Excel before a new adapter attaches
+        if self._thread is not None and self._thread is not threading.current_thread():
+            self._thread.join(timeout=2)
 
     def health(self) -> Health:
         return self._health
@@ -139,7 +142,21 @@ class ExcelAdapter(BaseAdapter):
             if t < self._poll_until and t - last_poll >= POLL_EVERY_S:
                 last_poll = t
                 self._read("poll", t)
+        # Every COM reference must be released on this thread *before* CoUninitialize. If the
+        # adapter object still holds Excel when it's garbage-collected later (on another thread,
+        # after this apartment is gone), the release crashes the whole process. That was the
+        # crash when starting a task right after an Excel task (first live run, 2026-11-30).
+        while not self._jobs.empty():
+            try:
+                _, _, fut = self._jobs.get_nowait()
+                fut.set_result(None)
+            except Exception:
+                break
         self._events = None
+        self.xl = None
+        xl = None                                     # noqa: F841 (drop the local reference too)
+        import gc
+        gc.collect()
         pythoncom.CoUninitialize()
 
     def _read(self, cause: str, t: float) -> None:

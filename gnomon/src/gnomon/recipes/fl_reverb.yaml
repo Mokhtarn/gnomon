@@ -22,6 +22,26 @@ steps:
              describe: Mixer button in the top toolbar}
     done_when: '"mixer" in view.visible'
 
+  # FL calls the Mixer visible even when it's shrunk to a bar; this step is skipped
+  # at once when it's already open out.
+  - id: show_mixer
+    caption: Open the Mixer out to full size
+    why: It's shrunk to a bar, so its tracks and effect slots are hidden.
+    target: {label: Mixer, role: window, within: mixer, describe: the Mixer window, shrunk to a bar}
+    done_when: '"mixer" in view.shown'
+
+  # If the piano plays straight into Master, reverb there would hit every sound.
+  # Skipped when the piano already has its own track.
+  - id: route_piano
+    caption: Click an empty Insert, then press Ctrl+L
+    why: The piano plays straight into Master. Ctrl+L gives it the Insert you clicked, so the reverb only touches the piano.
+    target: {label: Empty insert, role: strip, within: mixer.strips,
+             describe: an empty mixer insert track}
+    done_when: $piano_track > 0
+    mistakes:
+      - when: not contains(channel.selected_name, "piano")
+        say: Select the piano in the Channel Rack first, then press Ctrl+L here.
+
   - id: select_track
     caption: Select Insert {piano_track}, the piano's track
     why: The piano's sound is routed to this track.

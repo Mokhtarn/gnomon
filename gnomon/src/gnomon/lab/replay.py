@@ -56,6 +56,9 @@ class FlReplayer:
         src, kind = rec.get("src"), rec.get("kind")
         if src == "fl":
             changed, removed = map_record(rec, self.fl_state)
+            if "view.visible" in changed:
+                # M0 recorded no panel sizes; the Mixer was always open out in those sessions
+                changed["view.shown"] = ["mixer"] if "mixer" in (changed["view.visible"] or []) else []
             self._emit(t, changed, removed, f"fl:{kind}")
         elif src == "win" and rec.get("fl") and kind in ("show", "hide", "destroy"):
             # destroyed windows have no class any more: track popups by handle

@@ -12,6 +12,9 @@ windows with readable class names, so this adapter answers `locate` with *region
 
 Keys (exact):
   menu.open                  an FL popup menu is open
+  view.shown                 FL panels that are open out on screen, usable: ["mixer"] when the
+                             Mixer's slot column is visible. FL's own "visible" list still says
+                             "mixer" when the Mixer is shrunk to a bar (first live run, 2026-11-30).
 """
 from __future__ import annotations
 
@@ -19,7 +22,7 @@ import threading
 
 from gnomon.core.types import AppInfo, BaseAdapter, Capabilities, Health, KeySpec, Location, Target, now
 from gnomon.platform import win
-from gnomon.platform.winevents import DESTROY, HIDE, SHOW, WinEvents
+from gnomon.platform.winevents import DESTROY, HIDE, LOCATION, SHOW, WinEvents
 
 POPUP = "TQuickPopupMenuWindow"
 _PRIVATE = str.maketrans("", "", "")
@@ -45,6 +48,7 @@ class FlPanelsAdapter(BaseAdapter):
         self.app: AppInfo | None = None
         self._popups: set[int] = set()
         self._poll: threading.Timer | None = None
+        self._shown_timer: threading.Timer | None = None
 
     def matches(self, app: AppInfo) -> bool:
         return app.key == "fl"
@@ -52,7 +56,7 @@ class FlPanelsAdapter(BaseAdapter):
     def start(self, app: AppInfo) -> Health:
         self.app = app
         self._popups = {w.hwnd for w in win.all_windows(app.pid) if w.cls == POPUP and _area(w.rect) > 0}
-        self.publish({"menu.open": bool(self._popups)}, "start")
+        self.publish({"menu.open": bool(self._popups), "view.shown": self._shown()}, "start")
         WinEvents.get().add(self._on_event)
         return Health()
 
@@ -60,15 +64,47 @@ class FlPanelsAdapter(BaseAdapter):
         WinEvents.get().remove(self._on_event)
         if self._poll:
             self._poll.cancel()
+        if self._shown_timer:
+            self._shown_timer.cancel()
 
     def describe(self) -> list[KeySpec]:
-        return [KeySpec("menu.open", "bool", "an FL popup menu is open")]
+        return [KeySpec("menu.open", "bool", "an FL popup menu is open"),
+                KeySpec("view.shown", "list[str]", "FL panels open out on screen and usable (mixer)")]
+
+    # ── which panels are really usable ─────────────────────────────────────
+    def _slot_panel(self, ws):
+        mixer = next((w for w in ws if w.cls == "TFXForm" and _area(w.rect) > 0), None)
+        if not mixer:
+            return None, None
+        inner = [w for w in ws if w.cls == "TVectorPanel" and w.parent == mixer.hwnd and _area(w.rect) > 0]
+        return mixer, (max(inner, key=lambda w: w.rect[0]) if inner else None)
+
+    def _shown(self) -> list[str]:
+        if self.app is None:
+            return []
+        mixer, slots = self._slot_panel(win.all_windows(self.app.pid))
+        ok = slots is not None and win.on_screen(slots.rect) and slots.size[1] >= 120
+        return ["mixer"] if ok else []
+
+    def _shown_soon(self) -> None:
+        """Panel moves and resizes come in bursts: re-check once, 60 ms after the first."""
+        if self._shown_timer and self._shown_timer.is_alive():
+            return
+
+        def run():
+            self._shown_timer = None
+            self.publish({"view.shown": self._shown()}, "event:layout", now())
+        self._shown_timer = threading.Timer(0.06, run)
+        self._shown_timer.daemon = True
+        self._shown_timer.start()
 
     # FL doesn't always send a hide event when a menu closes (seen in M0), so while a
     # menu is open we also poll its visibility every 50 ms.
     def _on_event(self, event: int, hwnd: int, t: float) -> None:
         if self.app is None:
             return
+        if event in (SHOW, HIDE, DESTROY, LOCATION) and win.pid_of(hwnd) == self.app.pid:
+            self._shown_soon()
         if event == SHOW and win.class_of(hwnd) == POPUP and win.pid_of(hwnd) == self.app.pid:
             self._popups.add(hwnd)
             self.publish({"menu.open": True}, "event:show", t)
@@ -101,7 +137,7 @@ class FlPanelsAdapter(BaseAdapter):
         ws = win.all_windows(self.app.pid)
         within = target.within
         rect = None
-        mixer = next((w for w in ws if w.cls == "TFXForm" and _area(w.rect) > 0), None)
+        mixer, slots = self._slot_panel(ws)
         if within == "toolbar":
             main = next((w for w in ws if w.cls == "TFruityLoopsMainForm"), None)
             if main:
@@ -109,12 +145,12 @@ class FlPanelsAdapter(BaseAdapter):
                               and _area(w.rect) > 0 and w.rect[1] <= main.rect[1] + 120)
         elif within == "mixer" and mixer:
             rect = mixer.rect
-        elif within in ("mixer.strips", "mixer.slots") and mixer:
+        elif within == "mixer.slots" and slots:
+            rect = slots.rect
+        elif within == "mixer.strips" and mixer:
             inner = [w for w in ws if w.cls == "TVectorPanel" and w.parent == mixer.hwnd and _area(w.rect) > 0]
             if inner:
-                pick = (max(inner, key=lambda w: w.size[0]) if within == "mixer.strips"
-                        else max(inner, key=lambda w: w.rect[0]))
-                rect = pick.rect
+                rect = max(inner, key=lambda w: w.size[0]).rect
         elif within == "menu":
             pops = [w for w in ws if w.cls == POPUP and _area(w.rect) > 0]
             if pops:

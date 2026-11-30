@@ -28,7 +28,11 @@ Each run is logged to `gnomon/runs/<time>/events.jsonl`: every state change, ste
 2. Remove any Fruity Reeverb 2 already on the piano's track. If one is there, Gnomon skips straight to the last step, because that part is already done.
 3. Press Ctrl+Alt+G, then pick the task.
 
-In FL the first run shows a soft highlight around the right panel, not a precise ring. Windows can't see inside FL's panels. When you hover the target and FL's hint bar confirms it, Gnomon remembers that position relative to the panel. Later runs draw the precise ring there, but only while the panel keeps the same size.
+In FL, Gnomon highlights the right panel (the slot column, the plugin window), not the exact control: Windows can't see inside FL's panels. When FL's hint bar confirms the cursor is on the target, the highlight turns green. A precise ring in FL comes with vision (Milestone 3).
+
+If the piano plays straight into Master, the task first has you give it its own mixer track (click an empty Insert, then Ctrl+L), so the reverb doesn't touch every sound. If the Mixer is shrunk to a bar, it asks you to open it out first.
+
+If Gnomon crashes, the run folder has `crash.log` with every thread's stack, and Python errors appear in `events.jsonl` as `thread_error` or `start_error`.
 
 ## Tests
 

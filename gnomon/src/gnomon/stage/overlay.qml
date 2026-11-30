@@ -61,12 +61,17 @@ Item {
             id: glowFill
             anchors.fill: parent
             radius: 14 * k
-            color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.07)
-            border.width: 2 * k
-            border.color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.45)
+            // with no ring, a confirmed hover turns the glow itself green
+            property bool on: !!root.v.on_target && root.ringR === null
+            property color c: on ? root.good : root.accent
+            color: Qt.rgba(c.r, c.g, c.b, on ? 0.10 : 0.07)
+            border.width: (on ? 2.5 : 2) * k
+            border.color: Qt.rgba(c.r, c.g, c.b, on ? 0.8 : 0.45)
+            Behavior on c { ColorAnimation { duration: 140 } }
+            onOnChanged: if (on) opacity = 1          // stop breathing at full strength
             // breathe while it's the only hint; settle once the precise ring is there
             SequentialAnimation on opacity {
-                running: glow.visible && root.ringR === null
+                running: glow.visible && root.ringR === null && !glowFill.on
                 loops: Animation.Infinite
                 NumberAnimation { to: 0.5; duration: 1100; easing.type: Easing.InOutSine }
                 NumberAnimation { to: 1.0; duration: 1100; easing.type: Easing.InOutSine }

@@ -22,6 +22,13 @@ from gnomon.platform import win
 
 TRACK_EVERY_S = 0.12
 
+# Remembered positions are off for now. In FL the hint bar says *what* is under the cursor
+# but not where the control's edges are, so a remembered ring was centred on wherever the
+# cursor happened to be when confirmed, and moved with every new hover. It looked broken
+# (first live run, 2026-11-30). The region glow turns green on a confirmed hover instead.
+# Comes back once something knows a control's real bounds (vision, Milestone 3).
+USE_MEMORY = False
+
 
 class Locator:
     def __init__(self, post: Callable[..., None], memory: Memory):
@@ -54,7 +61,7 @@ class Locator:
 
     def confirm(self, target: Target, app: str, hover_rect) -> None:
         """The hover check matched: remember where, if no exact source knows it already."""
-        if hover_rect or self.app is None:
+        if not USE_MEMORY or hover_rect or self.app is None:
             return
         if self._last.get("ring") is not None and self._last["ring"].source != "memory":
             return
@@ -94,7 +101,7 @@ class Locator:
                     region = loc
                 elif loc.precision == "exact" and ring is None:
                     ring = loc
-            if ring is None:
+            if ring is None and USE_MEMORY:
                 ring = self.memory.recall(app, target.label)
             with self._lock:
                 if self._req != req:                  # the step changed while we looked

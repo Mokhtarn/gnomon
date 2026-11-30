@@ -10,9 +10,11 @@ Qt signals.
 """
 from __future__ import annotations
 
+import faulthandler
 import statistics
 import sys
 import threading
+import traceback
 
 from gnomon.platform import win
 
@@ -46,6 +48,12 @@ class Gnomon:
         self.qapp = qapp
         self.recipes = load_all()
         self.rec = Recorder()
+        # A hard crash (inside COM, Qt or MIDI code) kills Python without a traceback; this
+        # writes every thread's stack to the run folder first. Python errors in any thread
+        # go to the run log as "thread_error".
+        self._crash_file = open(self.rec.dir / "crash.log", "w", encoding="utf-8")
+        faulthandler.enable(file=self._crash_file, all_threads=True)
+        threading.excepthook = self._thread_error
         self.stop_event = threading.Event()
         self.stage = Stage(on_action=self._stage_action, on_frame=lambda s, t: self.engine.post("frame", s, t))
         self.engine = Engine(self.stage, record=self._record)
@@ -105,7 +113,19 @@ class Gnomon:
     def notice(self, caption: str, why: str = "") -> None:
         self.stage.show({"mode": "notice", "seq": 0, "caption": caption, "why": why, "title": "Gnomon"})
 
+    def _thread_error(self, args) -> None:
+        tb = "".join(traceback.format_exception(args.exc_type, args.exc_value, args.exc_traceback))
+        self._record("thread_error", thread=args.thread.name if args.thread else None, error=tb)
+        print(tb, file=sys.stderr)
+
     def start_task(self, recipe_id: str) -> None:
+        try:
+            self._start_task(recipe_id)
+        except Exception as e:
+            self._record("start_error", recipe=recipe_id, error=traceback.format_exc())
+            self.notice("Couldn't start the task", f"{type(e).__name__}: {e}. Details are in the run log.")
+
+    def _start_task(self, recipe_id: str) -> None:
         with self._starting:
             recipe = self.recipes[recipe_id]
             label, exes = APPS[recipe.app]
@@ -158,7 +178,7 @@ class Gnomon:
         self.rec.record(kind, **data)
         if kind == "task_done":
             self._summary()
-        elif kind in ("step", "mistake", "detour", "task_start", "task_stop", "adapter", "engine_error"):
+        elif kind in ("step", "mistake", "detour", "task_start", "task_stop", "adapter", "engine_error", "start_error"):
             print(kind, {k: v for k, v in data.items() if k != "t"})
 
     def _summary(self) -> None:

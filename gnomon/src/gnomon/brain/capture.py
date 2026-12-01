@@ -86,19 +86,42 @@ def _blank(img: Image.Image) -> bool:
     return hi - lo < 8
 
 
+def _app_area(hwnd: int) -> tuple[int, int, int, int]:
+    """The main window plus the app's open menus, dropdowns and dialogs (separate windows),
+    clipped to the screen."""
+    pid = win.pid_of(hwnd)
+    rects = [win.rect_of(hwnd)]
+    for h in win.top_windows(pid):
+        r = win.rect_of(h)
+        if h != hwnd and r[2] - r[0] > 4 and r[3] - r[1] > 4 and win.on_screen(r):
+            rects.append(r)
+    vs = win.virtual_screen()
+    return (max(vs[0], min(r[0] for r in rects)), max(vs[1], min(r[1] for r in rects)),
+            min(vs[2], max(r[2] for r in rects)), min(vs[3], max(r[3] for r in rects)))
+
+
 def capture(hwnd: int) -> Shot | None:
+    """In front (the normal case: you just pressed the hotkey in the app): grab the screen area of
+    the app, including its open menus and dialogs. Gnomon's overlay is excluded from screen
+    capture, so it never shows. Behind something: ask the window to draw itself (PrintWindow),
+    which can't include its separate popup windows."""
     rect = win.rect_of(hwnd)
-    w, h = rect[2] - rect[0], rect[3] - rect[1]
-    if w < 50 or h < 50 or not win.on_screen(rect):
+    if rect[2] - rect[0] < 50 or rect[3] - rect[1] < 50 or not win.on_screen(rect):
         return None                                   # minimised or off screen
-    img, method = _printwindow(hwnd, w, h), "printwindow"
-    if (img is None or _blank(img)) and win.root_of(win.foreground()) == win.root_of(hwnd):
+    in_front = win.pid_of(win.foreground()) == win.pid_of(hwnd)
+    img = None
+    if in_front:
         import mss
+        rect = _app_area(hwnd)
         with mss.mss() as s:
-            g = s.grab({"left": rect[0], "top": rect[1], "width": w, "height": h})
+            g = s.grab({"left": rect[0], "top": rect[1], "width": rect[2] - rect[0], "height": rect[3] - rect[1]})
             img, method = Image.frombytes("RGB", g.size, g.bgra, "raw", "BGRX"), "screen"
     if img is None or _blank(img):
+        rect = win.rect_of(hwnd)
+        img, method = _printwindow(hwnd, rect[2] - rect[0], rect[3] - rect[1]), "printwindow"
+    if img is None or _blank(img):
         return None
+    w, h = img.size
     scale = min(1.0, MAX_SIDE / max(w, h))
     if scale < 1.0:
         img = img.resize((round(w * scale), round(h * scale)), Image.LANCZOS)

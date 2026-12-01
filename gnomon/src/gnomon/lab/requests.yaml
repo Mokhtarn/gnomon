@@ -39,7 +39,7 @@
 
 - context: fl_project4
   request: add a delay effect to the piano
-  expect: like the reverb recipe with Fruity Delay 3 (route to its own insert first: it plays into Master)
+  expect: like the reverb recipe with Fruity Delay 3 (route to its own insert first, since it plays into Master)
 
 - context: fl_project4
   request: make the piano quieter

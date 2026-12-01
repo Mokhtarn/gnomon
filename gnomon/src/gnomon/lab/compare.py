@@ -90,8 +90,9 @@ def main() -> None:
                 for name, planner in planners.items():
                     res = planner.plan(ctx)
                     checked = check(res.plan, ctx) if res.plan else None
-                    row = {"rep": rep, "context": r["context"], "request": r["request"], "model": name,
+                    row = {"rep": rep, "context": r["context"], "request": r["request"],
                            **{k: v for k, v in asdict(res).items() if k != "raw"},
+                           "model_id": res.model, "model": name,
                            "issues": [asdict(i) for i in checked.issues] if checked else [],
                            "errors": len(checked.errors) if checked else None,
                            "screenshot_steps": (sum(1 for s in checked.recipe.steps if s.check == "model")

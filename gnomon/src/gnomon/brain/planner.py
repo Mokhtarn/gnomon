@@ -20,9 +20,15 @@ from gnomon.brain.prompt import PLAN_SCHEMA, system_prompt
 # turn thinking off, so it runs adaptive at low effort.
 MODELS: dict[str, dict] = {
     "haiku": {"model": "claude-haiku-5-5", "thinking": {"type": "disabled"}, "effort": "low"},
+    "haiku_think": {"model": "claude-haiku-5-5", "thinking": {"type": "adaptive"}, "effort": "low"},
     "sonnet": {"model": "claude-sonnet-5-5", "thinking": {"type": "between_tools"}, "effort": "low",
                "fallbacks": "default"},
+    "sonnet_think": {"model": "claude-sonnet-5-5", "thinking": {"type": "adaptive"}, "effort": "low",
+                     "fallbacks": "default"},
     "opus": {"model": "claude-opus-5-5", "thinking": None, "effort": "low", "fallbacks": "default"},
+    # fast mode: ~2.5x faster output at 2x the price ($8 / $40 per MTok)
+    "opus_fast": {"model": "claude-opus-5-5", "thinking": None, "effort": "low", "fallbacks": "default",
+                  "speed": "fast"},
 }
 # $ per million tokens: input, output, cache read, cache write (list prices, 2026-11)
 PRICES = {"claude-haiku-5-5": (0.10, 0.50, 0.01, 0.125), "claude-sonnet-5-5": (2.0, 10.0, 0.10, 2.5),
@@ -38,12 +44,15 @@ def _load_key() -> None:
     after this editor started works without a restart."""
     if os.environ.get("ANTHROPIC_API_KEY"):
         return
-    env = Path(__file__).resolve().parents[3] / ".env"
-    if env.exists():
+    here = Path(__file__).resolve()
+    for env in (here.parents[3] / ".env", here.parents[4] / ".env"):     # gnomon/.env, then the repo root
+        if not env.exists():
+            continue
         for line in env.read_text(encoding="utf-8").splitlines():
             k, _, v = line.partition("=")
             if k.strip() == "ANTHROPIC_API_KEY" and v.strip():
-                os.environ["ANTHROPIC_API_KEY"] = v.strip().strip('"')
+                os.environ["ANTHROPIC_API_KEY"] = v.strip().strip('"').strip("'")
+                return
 
 
 def spent() -> float:
@@ -136,7 +145,7 @@ class NoKey(RuntimeError):
 
 
 class Planner:
-    def __init__(self, name: str = "haiku", budget: float | None = None):
+    def __init__(self, name: str = "opus_fast", budget: float | None = None):
         _load_key()
         if not os.environ.get("ANTHROPIC_API_KEY"):
             raise NoKey("No Anthropic API key. Put a line ANTHROPIC_API_KEY=sk-ant-... in gnomon/.env "
@@ -161,6 +170,8 @@ class Planner:
                                  "format": {"type": "json_schema", "schema": PLAN_SCHEMA}}}
         if self.cfg.get("thinking"):
             req["thinking"] = self.cfg["thinking"]
+        if self.cfg.get("speed"):
+            req["speed"] = self.cfg["speed"]
         if self.cfg.get("fallbacks"):
             req["fallbacks"] = self.cfg["fallbacks"]
             req["betas"] = [FALLBACK_BETA]
@@ -211,7 +222,8 @@ class Planner:
         u = final.usage
         res.usage = {k: getattr(u, k, 0) or 0 for k in ("input_tokens", "output_tokens",
                                                         "cache_read_input_tokens", "cache_creation_input_tokens")}
-        res.cost = round(_cost(res.served_by or self.cfg["model"], u), 5)
+        res.cost = round(_cost(res.served_by or self.cfg["model"], u) * (2 if getattr(u, "speed", None) == "fast" else 1), 5)
+        res.timings_ms["speed"] = 1.0 if getattr(u, "speed", None) == "fast" else 0.0
         self._log(res, ctx)
         if final.stop_reason == "refusal":
             res.error = "refusal"

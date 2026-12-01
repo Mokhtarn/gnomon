@@ -109,7 +109,8 @@ class FlScriptAdapter(BaseAdapter):
 
     def __init__(self) -> None:
         super().__init__()
-        self._in = self._out = None
+        self._ins: list = []
+        self._out = None
         self._partial: dict = {}
         self._pong = threading.Event()
         self._seq = 0
@@ -130,7 +131,14 @@ class FlScriptAdapter(BaseAdapter):
         if not src or not dst:
             self._health = Health("down", f"MIDI ports missing (in: {ins}, out: {outs})", FIX_PORTS)
             return self._health
-        self._in = mido.open_input(src, callback=self._on_midi)
+        # FL sends the script's output to the first output with the script's port number. If its
+        # same-named output ("loopMIDI Port") has that number too (FL re-links it after restarts,
+        # seen 2026-12-01), the replies go there: listen on that port as well. The script ignores
+        # its own frames coming back, and our commands on that port aren't probe frames.
+        self._ins = [mido.open_input(src, callback=lambda m: self._on_midi(m, "gnomon_out"))]
+        back = next((n for n in ins if _base(n).lower() == probe_in.lower()), None)
+        if back:
+            self._ins.append(mido.open_input(back, callback=lambda m: self._on_midi(m, "probe_port")))
         self._out = mido.open_output(dst)
         self._health = self.ping()
         if not self._health.ok:
@@ -142,13 +150,13 @@ class FlScriptAdapter(BaseAdapter):
         return self._health
 
     def stop(self) -> None:
-        for p in (self._in, self._out):
+        for p in (*self._ins, self._out):
             try:
                 if p is not None:
                     p.close()
             except Exception:
                 pass
-        self._in = self._out = None
+        self._ins, self._out = [], None
 
     def health(self) -> Health:
         return self._health
@@ -188,12 +196,12 @@ class FlScriptAdapter(BaseAdapter):
         ]
 
     # ── MIDI in (rtmidi's thread) ───────────────────────────────────────────
-    def _on_midi(self, msg) -> None:
+    def _on_midi(self, msg, via: str = "gnomon_out") -> None:
         t = now()
         if msg.type != "sysex" or tuple(msg.data[:3]) != HEAD or len(msg.data) < 7:
             return
         ch, mid, part, parts = msg.data[3:7]
-        key = (ch, mid)
+        key = (via, ch, mid)
         if part == 0:
             self._partial[key] = {}
         if key not in self._partial:

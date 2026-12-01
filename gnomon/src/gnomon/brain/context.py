@@ -1,0 +1,130 @@
+"""What the planner sees: request, screenshot, facts, fact catalogue, pointing help, controls.
+
+Gathered while you type (MILESTONE2.md, "What the model sees"), and saved as a recording so
+planner runs can be replayed without the apps open: <dir>/context.json + <dir>/screen.jpg.
+Nothing here says which adapter a fact came from.
+"""
+from __future__ import annotations
+
+import base64
+import json
+import time
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any
+
+from gnomon.brain.capture import capture
+
+APP_NAMES = {"excel": "Microsoft Excel", "word": "Microsoft Word", "fl": "FL Studio 2025"}
+
+
+@dataclass
+class Context:
+    app: str                                   # app key: excel, word, fl
+    title: str                                 # window title
+    request: str = ""
+    facts: dict[str, Any] = field(default_factory=dict)
+    catalog: list[dict] = field(default_factory=list)      # {key, type, meaning, exact}
+    pointing: list[str] = field(default_factory=list)
+    controls: list[list[str]] = field(default_factory=list)  # [name, kind]
+    recipes: list[dict] = field(default_factory=list)      # {id, title, params}
+    image: bytes | None = None                 # JPEG of the app window
+    image_size: tuple[int, int] | None = None
+    window_rect: tuple[int, int, int, int] | None = None
+    image_scale: float = 1.0
+    gather_ms: dict[str, float] = field(default_factory=dict)
+
+    # ── what the model reads ───────────────────────────────────────────────
+    def to_text(self) -> str:
+        lines = [f"App: {APP_NAMES.get(self.app, self.app)} (window title: {self.title!r})", ""]
+        lines.append("Facts (state keys you can use in conditions; value now, then meaning):")
+        known = set()
+        for spec in sorted(self.catalog, key=lambda s: s["key"]):
+            k = spec["key"]
+            known.add(k)
+            if k.startswith("hover."):                 # changes on every mouse move: not for conditions
+                continue
+            mark = "" if spec.get("exact", True) else " [not well-defined]"
+            if "<" in k:                             # a family like reverb.param.<name>
+                members = {fk: fv for fk, fv in self.facts.items() if fk.startswith(k.split("<")[0])}
+                now = json.dumps(members, ensure_ascii=False) if members else "(none now)"
+                lines.append(f"- {k} ({spec['type']}){mark}: now {now}. {spec['meaning']}")
+                known |= set(members)
+                continue
+            v = self.facts.get(k)
+            lines.append(f"- {k} ({spec['type']}){mark} = {_short(v)}. {spec['meaning']}")
+        extra = [k for k in self.facts if k not in known and not k.startswith("hover.")]
+        for k in sorted(extra):
+            lines.append(f"- {k} = {_short(self.facts[k])}")
+        lines += ["", "Pointing (how to write a step's target):"] + [f"- {p}" for p in self.pointing]
+        if self.controls:
+            lines += ["", "Controls on screen now (exact name [kind]), for targets and hover labels:",
+                      "; ".join(f"{_clean(n)} [{k}]" for n, k in self.controls)]
+        if self.recipes:
+            lines += ["", "Hand-verified recipes for this app (prefer one when it does exactly what's asked):"]
+            lines += [f"- {r['id']}: {r['title']}" for r in self.recipes]
+        return "\n".join(lines)
+
+    # ── recordings ─────────────────────────────────────────────────────────
+    def save(self, folder: Path) -> None:
+        folder.mkdir(parents=True, exist_ok=True)
+        d = asdict(self)
+        d.pop("image")
+        (folder / "context.json").write_text(json.dumps(d, indent=1, ensure_ascii=False, default=str),
+                                              encoding="utf-8")
+        if self.image:
+            (folder / "screen.jpg").write_bytes(self.image)
+
+    @classmethod
+    def load(cls, folder: Path) -> "Context":
+        d = json.loads((folder / "context.json").read_text(encoding="utf-8"))
+        img = folder / "screen.jpg"
+        d["image"] = img.read_bytes() if img.exists() else None
+        for k in ("image_size", "window_rect"):
+            if d.get(k) is not None:
+                d[k] = tuple(d[k])
+        return cls(**d)
+
+    def image_b64(self) -> str | None:
+        return base64.standard_b64encode(self.image).decode() if self.image else None
+
+
+_BIDI = dict.fromkeys(map(ord, "‎‏‪‫‬‭‮⁦⁧⁨⁩"))
+
+
+def _clean(name: str) -> str:
+    """Drop the invisible text-direction marks some apps put around names."""
+    return name.translate(_BIDI).strip()
+
+
+def _short(v: Any, limit: int = 300) -> str:
+    s = json.dumps(v, ensure_ascii=False, default=str)
+    return s if len(s) <= limit else s[:limit] + "...]"
+
+
+def gather(app_key: str, hwnd: int, title: str, adapters: list, facts: dict[str, Any],
+           recipes: list[dict] | None = None, request: str = "") -> Context:
+    """Build a context from running adapters. `facts` is the engine's current state."""
+    t0 = time.perf_counter()
+    ms = {}
+    shot = capture(hwnd)
+    ms["screenshot"] = round((time.perf_counter() - t0) * 1000, 1)
+    catalog, pointing, controls = [], [], []
+    for a in adapters:
+        for s in a.describe():
+            catalog.append({"key": s.key, "type": s.type, "meaning": s.meaning, "exact": s.exact})
+        pointing += a.pointing()
+        if hasattr(a, "digest"):
+            t1 = time.perf_counter()
+            controls = [list(c) for c in a.digest()]
+            ms["controls"] = round((time.perf_counter() - t1) * 1000, 1)
+    # one entry per key (two adapters may describe the same key)
+    catalog = list({c["key"]: c for c in catalog}.values())
+    ctx = Context(app=app_key, title=title, request=request,
+                  facts={k: v for k, v in facts.items() if not k.startswith("hover.")},
+                  catalog=catalog, pointing=pointing, controls=controls, recipes=recipes or [],
+                  image=shot.jpeg if shot else None, image_size=shot.size if shot else None,
+                  window_rect=shot.window_rect if shot else None, image_scale=shot.scale if shot else 1.0)
+    ms["total"] = round((time.perf_counter() - t0) * 1000, 1)
+    ctx.gather_ms = ms
+    return ctx

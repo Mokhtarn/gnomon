@@ -6,3 +6,6 @@ __pycache__/
 # measurement output: kept locally, summarised in research/m0-findings.md
 spikes/**/runs/
 gnomon/runs/
+# planner context recordings (screenshots of your apps): local only
+gnomon/src/gnomon/lab/contexts/
+gnomon/src/gnomon/lab/compare_runs/

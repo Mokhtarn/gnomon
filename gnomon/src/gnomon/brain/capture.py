@@ -1,0 +1,107 @@
+"""Screenshot of one app window, for the planner.
+
+Uses PrintWindow with "render full content", which asks the window itself to draw into
+our bitmap. So it captures only that app, even if something else (a game, another window)
+is on top of it, and never captures Gnomon's overlay. Falls back to grabbing the screen
+area only when the window is in front and PrintWindow returned nothing.
+
+The image is downscaled so its longest side is at most MAX_SIDE and sent as JPEG: fewer
+image tokens and a smaller upload, which matters for the time to the first step.
+"""
+from __future__ import annotations
+
+import ctypes
+import ctypes.wintypes as wt
+import io
+from dataclasses import dataclass
+
+from PIL import Image
+
+from gnomon.platform import win
+
+MAX_SIDE = 1280
+JPEG_QUALITY = 80
+
+gdi32 = ctypes.WinDLL("gdi32", use_last_error=True)
+user32 = win.user32
+PW_RENDERFULLCONTENT = 2
+DIB_RGB_COLORS, BI_RGB, SRCCOPY = 0, 0, 0x00CC0020
+
+user32.GetWindowDC.restype = wt.HDC
+user32.GetWindowDC.argtypes = [wt.HWND]
+user32.ReleaseDC.argtypes = [wt.HWND, wt.HDC]
+user32.PrintWindow.argtypes = [wt.HWND, wt.HDC, wt.UINT]
+gdi32.CreateCompatibleDC.restype = wt.HDC
+gdi32.CreateCompatibleDC.argtypes = [wt.HDC]
+gdi32.CreateCompatibleBitmap.restype = wt.HBITMAP
+gdi32.CreateCompatibleBitmap.argtypes = [wt.HDC, ctypes.c_int, ctypes.c_int]
+gdi32.SelectObject.restype = wt.HGDIOBJ
+gdi32.SelectObject.argtypes = [wt.HDC, wt.HGDIOBJ]
+gdi32.DeleteObject.argtypes = [wt.HGDIOBJ]
+gdi32.DeleteDC.argtypes = [wt.HDC]
+
+
+class BITMAPINFOHEADER(ctypes.Structure):
+    _fields_ = [("biSize", wt.DWORD), ("biWidth", wt.LONG), ("biHeight", wt.LONG), ("biPlanes", wt.WORD),
+                ("biBitCount", wt.WORD), ("biCompression", wt.DWORD), ("biSizeImage", wt.DWORD),
+                ("biXPelsPerMeter", wt.LONG), ("biYPelsPerMeter", wt.LONG), ("biClrUsed", wt.DWORD),
+                ("biClrImportant", wt.DWORD)]
+
+
+gdi32.GetDIBits.argtypes = [wt.HDC, wt.HBITMAP, wt.UINT, wt.UINT, wt.LPVOID,
+                            ctypes.POINTER(BITMAPINFOHEADER), wt.UINT]
+
+
+@dataclass
+class Shot:
+    jpeg: bytes
+    size: tuple[int, int]            # of the JPEG
+    window_rect: tuple[int, int, int, int]   # physical screen pixels
+    scale: float                     # JPEG pixel * (1/scale) = window pixel
+    method: str                      # "printwindow" | "screen"
+
+
+def _printwindow(hwnd: int, w: int, h: int) -> Image.Image | None:
+    hdc = user32.GetWindowDC(hwnd)
+    mem = gdi32.CreateCompatibleDC(hdc)
+    bmp = gdi32.CreateCompatibleBitmap(hdc, w, h)
+    old = gdi32.SelectObject(mem, bmp)
+    try:
+        if not user32.PrintWindow(hwnd, mem, PW_RENDERFULLCONTENT):
+            return None
+        bih = BITMAPINFOHEADER(ctypes.sizeof(BITMAPINFOHEADER), w, -h, 1, 32, BI_RGB, 0, 0, 0, 0, 0)
+        buf = ctypes.create_string_buffer(w * h * 4)
+        if not gdi32.GetDIBits(mem, bmp, 0, h, buf, ctypes.byref(bih), DIB_RGB_COLORS):
+            return None
+        return Image.frombuffer("RGB", (w, h), buf.raw, "raw", "BGRX", 0, 1)
+    finally:
+        gdi32.SelectObject(mem, old)
+        gdi32.DeleteObject(bmp)
+        gdi32.DeleteDC(mem)
+        user32.ReleaseDC(hwnd, hdc)
+
+
+def _blank(img: Image.Image) -> bool:
+    lo, hi = img.convert("L").resize((64, 64)).getextrema()
+    return hi - lo < 8
+
+
+def capture(hwnd: int) -> Shot | None:
+    rect = win.rect_of(hwnd)
+    w, h = rect[2] - rect[0], rect[3] - rect[1]
+    if w < 50 or h < 50 or not win.on_screen(rect):
+        return None                                   # minimised or off screen
+    img, method = _printwindow(hwnd, w, h), "printwindow"
+    if (img is None or _blank(img)) and win.root_of(win.foreground()) == win.root_of(hwnd):
+        import mss
+        with mss.mss() as s:
+            g = s.grab({"left": rect[0], "top": rect[1], "width": w, "height": h})
+            img, method = Image.frombytes("RGB", g.size, g.bgra, "raw", "BGRX"), "screen"
+    if img is None or _blank(img):
+        return None
+    scale = min(1.0, MAX_SIDE / max(w, h))
+    if scale < 1.0:
+        img = img.resize((round(w * scale), round(h * scale)), Image.LANCZOS)
+    out = io.BytesIO()
+    img.save(out, "JPEG", quality=JPEG_QUALITY)
+    return Shot(out.getvalue(), img.size, rect, scale, method)

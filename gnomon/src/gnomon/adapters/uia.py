@@ -77,6 +77,24 @@ class UiaAdapter(BaseAdapter):
                 KeySpec("menu.open", "bool", "a menu or dropdown is open"),
                 KeySpec("menu.name", "str", "the open menu's name")]
 
+    def pointing(self) -> list[str]:
+        return ['target {label: "<exact name from the Controls list>", within: "ribbon"}: a ribbon tab or '
+                'button. A ribbon button is only on screen while its tab is selected, so select the tab first.',
+                'target {label: "<exact name>", within: "menu"}: an item in an open menu, dropdown or gallery. '
+                'Only findable once that menu is open, so open it in the step before.',
+                'target {label: "<exact name>"} with no within: any other named control in the window or a dialog.',
+                'hover: the same exact names; the ring turns green when the control under the mouse has that name.']
+
+    def digest(self, timeout: float = 3.0) -> list[tuple[str, str]]:
+        """Named controls on screen in the app's windows: [(name, kind)], in reading order.
+        Used by the planner, so targets use the exact names this app uses (language, version)."""
+        f: Future = Future()
+        self._jobs.put(("digest", None, f))
+        try:
+            return f.result(timeout=timeout)
+        except Exception:
+            return []
+
     def hover_at(self, x: int, y: int) -> None:
         with self._hover_lock:
             first = self._hover_pt is None
@@ -133,6 +151,8 @@ class UiaAdapter(BaseAdapter):
                     self._hover()
                 elif kind == "locate":
                     fut.set_result(self._locate(arg))
+                elif kind == "digest":
+                    fut.set_result(self._digest())
             except Exception as e:
                 if fut is not None and not fut.done():
                     fut.set_exception(e)
@@ -247,6 +267,45 @@ class UiaAdapter(BaseAdapter):
         r = el.CachedBoundingRectangle
         self.publish({"hover.label": el.CachedName or "", "hover.role": TYPES.get(el.CachedControlType, "other"),
                       "hover.rect": (r.left, r.top, r.right, r.bottom)}, "hover", t)
+
+    DIGEST_MAX = 400
+    DIGEST_KINDS = {"button", "split_button", "tab", "menu_item", "list_item", "checkbox", "combobox",
+                    "edit", "cell", "menu", "list", "group", "text"}
+
+    def _digest(self) -> list[tuple[str, str]]:
+        app = self.app
+        if app is None:
+            return []
+        roots = [self.root] + [self.uia.ElementFromHandle(h) for h in win.top_windows(app.pid) if h != app.hwnd]
+        cond = self.uia.CreateTrueCondition()
+        seen, items = set(), []
+        for root in roots:
+            try:
+                found = root.FindAllBuildCache(self.U.TreeScope_Descendants, cond, self.cr)
+            except Exception:
+                continue
+            for i in range(found.Length):
+                e = found.GetElement(i)
+                try:
+                    name = (e.CachedName or "").strip()
+                    if not name or len(name) > 80 or e.CachedIsOffscreen:
+                        continue
+                    kind = TYPES.get(e.CachedControlType, "other")
+                    if kind not in self.DIGEST_KINDS:
+                        continue
+                    r = e.CachedBoundingRectangle
+                    if r.right - r.left < 2 or r.bottom - r.top < 2:
+                        continue
+                except Exception:
+                    continue
+                if kind == "cell":                    # thousands of cells: the sheet has its own adapter
+                    continue
+                if (name, kind) in seen:
+                    continue
+                seen.add((name, kind))
+                items.append((r.top // 8, r.left, name, kind))
+        items.sort()
+        return [(n, k) for _, _, n, k in items[: self.DIGEST_MAX]]
 
     def _search_roots(self, within: str | None):
         """Where to look: popups for menus, the ribbon for ribbon targets, else the main window."""

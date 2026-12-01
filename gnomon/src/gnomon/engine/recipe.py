@@ -52,6 +52,7 @@ class Step:
     hold: bool = True
     needs: Condition | None = None
     mistakes: list[Mistake] = field(default_factory=list)
+    check: str = "local"          # "local": done_when on well-defined facts; "model": a screenshot check
 
 
 @dataclass
@@ -108,7 +109,8 @@ def parse(data: dict, origin: str = "<recipe>") -> Recipe:
                 why=str(s.get("why", "")), target=_target(s.get("target")),
                 hold=bool(s.get("hold", not done.uses_baseline)),
                 needs=Condition(s["needs"]) if s.get("needs") else None,
-                mistakes=_mistakes(s.get("mistakes"), f"{origin} step {i + 1}")))
+                mistakes=_mistakes(s.get("mistakes"), f"{origin} step {i + 1}"),
+                check=str(s.get("check", "local"))))
         params = {k: Condition(str(v)) for k, v in (data.get("params") or {}).items()}
         r = Recipe(id=str(data["id"]), app=str(data["app"]), title=str(data["title"]), steps=steps,
                    params=params, watch=list(data.get("watch") or []),

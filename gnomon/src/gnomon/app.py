@@ -26,6 +26,7 @@ from PySide6.QtGui import QGuiApplication  # noqa: E402
 from gnomon.adapters.fl.panels import FlPanelsAdapter  # noqa: E402
 from gnomon.adapters.fl.script import FlScriptAdapter  # noqa: E402
 from gnomon.adapters.office_excel import ExcelAdapter  # noqa: E402
+from gnomon.adapters.office_word import WordAdapter  # noqa: E402
 from gnomon.adapters.uia import UiaAdapter  # noqa: E402
 from gnomon.adapters.winwin import WindowsAdapter  # noqa: E402
 from gnomon.core.types import AppInfo, Change, now  # noqa: E402
@@ -37,8 +38,10 @@ from gnomon.locator.locator import Locator  # noqa: E402
 from gnomon.locator.memory import Memory  # noqa: E402
 from gnomon.stage.stage import Stage  # noqa: E402
 
-APPS = {"excel": ("Excel", ("EXCEL.EXE",)), "fl": ("FL Studio", ("FL64.exe", "FL64 (scaled).exe"))}
+APPS = {"excel": ("Excel", ("EXCEL.EXE",)), "word": ("Word", ("WINWORD.EXE",)),
+        "fl": ("FL Studio", ("FL64.exe", "FL64 (scaled).exe"))}
 STACKS = {"excel": [WindowsAdapter, ExcelAdapter, UiaAdapter],
+          "word": [WindowsAdapter, WordAdapter, UiaAdapter],
           "fl": [WindowsAdapter, FlScriptAdapter, FlPanelsAdapter]}
 HOTKEYS = {"picker": "ctrl+alt+g", "resume": "ctrl+alt+r", "quit": "ctrl+alt+q"}
 

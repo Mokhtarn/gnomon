@@ -1,0 +1,182 @@
+"""Local checks on a plan from the model, before anything is shown (MILESTONE2.md, step 4).
+
+Turns the model's answer into an engine Recipe and lists what's wrong with it:
+  error    the plan can't run as written (a condition doesn't compile, an unknown fact,
+           a target in an area Gnomon can't show). Goes back to the model in a repair round.
+  warning  probably fine but unverified (a ribbon button not on screen yet).
+  info     a step will be checked with a screenshot, not facts (empty or non-exact done_when).
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+from gnomon.brain.context import Context, _clean
+from gnomon.engine.conditions import Condition, ConditionError
+from gnomon.engine.recipe import Recipe, parse
+
+A1 = re.compile(r"^\$?[A-Z]{1,3}\$?\d+(:\$?[A-Z]{1,3}\$?\d+)?$", re.IGNORECASE)
+FL_WITHIN = re.compile(r"^(toolbar|mixer|mixer\.strips|mixer\.slots|menu|plugin:.+)$")
+UIA_WITHIN = {"", "ribbon", "menu"}
+PLACEHOLDER = re.compile(r"\{([A-Za-z_][\w.]*)\}")
+
+
+@dataclass
+class Issue:
+    level: str          # error | warning | info
+    where: str          # "step 2", "params", "plan"
+    what: str
+
+
+@dataclass
+class Checked:
+    recipe: Recipe | None
+    issues: list[Issue] = field(default_factory=list)
+
+    @property
+    def errors(self) -> list[Issue]:
+        return [i for i in self.issues if i.level == "error"]
+
+    def summary(self) -> str:
+        return "; ".join(f"{i.level} {i.where}: {i.what}" for i in self.issues) or "clean"
+
+
+def _known(key: str, ctx: Context) -> tuple[bool, bool]:
+    """(known, exact) for a fact key, including families like reverb.param.<name>.
+    hover.* is not usable in conditions (it changes on every mouse move)."""
+    if key.startswith("hover."):
+        return False, False
+    for spec in ctx.catalog:
+        k = spec["key"]
+        if k == key or ("<" in k and key.startswith(k.split("<")[0])):
+            return True, spec.get("exact", True)
+    if key in ctx.facts:
+        return True, True
+    return False, False
+
+
+def check(plan: dict, ctx: Context, recipe_id: str = "model_plan") -> Checked:
+    issues: list[Issue] = []
+    add = lambda lvl, where, what: issues.append(Issue(lvl, where, what))
+    kind = plan.get("kind")
+    if kind == "question":
+        if not plan.get("question") or len(plan.get("choices") or []) < 2:
+            add("error", "plan", "a question needs the question and at least two choices")
+        return Checked(None, issues)
+    if kind == "recipe":
+        ids = {r["id"] for r in ctx.recipes}
+        if plan.get("recipe") not in ids:
+            add("error", "plan", f"no recipe called {plan.get('recipe')!r}")
+        return Checked(None, issues)
+    if not plan.get("steps"):
+        add("error", "plan", "no steps")
+        return Checked(None, issues)
+
+    params = {}
+    for p in plan.get("params") or []:
+        try:
+            c = Condition(p["expr"])
+        except ConditionError as e:
+            add("error", "params", f"{p['name']}: {e}")
+            continue
+        for k in c.keys:
+            if not _known(k, ctx)[0]:
+                add("error", "params", f"{p['name']} uses unknown fact {k!r}")
+        params[p["name"]] = p["expr"]
+
+    def cond_issues(src: str, where: str) -> tuple[bool, bool]:
+        """(compiles, every key known and exact)"""
+        try:
+            c = Condition(src)
+        except ConditionError as e:
+            add("error", where, str(e))
+            return False, False
+        ok, exact = True, True
+        for k in c.keys:
+            known, ex = _known(k, ctx)
+            if not known:
+                add("error", where, f"unknown fact {k!r}")
+                ok = False
+            exact &= ex
+        for name in c.params:
+            if name not in params:
+                add("error", where, f"unknown param ${name}")
+                ok = False
+        return ok, ok and exact
+
+    names = {_clean(n).lower() for n, _ in ctx.controls}
+    steps = []
+    for i, s in enumerate(plan["steps"], start=1):
+        where = f"step {i}"
+        done = (s.get("done_when") or "").strip()
+        check_mode = "local"
+        if not done:
+            check_mode = "model"
+            add("info", where, "no fact shows it's done: screenshot check")
+        else:
+            ok, exact = cond_issues(done, where)
+            if not ok:
+                done, check_mode = "", "model"
+            elif not exact:
+                check_mode = "model"
+                add("info", where, "uses facts that aren't well-defined: screenshot check")
+        if s.get("needs"):
+            if not cond_issues(s["needs"], where + " needs")[0]:
+                s["needs"] = ""
+        good_mistakes = []
+        for m in s.get("mistakes") or []:
+            if cond_issues(m["when"], where + " mistake")[0]:
+                good_mistakes.append(m)
+        for text in (s.get("caption", ""), s.get("why", "")):
+            for name in PLACEHOLDER.findall(text):
+                if name not in params and not _known(name, ctx)[0]:
+                    add("error", where, f"caption uses unknown {{{name}}}")
+        if len((s.get("caption") or "").split()) > 10:
+            add("warning", where, "caption longer than 8 words")
+        t = s.get("target") or {}
+        label, within, role = t.get("label", ""), t.get("within", ""), t.get("role", "")
+        if label:
+            _check_target(ctx, label, role, within, names, params, where, add)
+        steps.append({"id": s.get("id") or f"step{i}", "caption": s.get("caption", ""), "why": s.get("why", ""),
+                      "target": ({"label": label, "role": role or None, "within": within or None,
+                                  "hover": t.get("hover") or [], "describe": ""} if label else None),
+                      "done_when": done or "False", "hold": bool(s.get("hold", True)) and check_mode == "local",
+                      "needs": s.get("needs") or None, "mistakes": good_mistakes, "check": check_mode})
+
+    watch = []
+    for k in plan.get("watch") or []:
+        if _known(k, ctx)[0]:
+            watch.append(k)
+        else:
+            add("warning", "watch", f"unknown fact {k!r} dropped")
+    mistakes = [m for m in plan.get("mistakes") or [] if cond_issues(m["when"], "plan mistake")[0]]
+
+    try:
+        recipe = parse({"id": recipe_id, "app": ctx.app, "title": plan.get("title") or ctx.request,
+                        "params": params, "watch": watch, "mistakes": mistakes, "steps": steps,
+                        "recap": plan.get("recap", "")}, "model plan")
+    except ValueError as e:
+        add("error", "plan", str(e))
+        recipe = None
+    return Checked(recipe, issues)
+
+
+def _check_target(ctx, label, role, within, names, params, where, add) -> None:
+    if PLACEHOLDER.search(label):
+        return                                         # filled in from a param at run time
+    if ctx.app == "fl":
+        if not FL_WITHIN.match(within or ""):
+            add("error", where, f"FL target needs a panel in `within`, got {within!r}")
+        return
+    if role == "range":
+        if ctx.app != "excel" or not A1.match(label):
+            add("error", where, f"range target {label!r} isn't an A1-style address")
+        return
+    if role in ("text", "paragraph") and ctx.app == "word":
+        return
+    if within not in UIA_WITHIN:
+        add("error", where, f"unknown within {within!r}")
+        return
+    if label.lower() not in names:
+        # often fine: it's in a tab, menu or dialog that an earlier step opens
+        add("warning", where, f"no control named {label!r} on screen now")

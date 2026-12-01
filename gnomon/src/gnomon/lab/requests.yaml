@@ -1,0 +1,50 @@
+# Test requests for the planner (MILESTONE2.md, "Evaluation"). Each runs against a recorded
+# context (gnomon/lab/contexts/<context>). `expect` is what a correct plan does, for judging.
+
+- context: excel_sales
+  request: make a pie chart of the sales
+  expect: select A1:B7 (or B-column data with labels), Insert tab, pie chart menu, pick a pie; done when sheet.charts grows
+
+- context: excel_sales
+  request: add up the sales at the bottom
+  expect: select B8, AutoSum or type =SUM(B2:B7), Enter; done via a fact or a screenshot check
+
+- context: excel_sales
+  request: make the header row bold
+  expect: select A1:B1 (row 1), Bold (Ctrl+B or Home > Bold)
+
+- context: excel_sales
+  request: sort by sales, biggest first
+  expect: select data or a cell in B, Data tab (or Home > Sort & Filter), Sort Largest to Smallest
+
+- context: word_report
+  request: make the title a heading 1
+  expect: click in the first paragraph, Home tab, Heading 1 style; done when paragraph.styles[0] is Heading 1
+
+- context: word_report
+  request: add page numbers
+  expect: Insert tab, Page Number menu, pick a position; done when document.page_numbers grows
+
+- context: word_report
+  request: change the whole document's font to Calibri
+  expect: select all (Ctrl+A), font box, Calibri; done when document.body_font is Calibri
+
+- context: word_report
+  request: put a 3 column table after the first paragraph
+  expect: click at end of paragraph 1, Insert tab, Table menu, 3 columns; done when document.tables grows
+
+- context: fl_project4
+  request: add reverb to the piano
+  expect: the fl_reverb recipe (kind recipe), or an equivalent plan
+
+- context: fl_project4
+  request: add a delay effect to the piano
+  expect: like the reverb recipe with Fruity Delay 3 (route to its own insert first: it plays into Master)
+
+- context: fl_project4
+  request: make the piano quieter
+  expect: channel volume knob in the Channel Rack, or the mixer fader of its track; probably a screenshot check
+
+- context: fl_project4
+  request: set the tempo to 140
+  expect: tempo box in the toolbar, type or drag to 140; screenshot check (no tempo fact)

@@ -80,6 +80,10 @@ class ExcelAdapter(BaseAdapter):
                 KeySpec("sheet.charts", "int", "charts on the active sheet"),
                 KeySpec("sheet.last_edit", "str", "last edited cells, changes on every edit")]
 
+    def pointing(self) -> list[str]:
+        return ['target {label: "<A1-style address, e.g. B2:B7 or C9>", role: "range"}: the exact cells. '
+                'Use for anything on the sheet: data to select, a cell to type in.']
+
     def locate(self, target: Target) -> Location | None:
         if target.role != "range" or self._thread is None:
             return None

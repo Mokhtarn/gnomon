@@ -71,6 +71,19 @@ class FlPanelsAdapter(BaseAdapter):
         return [KeySpec("menu.open", "bool", "an FL popup menu is open"),
                 KeySpec("view.shown", "list[str]", "FL panels open out on screen and usable (mixer)")]
 
+    def pointing(self) -> list[str]:
+        return ["FL controls can't be pointed at individually; the target's `within` picks a panel to "
+                "highlight, and the caption must say where in it to click. Panels:",
+                'within "toolbar": the top toolbars (Mixer, Channel Rack, Piano Roll, Playlist buttons, '
+                'tempo, transport)',
+                'within "mixer": the whole Mixer window',
+                'within "mixer.strips": the Mixer\'s track strips (Master, Insert 1, Insert 2, ...)',
+                'within "mixer.slots": the selected track\'s 10 effect slots, right side of the Mixer',
+                'within "menu": the open popup menu (e.g. the plugin list after clicking a slot)',
+                'within "plugin:<plugin name>": that plugin\'s window, e.g. plugin:Fruity Reeverb 2',
+                "hover: FL's hint bar text for the control (a trailing * matches any ending, e.g. "
+                '"Wet level*"); the highlight turns green when the mouse is on it.']
+
     # ── which panels are really usable ─────────────────────────────────────
     def _slot_panel(self, ws):
         mixer = next((w for w in ws if w.cls == "TFXForm" and _area(w.rect) > 0), None)

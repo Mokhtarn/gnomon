@@ -165,6 +165,10 @@ class BaseAdapter:
     def highlight(self, target: Target) -> bool:
         return False
 
+    def pointing(self) -> list[str]:
+        """For the planner: how targets this adapter can locate are written (one line each)."""
+        return []
+
     def user_acted(self, kind: str, t: float) -> None:
         """Engine broadcast: the user just clicked or pressed a key (for triggered reads)."""
 

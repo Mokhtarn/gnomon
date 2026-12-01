@@ -61,9 +61,10 @@ def main() -> None:
     ap.add_argument("--only", default="", help="only contexts starting with this")
     ap.add_argument("--repeat", type=int, default=1)
     ap.add_argument("--budget", type=float, default=4.5, help="stop once total spend (ledger) reaches this")
+    ap.add_argument("--requests", default=str(LAB / "requests.yaml"), help="YAML list of {context, request, expect}")
     args = ap.parse_args()
 
-    reqs = [r for r in yaml.safe_load(open(LAB / "requests.yaml", encoding="utf-8"))
+    reqs = [r for r in yaml.safe_load(open(args.requests, encoding="utf-8"))
             if r["context"].startswith(args.only)]
     contexts = {}
     for r in reqs:

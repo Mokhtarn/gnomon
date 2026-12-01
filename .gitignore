@@ -9,3 +9,4 @@ gnomon/runs/
 # planner context recordings (screenshots of your apps): local only
 gnomon/src/gnomon/lab/contexts/
 gnomon/src/gnomon/lab/compare_runs/
+gnomon/src/gnomon/lab/blind/

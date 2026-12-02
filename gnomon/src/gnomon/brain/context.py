@@ -3,6 +3,12 @@
 Gathered while you type (MILESTONE2.md, "What the model sees"), and saved as a recording so
 planner runs can be replayed without the apps open: <dir>/context.json + <dir>/screen.jpg.
 Nothing here says which adapter a fact came from.
+
+Two texts (decision 69):
+  catalog_text()  what each fact means, how to point, the app's recipes. The same on every
+                  request for an app, so the planner sends it as a cached system block.
+  to_text()       this request's values: facts now, the app's contents (details, read once,
+                  not facts), controls on screen.
 """
 from __future__ import annotations
 
@@ -28,6 +34,7 @@ class Context:
     pointing: list[str] = field(default_factory=list)
     controls: list[list[str]] = field(default_factory=list)  # [name, kind]
     recipes: list[dict] = field(default_factory=list)      # {id, title, params}
+    details: dict[str, Any] = field(default_factory=dict)  # read once per request, not facts
     image: bytes | None = None                 # JPEG of the app window
     image_size: tuple[int, int] | None = None
     window_rect: tuple[int, int, int, int] | None = None
@@ -35,34 +42,44 @@ class Context:
     gather_ms: dict[str, float] = field(default_factory=dict)
 
     # ── what the model reads ───────────────────────────────────────────────
+    def catalog_text(self) -> str:
+        """Stable per app (no values), so it can be cached: keep it deterministic."""
+        name = APP_NAMES.get(self.app, self.app)
+        lines = [f"# Facts in {name}",
+                 "State keys you can use in conditions: key (type): meaning. Their values now come with "
+                 "each request."]
+        for spec in sorted(self.catalog, key=lambda s: s["key"]):
+            if spec["key"].startswith("hover."):        # changes on every mouse move: not for conditions
+                continue
+            mark = "" if spec.get("exact", True) else " [not well-defined]"
+            lines.append(f"- {spec['key']} ({spec['type']}){mark}: {spec['meaning']}")
+        lines += ["", f"# Pointing in {name} (how to write a step's target)"] + [f"- {p}" for p in self.pointing]
+        if self.recipes:
+            lines += ["", f"# Hand-verified recipes for {name} (prefer one when it does exactly what's asked)"]
+            lines += [f"- {r['id']}: {r['title']}" for r in sorted(self.recipes, key=lambda r: r["id"])]
+        return "\n".join(lines)
+
     def to_text(self) -> str:
         lines = [f"App: {APP_NAMES.get(self.app, self.app)} (window title: {self.title!r})", ""]
-        lines.append("Facts (state keys you can use in conditions; value now, then meaning):")
+        lines.append("Facts now (key = value; meanings are in the fact list):")
         known = set()
         for spec in sorted(self.catalog, key=lambda s: s["key"]):
             k = spec["key"]
             known.add(k)
-            if k.startswith("hover."):                 # changes on every mouse move: not for conditions
+            if k.startswith("hover.") or "<" in k:     # families: their members are listed below
                 continue
-            mark = "" if spec.get("exact", True) else " [not well-defined]"
-            if "<" in k:                             # a family like reverb.param.<name>
-                members = {fk: fv for fk, fv in self.facts.items() if fk.startswith(k.split("<")[0])}
-                now = json.dumps(members, ensure_ascii=False) if members else "(none now)"
-                lines.append(f"- {k} ({spec['type']}){mark}: now {now}. {spec['meaning']}")
-                known |= set(members)
-                continue
-            v = self.facts.get(k)
-            lines.append(f"- {k} ({spec['type']}){mark} = {_short(v)}. {spec['meaning']}")
+            lines.append(f"- {k} = {_short(self.facts.get(k))}")
         extra = [k for k in self.facts if k not in known and not k.startswith("hover.")]
         for k in sorted(extra):
             lines.append(f"- {k} = {_short(self.facts[k])}")
-        lines += ["", "Pointing (how to write a step's target):"] + [f"- {p}" for p in self.pointing]
+        shown = {k: v for k, v in self.details.items() if k != "read_ms"}
+        if shown:
+            lines += ["", "The app's contents (read once, when the user opened Gnomon; for planning only, "
+                          "NOT facts: never use these names in conditions):"]
+            lines += [f"- {k}: {_short(v, 4000)}" for k, v in shown.items()]
         if self.controls:
             lines += ["", "Controls on screen now (exact name [kind]), for targets and hover labels:",
                       "; ".join(f"{_clean(n)} [{k}]" for n, k in self.controls)]
-        if self.recipes:
-            lines += ["", "Hand-verified recipes for this app (prefer one when it does exactly what's asked):"]
-            lines += [f"- {r['id']}: {r['title']}" for r in self.recipes]
         return "\n".join(lines)
 
     # ── recordings ─────────────────────────────────────────────────────────
@@ -114,7 +131,7 @@ def gather(app_key: str, hwnd: int, title: str, adapters: list, facts: dict[str,
     if shot is _NOT_TAKEN:
         shot = capture(hwnd)
     ms["screenshot"] = round((time.perf_counter() - t0) * 1000, 1)
-    catalog, pointing, controls = [], [], []
+    catalog, pointing, controls, details = [], [], [], {}
     for a in adapters:
         for s in a.describe():
             catalog.append({"key": s.key, "type": s.type, "meaning": s.meaning, "exact": s.exact})
@@ -123,11 +140,16 @@ def gather(app_key: str, hwnd: int, title: str, adapters: list, facts: dict[str,
             t1 = time.perf_counter()
             controls = [list(c) for c in a.digest()]
             ms["controls"] = round((time.perf_counter() - t1) * 1000, 1)
+        t1 = time.perf_counter()
+        got = a.details() if hasattr(a, "details") else {}
+        if got:
+            details.update(got)
+            ms["details"] = round((time.perf_counter() - t1) * 1000, 1)
     # one entry per key (two adapters may describe the same key)
     catalog = list({c["key"]: c for c in catalog}.values())
     ctx = Context(app=app_key, title=title, request=request,
                   facts={k: v for k, v in facts.items() if not k.startswith("hover.")},
-                  catalog=catalog, pointing=pointing, controls=controls, recipes=recipes or [],
+                  catalog=catalog, pointing=pointing, controls=controls, recipes=recipes or [], details=details,
                   image=shot.jpeg if shot else None, image_size=shot.size if shot else None,
                   window_rect=shot.window_rect if shot else None, image_scale=shot.scale if shot else 1.0)
     ms["total"] = round((time.perf_counter() - t0) * 1000, 1)

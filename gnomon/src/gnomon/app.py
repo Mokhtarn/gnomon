@@ -16,6 +16,7 @@ import os
 import statistics
 import sys
 import threading
+import time
 import traceback
 from concurrent.futures import Future
 
@@ -51,6 +52,9 @@ STACKS = {"excel": [WindowsAdapter, ExcelAdapter, UiaAdapter],
 HOTKEYS = {"ask": "ctrl+alt+g", "picker": "ctrl+alt+t", "resume": "ctrl+alt+r", "quit": "ctrl+alt+q"}
 # Stop planning once total recorded API spend reaches this (the prepaid credit); raise it after a top-up.
 BUDGET = float(os.environ.get("GNOMON_BUDGET", "4.9"))
+# Planner calls after the last step, per request: so a goal that can't be met, or a model that
+# keeps looking, can't loop (each is a full planner call, ~$0.05)
+MAX_CONTINUES = {"goal": 2, "look": 3}
 
 
 class Gnomon:
@@ -69,6 +73,8 @@ class Gnomon:
         self.bar = Bar(self._stage_action, self.stage._scale)
         self.engine = Engine(self.stage, record=self._record)
         self.engine.on_assumed = self._on_assumed
+        self.engine.on_goal_check = self._on_goal_check
+        self.engine.on_continue = self._on_continue
         self.memory = Memory(scale=self.stage._scale)
         self.locator = Locator(self.engine.post, self.memory)
         self.engine.locator = self.locator
@@ -88,6 +94,7 @@ class Gnomon:
         self._request = ""
         self._question: tuple[str, list[str]] | None = None
         self._model_plan = False
+        self._continues = {k: 0 for k in MAX_CONTINUES}
         self.input = Input(on_action=self._input_action, on_move=self._move, on_hotkey=self._hotkey,
                            hotkeys=HOTKEYS)
         if self.input.failed_hotkeys:
@@ -176,8 +183,8 @@ class Gnomon:
                 facts = {}
                 for a in self.adapters:
                     facts.update(a.snapshot())
-                recipes = [{"id": r.id, "title": r.title} for r in self.recipes.values() if r.app == key]
-                fut.set_result(gather(key, fg, win.title_of(fg), self.adapters, facts, recipes, shot=shot))
+                fut.set_result(gather(key, fg, win.title_of(fg), self.adapters, facts, self._recipes_for(key),
+                                      shot=shot))
             except Exception as e:
                 self._record("prepare_error", error=traceback.format_exc())
                 fut.set_exception(e)
@@ -185,10 +192,14 @@ class Gnomon:
         threading.Thread(target=prepare, name="prepare", daemon=True).start()
         self.bar.open(f"What do you want to do in {label}?", fg)
 
+    def _recipes_for(self, key: str) -> list[dict]:
+        # the same list on every request: it's part of the cached fact-list block
+        return [{"id": r.id, "title": r.title} for r in self.recipes.values() if r.app == key]
+
     def submit(self, text: str, ctx_future: Future | None = None) -> None:
         seq = self._ask_seq
         fut = ctx_future or self._ctx
-        title = APPS.get(self.app.key, (self.app.key,))[0] if self.app else "Gnomon"
+        title = self._title()
         self.stage.show({"mode": "thinking", "seq": 0, "title": title, "caption": text})
         self._record("request", text=text)
 
@@ -206,19 +217,30 @@ class Gnomon:
             ctx.request = text
             self._request = text
             self._model_plan = True
-            out = self.session.run(ctx)
-            if seq != self._ask_seq:
-                return                                # stopped meanwhile
-            if out.kind == "question":
-                self._question = (out.question, out.choices)
-                self.stage.show({"mode": "question", "seq": 0, "title": title, "caption": out.question,
-                                 "choices": out.choices})
-            elif out.kind == "recipe":
-                self._model_plan = False
-            elif out.kind == "error":
-                self.notice("Couldn't plan that", out.error[:200])
+            self._continues = {k: 0 for k in MAX_CONTINUES}
+            self._run_plan(ctx, seq, title)
 
         threading.Thread(target=work, name="plan", daemon=True).start()
+
+    def _title(self) -> str:
+        return APPS.get(self.app.key, (self.app.key,))[0] if self.app else "Gnomon"
+
+    def _run_plan(self, ctx: Context, seq: int, title: str, continuing: bool = False) -> None:
+        """Plan ctx.request; the steps stream into the engine. Questions and errors go to the card."""
+        out = self.session.run(ctx)
+        if seq != self._ask_seq:
+            return                                    # stopped meanwhile
+        if out.kind == "question":
+            self._question = (out.question, out.choices)
+            self.stage.show({"mode": "question", "seq": 0, "title": title, "caption": out.question,
+                             "choices": out.choices})
+        elif out.kind == "recipe":
+            self._model_plan = False
+        elif out.kind == "error":
+            if continuing:                            # the engine waits on "Checking...": end it
+                self.engine.post("give_up", "Couldn't plan the rest", out.error[:200])
+            else:
+                self.notice("Couldn't plan that", out.error[:200])
 
     def _to_engine(self, kind: str, obj) -> None:
         self.engine.post(kind, obj)
@@ -263,6 +285,50 @@ class Gnomon:
 
         threading.Thread(target=work, name="check", daemon=True).start()
 
+    def _on_goal_check(self, seq: int, goal: str) -> bool:
+        """Engine thread: the last step is done and facts can't prove the request is. Check a
+        screenshot in the background; the answer goes back as goal_result."""
+        if not (self.checker and self._model_plan and self._request and self.app):
+            return False                              # a hand-written task, or no model: just Done
+        request = self._request
+        steps = [self.engine.fmt(s.caption) for s in self.engine.recipe.steps]
+
+        def work():
+            time.sleep(0.3)                           # let the app finish drawing the last action
+            ctx = self._snapshot_ctx()
+            if ctx is None:
+                self.engine.post("goal_result", seq, True, "")
+                return
+            v = self.checker.check_goal(ctx, request, steps, goal)
+            self._record("goal_check", seq=seq, done=v.done, say=v.say, ms=v.ms, cost=v.cost, error=v.error)
+            self.engine.post("goal_result", seq, v.done, v.say)
+
+        threading.Thread(target=work, name="goal-check", daemon=True).start()
+        return True
+
+    def _on_continue(self, why: str, note: str) -> bool:
+        """Engine thread: plan the rest after a look step or a goal that isn't met. False when
+        there's no request to plan from, or this request has continued enough times."""
+        if not (self.session and self._model_plan and self._request and self.app):
+            return False
+        if self._continues[why] >= MAX_CONTINUES[why]:
+            self._record("continue_capped", why=why, count=self._continues[why])
+            return False
+        self._continues[why] += 1
+        done = [self.engine.fmt(s.caption) for s in self.engine.recipe.steps]
+        text = self.session.continuation(self._request, done, why, note)
+        seq, title, app = self._ask_seq, self._title(), self.app
+        self._record("continue", why=why, note=note, count=self._continues[why])
+
+        def work():
+            facts = dict(self.engine.state)
+            ctx = gather(app.key, app.hwnd, win.title_of(app.hwnd), self.adapters, facts, self._recipes_for(app.key))
+            ctx.request = text
+            self._run_plan(ctx, seq, title, continuing=True)
+
+        threading.Thread(target=work, name="continue", daemon=True).start()
+        return True
+
     def _start_replan(self, key: str, value) -> None:
         if not (self.session and self._model_plan and self._request and self.engine.recipe):
             return
@@ -271,7 +337,8 @@ class Gnomon:
 
         def work():
             facts = dict(self.engine.state)
-            ctx = gather(self.app.key, self.app.hwnd, win.title_of(self.app.hwnd), self.adapters, facts)
+            ctx = gather(self.app.key, self.app.hwnd, win.title_of(self.app.hwnd), self.adapters, facts,
+                         self._recipes_for(self.app.key))
             self.session.replan(ctx, self._request, done, f"{key} is now {value!r}")
 
         threading.Thread(target=work, name="replan-gather", daemon=True).start()
@@ -362,7 +429,8 @@ class Gnomon:
             self._start_replan(data.get("key"), data.get("value"))
         if kind in ("step", "mistake", "detour", "task_start", "task_stop", "adapter", "engine_error",
                     "start_error", "request", "plan_done", "repair", "repair_done", "step_check",
-                    "replan_done", "brain_error", "prepare_error"):
+                    "replan_done", "brain_error", "prepare_error", "checking", "goal_check", "goal_result",
+                    "continue", "continue_capped"):
             print(kind, {k: v for k, v in data.items() if k not in ("t", "error") or kind.endswith("error")})
 
     def _summary(self) -> None:

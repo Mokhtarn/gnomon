@@ -13,6 +13,16 @@ Step rules (MILESTONE1.md, and the off-script decisions from 2026-11-03):
 - A change to a `watch` key that no step or mistake explains is a detour: amber,
   and Resume. Nothing is pushed at the user.
 - When the user leaves the app, guidance pauses quietly and comes back by itself.
+
+After the last step (decisions 71 and 72, mode "checking" while it's decided):
+- A look step hands back to the planner (on_continue("look")), which writes the rest.
+- Otherwise the goal is checked: a goal on facts that holds means Done at once. One that
+  doesn't hold gets GOAL_GRACE_S to settle, then a screenshot check (on_goal_check); a plan
+  without a fact goal goes straight to the screenshot check.
+- A goal that isn't met continues quietly: "Not quite: one more step", and the planner
+  writes the rest from the app as it is (on_continue("goal")). Never a Resume press.
+- Hand-written recipes started from the picker have no request to re-plan: the callbacks
+  say no, and the task is Done as before.
 """
 from __future__ import annotations
 
@@ -29,6 +39,7 @@ GRACE_S = 0.4            # how long an earlier step must stay undone before step
 DONE_LINGER_S = 8.0      # the recap stays this long
 ACTION_WINDOW_S = 5.0    # an action older than this is not "the action that did it"
 SETTLE_S = 0.8           # a screenshot-checked step is assumed done this long after the user's last action
+GOAL_GRACE_S = 0.6       # a fact goal that's false after the last step gets this long to come true
 
 
 class StageLike(Protocol):
@@ -73,6 +84,16 @@ class Engine:
         self._actions: list[tuple[float, str]] = []
         self._settle_at: float | None = None
         self.on_assumed: Callable[[int, Step], None] | None = None   # -> background screenshot check
+        # after the last step; each returns True if it took the job (it answers later on the
+        # queue: goal_result, or a new plan), False if it can't (then the task is just Done)
+        self.on_goal_check: Callable[[int, str], bool] | None = None      # (check seq, goal source)
+        self.on_continue: Callable[[str, str], bool] | None = None        # ("goal" | "look", note)
+        self.checking: str | None = None        # goal_wait | goal_model | continuing | looking
+        self.check_note = ""
+        self.check_seq = 0
+        self._check_since = 0.0
+        self._goal_base: dict[str, Any] = {}     # state when the task started (goal baselines)
+        self._done_note: tuple[str, str] | None = None
         self._pending_timing: dict | None = None
         self.timings: list[dict] = []
         self.history: list[dict] = []          # step entries, for tests and the recap
@@ -101,6 +122,12 @@ class Engine:
         self.state.update(ch.changed)
         self._rec("change", t=ch.t, source=ch.source, cause=ch.cause, changed=ch.changed,
                   removed=ch.removed)
+        if self.mode == "checking":
+            # the goal may come true while it's being checked (facts settling, the user finishing)
+            if self.checking in ("goal_wait", "goal_model") and self._goal_holds():
+                self._complete(ch.t)
+                self._push()
+            return
         if self.mode != "step":
             return
         self._params()
@@ -139,7 +166,8 @@ class Engine:
         self._rec("verify", index=index, ok=ok, reason=reason)
         if ok or self.recipe is None or index >= len(self.recipe.steps):
             return
-        if self.mode == "done":
+        if self.mode in ("done", "checking"):
+            self._end_checking()
             self.mode = "step"
         if self.mode != "step" or index > self.pos:
             return
@@ -150,6 +178,8 @@ class Engine:
     def on_plan(self, recipe: Recipe) -> None:
         """A plan that is still streaming gets steps, or is replaced (repair round, re-plan).
         Keeps the user's position; the re-sync places them on the right step."""
+        if self.mode == "checking" and self.recipe is not None and recipe.id == self.recipe.id:
+            return                                  # the same plan again: it's already finished
         if self.recipe is None or self.mode != "step" or recipe.id != self.recipe.id:
             self.on_start(recipe)
             return
@@ -168,13 +198,15 @@ class Engine:
         self._settle_at = None
         i, step = self.pos, self.step
         self._rec("assumed", step=step.id, index=i)
-        if self.on_assumed:
+        last = i == len(self.recipe.steps) - 1 and not self.recipe.partial
+        # the last step's own check is redundant when the goal check or a look follows
+        if self.on_assumed and not (last and (step.look or self.recipe.goal_check != "none")):
             self.on_assumed(i, step)
         if i == len(self.recipe.steps) - 1:
             if self.recipe.partial:
                 self._wait_for_steps(t)
             else:
-                self._complete(t)
+                self._finish(t)
         else:
             self._enter(i + 1, t, "assumed")
             self._resync(t)
@@ -207,8 +239,31 @@ class Engine:
             self._rec("timing", **rec)
             self._pending_timing = None
 
+    def on_goal_result(self, seq: int, ok: bool, say: str = "") -> None:
+        """The screenshot check of the goal: met -> Done; not met -> continue quietly."""
+        self._rec("goal_result", seq=seq, ok=ok, say=say)
+        if self.mode != "checking" or seq != self.check_seq or self.checking not in ("goal_wait", "goal_model"):
+            return
+        t = self.clock()
+        if ok:
+            self._complete(t)
+        else:
+            self._set_checking(t, "continuing", say)
+            if not (self.on_continue and self.on_continue("goal", say)):
+                self._complete(t, note=("Finished the steps", say))
+        self._push()
+
+    def on_give_up(self, caption: str, why: str = "") -> None:
+        """Continuing failed (the planner had an error): end with a note, not a hang."""
+        if self.mode == "checking":
+            self._complete(self.clock(), note=(caption, why))
+            self._push()
+
     def on_start(self, recipe: Recipe) -> None:
+        self._end_checking()
         self.recipe, self.mode, self.pos = recipe, "step", 0
+        self._goal_base = dict(self.state)
+        self._done_note = None
         self.detour = self.mistake = None
         self.history.clear()
         self.baselines.clear()
@@ -226,6 +281,7 @@ class Engine:
     def on_stop(self) -> None:
         if self.recipe:
             self._rec("task_stop", recipe=self.recipe.id, at_step=self.pos)
+        self._end_checking()
         self._idle()
 
     def on_reset(self) -> None:
@@ -248,6 +304,9 @@ class Engine:
             if self.step is not None and self.step.check == "model":
                 self._assume_done(t)
             self._settle_at = None
+        if self.mode == "checking" and self.checking == "goal_wait" and t - self._check_since >= GOAL_GRACE_S:
+            self._goal_by_screenshot(t)
+            self._push()
         if self.mode == "step" and self._regress is not None:
             if self._resync(t):
                 self._push()
@@ -278,7 +337,7 @@ class Engine:
         steps, moved = self.recipe.steps, False
         if self.pos >= len(steps):                  # waiting for a streaming plan's next step
             if not self.recipe.partial and self.mode == "step":
-                self._complete(t)
+                self._finish(t)
                 return True
             return False
         self._note_breaks(t)
@@ -294,7 +353,7 @@ class Engine:
                 if self.recipe.partial:             # more steps may still be streaming in
                     self._wait_for_steps(t)
                 else:
-                    self._complete(t)
+                    self._finish(t)
                 return True
             self._enter(k + 1, t, "advance" if k == self.pos else "skip")
             moved = True
@@ -372,7 +431,51 @@ class Engine:
         if self.locator:
             self.locator.cancel()
 
-    def _complete(self, t: float) -> None:
+    # ── after the last step ─────────────────────────────────────────────────
+    def _finish(self, t: float) -> None:
+        """The last step is done: hand back for a look, prove the goal, or say Done."""
+        if self.recipe.steps[-1].look:
+            self._set_checking(t, "looking")
+            if not (self.on_continue and self.on_continue("look", "")):
+                self._complete(t)
+            return
+        g = self.recipe.goal_check
+        if g == "none" or (g == "local" and self._goal_holds()):
+            self._complete(t)
+        elif g == "local":
+            self._set_checking(t, "goal_wait")      # facts may still be settling: tick decides
+        else:
+            self._goal_by_screenshot(t)
+
+    def _goal_by_screenshot(self, t: float) -> None:
+        self._set_checking(t, "goal_model")
+        src = self.recipe.goal.source if self.recipe.goal else ""
+        if not (self.on_goal_check and self.on_goal_check(self.check_seq, src)):
+            self._complete(t)
+
+    def _goal_holds(self) -> bool:
+        r = self.recipe
+        return bool(r and r.goal and r.goal(Context(self.state, self._goal_base, self.params)))
+
+    def _set_checking(self, t: float, kind: str, note: str = "") -> None:
+        if self.mode != "checking":
+            self.check_seq += 1                     # answers for an earlier check are dropped
+        self.mode, self.checking, self.check_note, self._check_since = "checking", kind, note, t
+        self.ring = self.region = None
+        self.mistake = self.detour = None
+        self._settle_at = None
+        self._rec("checking", what=kind, note=note, seq=self.check_seq)
+        if self.locator:
+            self.locator.cancel()
+
+    def _end_checking(self) -> None:
+        if self.checking is not None:
+            self.check_seq += 1
+        self.checking, self.check_note = None, ""
+
+    def _complete(self, t: float, note: tuple[str, str] | None = None) -> None:
+        self._end_checking()
+        self._done_note = note
         action = self._last_action(t)
         self._pending_timing = {"step": "done", "reason": "complete", "t_change": t, "t_engine": self.clock(),
                                 "t_action": action[0] if action else None,
@@ -386,6 +489,7 @@ class Engine:
             self.locator.cancel()
 
     def _idle(self) -> None:
+        self._end_checking()
         self.mode, self.recipe = "idle", None
         self.ring = self.region = None
         if self.locator:
@@ -467,7 +571,15 @@ class Engine:
         r = self.recipe
         v.update(title=r.title, total=len(r.steps), away=self.away)
         if self.mode == "done":
-            v.update(caption=r.done_caption, why=r.recap, step=len(r.steps))
+            if self._done_note:
+                v.update(caption=self._done_note[0], why=self._done_note[1], step=len(r.steps))
+            else:
+                v.update(caption=r.done_caption, why=r.recap, step=len(r.steps))
+            return v
+        if self.mode == "checking":                 # the card's soft dots, like planning
+            caption = {"looking": "Looking at the result", "continuing": "Not quite: one more step"}.get(
+                self.checking, "Checking...")
+            v.update(mode="thinking", caption=caption, why=self.check_note if self.checking == "continuing" else "")
             return v
         s = self.step
         if s is None:                               # waiting for the next streamed step

@@ -1,147 +1,186 @@
-# Adapter interface (draft)
+# Adapters, engine and planner: how Gnomon is put together
 
-Status: draft written 2026-11-29 from `research/m0-findings.md`. To be confirmed when Milestone 1 builds it.
+Status: current as of Milestone 2 (2026-12-02). First drafted 2026-11-29 from `research/m0-findings.md`, built in Milestone 1, extended in Milestone 2 with the planner, the command bar, streaming plans, richer Office facts, the goal check and look steps. Decisions are referenced by number from `docs/DECISIONS.md`.
 
-## Purpose
+## The pieces
 
-An **adapter** is one source of knowledge about an app: Windows accessibility, Office automation, the FL script, window rectangles, or vision. The engine combines whichever adapters match the app in front of the user. **Neither the core nor the model knows which adapter answered.** They only see neutral state keys and screen rectangles.
+```
+ Ctrl+Alt+G ─▶ command bar ──request──▶ context ──▶ planner (Opus fast, streamed)
+                                          ▲              │ steps, one at a time
+          adapters ──facts, details───────┘              ▼
+             │                                     local checks ──errors──▶ one repair round
+             └──Change events──▶ engine ◀── steps ───────┘
+                                   │  ▲
+                        view ◀─────┘  └── goal check / look / step check (screenshot, Sonnet)
+                     (overlay card, ring)
+```
 
-Each step involves four questions. Every adapter answers some of them:
+- **Adapters** are pluggable sources of app knowledge (decision 31). The engine and the model never know which adapter answered: they see neutral state keys ("facts") and screen rectangles.
+- **The engine** advances steps locally on facts, with no model call (decision 34).
+- **The planner** writes the plan; it's called again only for repairs, detours, look steps and goals that aren't met.
+- **The overlay** never takes focus. The command bar is a separate window, the only focusable part of Gnomon (decision 63).
 
-| Question | Interface |
-|---|---|
-| What is the state? (for the planner) | `describe()` + `snapshot()` |
-| Is the step done, or have we gone off plan? | `subscribe()` (state changes) |
-| What is under the mouse? | the `hover.*` state keys |
-| Where is the target? | `locate()` |
+## The adapter interface
 
-## The interface
+`gnomon/src/gnomon/core/types.py`.
 
 ```python
 class Adapter(Protocol):
-    name: str                                   # for logs only; never shown to the model
-
-    # identity
-    def matches(self, app: AppInfo) -> bool: ...          # by process name, window class, ...
+    name: str                                   # logs only; never shown to the model
     capabilities: Capabilities
 
-    # lifecycle
-    def start(self, app: AppInfo) -> Health: ...
+    def matches(self, app: AppInfo) -> bool: ...
+    def start(self, app: AppInfo) -> Health: ...           # ok | degraded | down, with reason and fix
     def stop(self) -> None: ...
-    def health(self) -> Health: ...                       # ok | degraded(reason, fix) | down(reason, fix)
+    def health(self) -> Health: ...
 
-    # state
-    def describe(self) -> list[KeySpec]: ...              # the keys this adapter can report
-    def snapshot(self) -> dict[str, Value]: ...           # current value of every key it reports
+    # facts: continuous, usable in conditions
+    def describe(self) -> list[KeySpec]: ...               # the keys it reports, with meanings
+    def snapshot(self) -> dict[str, Value]: ...
     def subscribe(self, on_change: Callable[[Change], None]) -> None: ...
+    def user_acted(self, kind: str, t: float) -> None: ... # a click or key: start triggered polling
+
+    # details: read once per request, for the planner only (Milestone 2)
+    def details(self) -> dict[str, Value]: ...
 
     # pointing
     def locate(self, target: Target) -> Location | None: ...
-    def highlight(self, target: Target) -> bool: ...      # optional; app-drawn highlight (FL mixer)
+    def pointing(self) -> list[str]: ...                   # for the planner: how targets are written
 ```
 
-### Capabilities
+### Two kinds of reads (decision 69)
 
-```python
-@dataclass
-class Capabilities:
-    state: bool
-    hover: Literal["any_point", "cursor_only", "none"]   # UIA: any_point; FL hint bar: cursor_only
-    locate: Literal["exact", "region", "none"]           # UIA: exact; FL windows: region; vision: exact (slow)
-    locate_ms: float                                     # typical cost, for ordering adapters
-    event_ms: float                                      # typical delay from user action to Change
-```
+| | Facts | Details |
+|---|---|---|
+| When | on every app event and every poll after a user action | once, while the user types the request (and for each re-plan or continuation) |
+| Used by | conditions, the engine, and the planner (values now) | the planner only; **never in conditions** |
+| Cost | must be cheap: it delays step advances | tens to hundreds of ms is fine: it overlaps typing |
+| Examples | `cell.formula`, `last_edit.value`, `selection.style`, `paragraph.styles` | a sheet's first 60 filled cells with formulas, every error cell, chart sources; a document's outline, tables, headers, page setup |
 
-Values measured in Milestone 0:
+The planner's instructions say details are not facts, and the local checks reject a condition that names an unknown key, so a detail can't slip into a condition.
 
-| Adapter | state | hover | locate | event_ms |
-|---|---|---|---|---|
-| `uia` (accessibility) | ui.* keys | any_point, 1.3–2 ms | exact, by name | 35–72 (menu/invoke) |
-| `office.excel` | sheet.*, selection.*, cell.* | none | exact for cells and ranges | 6–7 |
-| `office.word` | document.*, selection.*, style | none | exact for text ranges | 28 (selection); edits by 50 ms poll |
-| `fl.script` | fl.* keys | cursor_only, ~57 ms | none | 0–200 |
-| `win.windows` | window.* keys | none | region (panel rectangles) | ~1 (window events) |
-| `vision` | none (on demand) | none | exact, 1–3 s (expected) | n/a |
-
-### State keys
+### Facts
 
 ```python
 @dataclass
 class KeySpec:
-    key: str              # neutral, app-level name: "mixer.selected", "selection.range", "ribbon.tab"
-    type: str             # "str" | "int" | "float" | "bool" | "list[str]" | ...
-    meaning: str          # one line for the planner prompt
-    exact: bool           # True = well-defined; steps may advance locally on it
+    key: str          # app-level name: "last_edit.formula", "mixer.selected", "selection.style"
+    type: str         # "str" | "int" | "float" | "bool" | "list[str]" | "any"
+    meaning: str      # one line for the planner, including what updates it and what doesn't
+    exact: bool       # True = well-defined; a step on it advances locally
 
 @dataclass
 class Change:
-    t: float              # time the source saw it (perf_counter)
+    t: float                  # when the source saw it (perf_counter)
     changed: dict[str, Value]
     removed: list[str]
-    cause: str            # "click", "key", "idle", "event:SheetSelectionChange", ... (logs only)
+    cause: str                # "event:sheet_change", "poll", ... (logs only)
 ```
 
 Rules:
-- **Keys describe the app, not the adapter.** For example: `mixer.selected`, `mixer.slots`, `plugin.focused`, `plugin.param.Wet level`, `selection.range`, `ribbon.tab`, `dialog.open`, `window.focused`. Two adapters may report the same key; the engine keeps the value from the one with the lower `event_ms`.
-- **`exact`** marks state that is well defined (your rule from 2026-11-28). A step advances without a model call only when its condition uses exact keys. Anything else goes to the model with a fresh screenshot.
-- **`hover.label`, `hover.role` and `hover.rect`** are ordinary keys. The accessibility adapter fills them by looking up the element at the cursor on mouse move (≈2 ms). The FL script fills `hover.label` from the hint bar. The engine's hover check is the same in both cases: `hover.label` matches the target's label.
+- **Keys describe the app, not the adapter.** Two adapters may report the same key.
+- **`exact`** marks well-defined state. A step advances without a model call only when its condition uses exact keys; otherwise it's checked by screenshot.
+- **Known starting values.** `changed()` is false while the baseline was None, so adapters publish starting values (`sheet.edits = 0`, `last_edit.formula = ""`).
+- **Related facts change together.** Excel publishes an edit's counter, address and the cell's contents in one `Change`, so a condition never sees a new count with the previous cell's formula.
+- **`hover.label`, `hover.rect`** are ordinary keys, filled by accessibility (any point) or FL's hint bar (cursor only). They're not shown to the planner as condition keys.
+
+### Read levels inside an adapter
+
+Office automation calls cost ~0.1–0.5 ms each in Excel and ~2–3 ms in Word (measured 2026-12-02, `research/m2-fact-reads.md`), so each adapter splits its facts by cost:
+
+| Adapter | On events | Every poll (60 / 120 ms, for 1.5 s after an action) | Every few polls |
+|---|---|---|---|
+| `office.excel` | everything below except the last column: ~9–10 ms | the same | + sheet list, chart types (every 5th poll, on sheet events, and whenever the chart count changes): ~14–20 ms |
+| `office.word` | the selection's main facts, document length: ~26–30 ms | + paragraph number, underline, colour, list; paragraph texts in one call: ~36–52 ms | + paragraph styles (walked, one call each), tables, pictures, page numbers (every 4th poll): ~107–187 ms |
 
 ### Pointing
 
 ```python
 @dataclass
 class Target:
-    label: str                    # "Effect slot 1", "Insert Column or Bar Chart"
-    role: str | None              # "button", "slot", "knob", "cell", ...
-    within: str | None            # container hint: "mixer.slots", "ribbon:Insert", "dialog:Format Cells"
-    describe: str                 # free text for vision: "first empty effect slot, right column of the mixer"
-    hover_labels: list[str]       # labels that confirm the pointer is on it ("Effect slot 1", "FX slot 1 options")
+    label: str              # "Effect slot 1", "Insert Column or Bar Chart", "B2:B7"
+    role: str | None        # "button", "slot", "knob", "range", "text", "paragraph", ...
+    within: str | None      # "ribbon", "menu", "mixer.slots", "plugin:Fruity Reeverb 2"
+    describe: str           # free text, for vision later
+    hover_labels: list[str] # labels that confirm the pointer is on it
 
 @dataclass
 class Location:
-    rect: Rect                    # screen pixels, per-monitor DPI aware
+    rect: Rect              # physical screen pixels (DPI-aware)
     precision: Literal["exact", "region"]
-    confidence: float             # 0..1
+    confidence: float
 ```
 
-The engine's **locator ladder**, cheapest first:
-1. Adapters with `locate == "exact"` and a cached answer (accessibility by name, Office cell rectangles).
-2. A remembered position: an earlier hover or click confirmed in the same window layout, stored relative to the window or panel.
-3. Adapters with `locate == "region"`. Show the soft region highlight at once (for example FL's slot column).
-4. Vision, on the region's crop if there is one, otherwise on the window. Runs in the background; its answer is confirmed by `hover.label` when the user gets there.
+The locator ladder, cheapest first: exact adapters (accessibility by name, Office cells and text) → region adapters (FL panels; the region turns green on hover) → vision (Milestone 3). Remembered positions exist but are off (`USE_MEMORY = False`): in FL they looked broken. A region never draws the precise ring.
 
-A `region` answer never draws the precise ring. Only `exact` with high confidence does (PLAN.md's display rule).
+### Per-app stacks
 
-### Detecting a detour
-
-The engine, not the adapters, decides when the user has gone off plan. Each plan step declares:
-- `done_when`: a condition on keys, for example `mixer.slots[0] == "Fruity Reeverb 2"`.
-- `watch`: the keys that should stay put or move only in the expected way (for example `mixer.selected` stays 1).
-
-A change to a watched key that the step does not expect counts as a **detour**. Following the agreed rule, the engine then starts a re-plan quietly in the background, with a screenshot and the snapshot, and shows it only when the user resumes. Known mistakes (a recipe can list them, for example "wrong insert track") get a short local correction instead.
-
-Milestone 0 showed that FL's hint bar also produces useful non-state signals ("Dragging X", "Undone: …"). These arrive as the `hover.label` key; the engine may log them, but the conditions use real state.
-
-## Threading and processes
-
-- Each adapter runs in its own thread, or process, and pushes `Change` objects into a single engine queue. The engine never blocks on an adapter.
-- **Accessibility:** uses comtypes in the multi-threaded COM mode. It caches the tree per window (a full walk takes 0.3–0.9 s) and refreshes on structure events. Hover lookups use cached point queries.
-- **Office:** pywin32 in its own single-threaded COM thread, pumping messages. Word's 50 ms poll lives here, and it reads the style only within 1 s of a click.
-- **FL:** reads the bridge's lines from the loopMIDI port directly (the bridge folds into the adapter) and sends commands over loopMIDI. `health()` pings the script. If that fails, it runs the loopback test and returns a fix: the Windows MIDI Service restart, or the port-number clash.
-- **Vision:** runs async, is cancelled when the step changes, and is never on the critical path.
-
-## Per-app stacks (from the findings)
-
-| App | Adapters, in the engine's preference order |
+| App | Adapters |
 |---|---|
-| Excel | office.excel (state, cells) → uia (ribbon, dialogs, hover) → vision |
-| Word | office.word (state, text ranges) → uia (ribbon, hover) → vision |
-| FL Studio | fl.script (state, hover) → win.windows (regions) → vision (pointing) |
-| Anything else | uia → vision |
+| Excel | `win.windows` → `office.excel` (facts, details, cells) → `uia` (ribbon, menus, hover, controls digest) |
+| Word | `win.windows` → `office.word` (facts, details, text and paragraphs) → `uia` |
+| FL Studio | `win.windows` → `fl.script` (facts, hover from the hint bar) → `fl.panels` (regions) |
+| Anything else (Milestone 3) | `uia` → vision |
 
-## Open questions, as answered in Milestone 1 (`gnomon/`)
+## What the planner sees
 
-1. **Key naming across apps:** one shared `selection.*` family with app-specific sub-keys. Excel reports `selection.range`; Word will report `selection.text` in Milestone 2.
-2. **Remembered positions:** these are generic, not FL-specific (`locator/memory.py`). A position is stored relative to the deepest real window under the point, with that window's class chain and size. It's used only while a window with the same chain has the same size, and it's dropped when the hover check names something else on it.
-3. **Expensive reads:** the Raw Input thread broadcasts "user acted" to every adapter (`user_acted`). Excel uses it for 1.5 s of polling, because charts raise no event.
-4. **Condition language:** a Python-subset expression language (`engine/conditions.py`): `==`, `in`, `contains`, `matches`, `between`, `changed`, `grows`, `exists`, `lookup`, `index_of`, `+`/`-`, and `$params`. It's parsed with `ast`, and nothing else is allowed. Steps also have `hold` and `needs`; the semantics are in `engine/engine.py`.
+`brain/context.py` gathers it while the user types (the screenshot is taken at hotkey time, so open menus are in it).
+
+| Part | Where it goes | Why |
+|---|---|---|
+| Instructions, answer schema, two worked examples | system block 1, cached | the same for every request |
+| The app's fact list (keys, types, meanings), pointing notes, recipe list | system block 2, cached (decision 69) | the same for every request in that app; ~20× cheaper and faster when cached |
+| Screenshot, facts now (values only), details, controls on screen, request | the user message | changes every request |
+
+## A plan
+
+The planner answers in a fixed JSON shape (`brain/prompt.py`, `PLAN_SCHEMA`): `kind` (plan, recipe, question), then the header, then `steps`, then `goal_when`, `mistakes`, `recap`. Steps stream: `StepStream` hands each complete step to the local checks and then to the engine, so step 1 shows while the rest is written (decision 65).
+
+Each step has: `caption`, `why`, `target`, `done_when` (a condition), `hold`, `needs`, `mistakes`, and `look` (decision 72).
+
+### The condition language
+
+`engine/conditions.py`: a Python subset parsed with `ast`; nothing is executed. Dotted fact keys, `k("key with spaces")`, `$params`; `== != < <= > >= and or not in + -`, indexing; functions `contains` (exact list membership, decision 62), `contains_text` (loose, on purpose), `matches`, `between`, `len`, `lower`, `lookup`, `index_of`, `exists`, `changed`, `grows`. A missing key is None and any comparison with None is false.
+
+### Local checks
+
+`brain/checks.py`, on every streamed step and on the whole plan:
+- **errors** (sent back in one repair round): unknown fact, a condition that doesn't compile, unknown param, an FL target without a panel, a bad Excel range, a momentary or last step already true before the user acts, a `goal_when` already true.
+- **warnings**: a control not on screen now.
+- **info**: a step or the goal will be checked by screenshot; steps after a look step dropped.
+
+## The engine
+
+`engine/engine.py`. One plan at a time, driven only by `Change` events on its queue.
+
+| Rule | Behaviour |
+|---|---|
+| Advance | when the current step's `done_when` is true |
+| Skip ahead | to the highest done step, if every earlier `hold` step still holds |
+| Step back | when an earlier `hold` step stops holding for 0.4 s (`GRACE_S`) |
+| Side-effect grace | a hold step that broke < 0.4 s ago still counts as held |
+| `needs` | go back one step when it stops holding |
+| Baselines | each step snapshots the facts on entry; `changed()`/`grows()` compare with that |
+| Screenshot-checked steps | assumed done 0.8 s after the user's last action (`SETTLE_S`) or on Done; a background check on Sonnet steps back with a hint if it fails |
+| Known mistakes | a short correction while their condition holds |
+| Detour | a change to a watched fact that nothing explains: amber, a quiet re-plan, used on Resume (decision 35) |
+| Streaming | finishing the last step that has arrived waits ("One moment...") |
+
+### After the last step (decisions 71, 72)
+
+The engine is in mode `checking`, and the card shows soft dots:
+
+1. **Look step:** the planner gets a fresh screenshot and facts and writes the rest of the plan ("Looking at the result"). Capped at 3 per request.
+2. **Goal on facts holds:** Done at once. No model call.
+3. **Goal on facts doesn't hold:** 0.6 s (`GOAL_GRACE_S`) for facts to settle, then a screenshot check, because the fact goal may be stricter than needed.
+4. **No fact goal:** a screenshot check on Sonnet ("Checking...", ~1 cent).
+5. **Not met:** continue quietly. The card says "Not quite: one more step" with the reason, and the planner writes the remaining steps from the app as it is. No Resume press. Capped at 2 per request; past the cap the task ends with the reason shown.
+
+Hand-written recipes started from the picker have no request to plan from, so they end as before.
+
+## Threads
+
+- Qt (overlay, bar) on the main thread; the engine on its own; Raw Input, window events, the locator, each adapter, and each planner or check call on theirs. They talk only through queues and Qt signals.
+- Office adapters each own one single-threaded COM thread that pumps messages. Other threads ask them for `locate` and `details` through a job queue. Every COM reference is released on that thread before `CoUninitialize` (a crash otherwise, 2026-11-30).
+- Accessibility: one shared worker for the session (comtypes, multi-threaded COM), menus by popup-window polling.
+- FL: the script's SysEx over loopMIDI, both ports listened to.

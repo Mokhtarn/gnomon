@@ -169,6 +169,12 @@ class BaseAdapter:
         """For the planner: how targets this adapter can locate are written (one line each)."""
         return []
 
+    def details(self) -> dict[str, Value]:
+        """For the planner, read once per request (not polled, not usable in conditions): the
+        larger things that help it plan, e.g. a sheet's cells or a document's outline.
+        Called off the adapter's own thread; must return within ~2 s, {} if it can't."""
+        return {}
+
     def user_acted(self, kind: str, t: float) -> None:
         """Engine broadcast: the user just clicked or pressed a key (for triggered reads)."""
 

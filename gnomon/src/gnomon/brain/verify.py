@@ -1,9 +1,15 @@
-"""The background screenshot check for steps no fact can confirm (MILESTONE2.md, step 4).
+"""Screenshot checks: steps no fact can confirm, and the finished request (the goal check).
 
-Gnomon moves on as soon as the user has acted and paused (the engine's SETTLE_S); this check
-runs meanwhile on a fresh screenshot. If it says the step isn't done, the engine steps back
-gently with the one-line hint. A wrong "not done" sends the user back for nothing, so the
-check runs on Sonnet (careful, cheap enough) rather than the fastest model.
+Step check (MILESTONE2.md, step 4): Gnomon moves on as soon as the user has acted and paused
+(the engine's SETTLE_S); this check runs meanwhile on a fresh screenshot. If it says the step
+isn't done, the engine steps back gently with the one-line hint.
+
+Goal check (decision 71): after the last step, when facts can't prove the request is done
+(or the plan's fact goal is false), the card shows "Checking..." and this decides. Not met
+means the planner continues from the app as it is.
+
+A wrong "not done" costs the user for nothing, so both run on Sonnet (careful, cheap enough)
+and lean to "done" when the screenshot can't tell.
 """
 from __future__ import annotations
 
@@ -23,6 +29,18 @@ SYSTEM = (
     "there now. Judge the result, not how the user got there. If you can't see it either way, "
     "answer done: true (a wrong 'not done' sends the user back for nothing). If it is not done, "
     "'say' tells the user in 14 words or fewer what is still missing; otherwise 'say' is empty.")
+GOAL_SYSTEM = (
+    "You check whether a user's request has been achieved in a Windows app. They have just "
+    "finished a guided plan for it; the screenshot was taken now. Decide from the screenshot "
+    "and the facts whether what they asked for is there now. Judge the result, not the steps. "
+    "If you can't tell either way, answer done: true (a wrong 'not done' makes the user do "
+    "extra steps for nothing). If it isn't achieved, 'say' tells the user in 14 words or fewer "
+    "what is still missing or wrong; otherwise 'say' is empty.")
+
+
+def _facts(ctx: Context) -> str:
+    return json.dumps({k: v for k, v in ctx.facts.items() if not k.startswith("hover.")},
+                      ensure_ascii=False, default=str)[:4000]
 
 
 @dataclass
@@ -39,17 +57,28 @@ class StepChecker:
         self.p = Planner(name, budget=budget)          # same client, ledger and budget rules
 
     def check(self, ctx: Context, request: str, caption: str, why: str = "") -> Verdict:
+        text = (f"App: {APP_NAMES.get(ctx.app, ctx.app)}\nThe user's task: {request}\n"
+                f"The step to check: {caption}" + (f" ({why})" if why else "") + f"\nFacts now: {_facts(ctx)}")
+        return self._ask(SYSTEM, ctx, text, f"[check] {caption}")
+
+    def check_goal(self, ctx: Context, request: str, steps: list[str], goal: str = "") -> Verdict:
+        """Is the request achieved now? `goal` is the plan's own fact condition, if it had one
+        (it was false: maybe too strict, maybe right)."""
+        text = (f"App: {APP_NAMES.get(ctx.app, ctx.app)}\nThe user's request: {request}\n"
+                f"Steps they followed: " + "; ".join(steps)
+                + (f"\nThe plan's own fact check for this, `{goal}`, is false now (it may be stricter "
+                   f"than needed)." if goal else "")
+                + f"\nFacts now: {_facts(ctx)}")
+        return self._ask(GOAL_SYSTEM, ctx, text, f"[goal] {request}")
+
+    def _ask(self, system: str, ctx: Context, text: str, log_as: str) -> Verdict:
         cfg = MODELS[self.p.name]
         content = []
         if ctx.image:
             content.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
                                                         "data": ctx.image_b64()}})
-        facts = json.dumps({k: v for k, v in ctx.facts.items() if not k.startswith("hover.")},
-                           ensure_ascii=False, default=str)[:3000]
-        content.append({"type": "text", "text": f"App: {APP_NAMES.get(ctx.app, ctx.app)}\n"
-                        f"The user's task: {request}\nThe step to check: {caption}"
-                        + (f" ({why})" if why else "") + f"\nFacts now: {facts}"})
-        req = {"model": cfg["model"], "max_tokens": 300, "system": SYSTEM,
+        content.append({"type": "text", "text": text})
+        req = {"model": cfg["model"], "max_tokens": 300, "system": system,
                "messages": [{"role": "user", "content": content}],
                "output_config": {"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}}}
         if cfg.get("thinking"):
@@ -71,7 +100,7 @@ class StepChecker:
                                                         "cache_read_input_tokens", "cache_creation_input_tokens")}
         from gnomon.brain.planner import _cost
         res.cost = round(_cost(res.served_by or cfg["model"], u), 5)
-        ctx_log = Context(app=ctx.app, title=ctx.title, request=f"[check] {caption}")
+        ctx_log = Context(app=ctx.app, title=ctx.title, request=log_as)
         self.p._log(res, ctx_log)
         text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
         try:

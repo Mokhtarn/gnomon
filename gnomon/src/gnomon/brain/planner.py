@@ -69,6 +69,17 @@ def _cost(model: str, usage) -> float:
             + get("cache_creation_input_tokens") * pwrite) / 1e6
 
 
+def system_blocks(instructions: str, ctx: Context) -> list[dict]:
+    """Two cached blocks: the instructions (the same for every app), then the app's fact list,
+    pointing notes and recipes (the same for every request in that app). Each cache breakpoint
+    caches everything before it, so a second app's requests still reuse the first block."""
+    blocks = [{"type": "text", "text": instructions, "cache_control": {"type": "ephemeral"}}]
+    catalog = ctx.catalog_text()
+    if ctx.catalog or ctx.pointing:
+        blocks.append({"type": "text", "text": catalog, "cache_control": {"type": "ephemeral"}})
+    return blocks
+
+
 class StepStream:
     """Pulls complete step objects out of the plan JSON while it streams in."""
 
@@ -166,7 +177,7 @@ class Planner:
                                                         "data": ctx.image_b64()}})
         content.append({"type": "text", "text": ctx.to_text() + f"\n\nRequest: {ctx.request}"})
         req = {"model": self.cfg["model"], "max_tokens": MAX_TOKENS,
-               "system": [{"type": "text", "text": self.system, "cache_control": {"type": "ephemeral"}}],
+               "system": system_blocks(self.system, ctx),
                "messages": [{"role": "user", "content": content}],
                "output_config": {"effort": self.cfg["effort"],
                                  "format": {"type": "json_schema", "schema": PLAN_SCHEMA}}}

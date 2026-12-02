@@ -8,6 +8,9 @@ params:
 
 watch: [sheet.name, sheet.edits]
 
+# Proves the request is done, once the last step is: a chart was added since the task began.
+goal_when: grows(sheet.charts)
+
 steps:
   - id: select_data
     caption: Select the data, {data_range}

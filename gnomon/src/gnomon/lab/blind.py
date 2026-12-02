@@ -66,7 +66,7 @@ def make(run_dirs: list[Path]) -> Path:
         lines = [f"# Request {rid}", "", f"**User's request:** {request}", "",
                  f"App: {ctx.app}. The screenshot the planner saw is `screen.jpg` in this folder.", "",
                  "## What the planner was given (besides the screenshot and its instructions)", "",
-                 "```", ctx.to_text(), "```", ""]
+                 "```", ctx.catalog_text(), "", ctx.to_text(), "```", ""]
         key[rid] = {}
         for i, r in enumerate(rs, start=1):
             label = f"P{i}"

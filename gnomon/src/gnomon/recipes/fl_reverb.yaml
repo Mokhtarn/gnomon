@@ -10,6 +10,9 @@ params:
 # Changes to these that no step explains are an unexpected detour (amber, Resume).
 watch: [channel.names]
 
+# Proves the request is done, once the last step is: the reverb sits on the piano's track.
+goal_when: contains(mixer.slots, "Fruity Reeverb 2") and mixer.selected == $piano_track
+
 mistakes:
   - when: '"piano_roll" in view.focused'
     say: That's the Piano Roll. Press F9 for the Mixer.

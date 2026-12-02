@@ -13,7 +13,8 @@ Status: approved 2026-12-01. **Built except the live session** (2026-12-02); see
 | 4. Screenshot-checked steps, quiet re-plan | Done: such steps move on after a 0.8 s pause or Done, checked in the background (Sonnet), stepped back with a hint if not done. Detours start a re-plan; Resume uses it |
 | 5. Word adapter | Done; first live use in the session |
 | 6. Test set, model choice | Done (12 + 12 requests) |
-| 7. Live session with you | **To do** |
+| 7. Live session with you | **Started** (live run 1 below) |
+| 8. Fixes from live run 1 (decisions 69–76) | **Built, not yet tried live:** richer Excel facts (cell and last-edited cell contents, errors as text, more formatting, `excel.busy`); per-request sheet contents (cells with formulas, error cells, charts, tables, names); the same split for Word; the fact list as a second cached block; goal check ("Checking...", continue quietly when not met); look steps. Reads measured on hidden Office instances: `research/m2-fact-reads.md`. 67 tests |
 
 Not yet: the Channel Rack highlight in FL (needs FL open once to read its window type).
 

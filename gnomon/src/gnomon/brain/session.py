@@ -114,6 +114,20 @@ class PlanSession:
             checked.recipe.partial = False
             self.to_engine("plan", checked.recipe)
 
+    # ── after the last step: continue ─────────────────────────────────────
+    @staticmethod
+    def continuation(request: str, done_steps: list[str], why: str, note: str = "") -> str:
+        """The request text for planning the rest (decisions 71 and 72). The engine is waiting
+        on "Checking..."; the new plan streams straight in, like a first plan."""
+        done = "; ".join(done_steps) or "nothing yet"
+        if why == "look":
+            return (f"{request}\n\n(Continue: the user followed your plan and has done: {done}. Its last "
+                    f"step was there so you could see the result: look at the screenshot and facts now and "
+                    f"plan the rest from here. Don't repeat what's done.)")
+        return (f"{request}\n\n(Continue: the user followed your plan and has done: {done}. A check of the "
+                f"result says the request isn't achieved yet: {note or 'no reason given'} Plan the remaining "
+                f"steps from the app as it is now; don't repeat what's done.)")
+
     # ── detours ────────────────────────────────────────────────────────────
     def replan(self, ctx: Context, request: str, done_steps: list[str], change: str) -> None:
         """Start a re-plan quietly (agreed 2026-11-29); it's used only when the user resumes."""

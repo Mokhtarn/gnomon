@@ -105,8 +105,14 @@ def check(plan: dict, ctx: Context, recipe_id: str = "model_plan") -> Checked:
         return ok, ok and exact
 
     names = {_clean(n).lower() for n, _ in ctx.controls}
+    raw_steps = list(plan["steps"])
+    look_at = next((i for i, s in enumerate(raw_steps) if s.get("look")), None)
+    if look_at is not None and look_at < len(raw_steps) - 1:
+        # the planner writes the rest after seeing the look step's result
+        add("info", f"step {look_at + 1}", f"look step: the {len(raw_steps) - look_at - 1} step(s) after it dropped")
+        raw_steps = raw_steps[:look_at + 1]
     steps = []
-    for i, s in enumerate(plan["steps"], start=1):
+    for i, s in enumerate(raw_steps, start=1):
         where = f"step {i}"
         done = (s.get("done_when") or "").strip()
         check_mode = "local"
@@ -141,7 +147,25 @@ def check(plan: dict, ctx: Context, recipe_id: str = "model_plan") -> Checked:
                       "target": ({"label": label, "role": role or None, "within": within or None,
                                   "hover": t.get("hover") or [], "describe": ""} if label else None),
                       "done_when": done or "False", "hold": bool(s.get("hold", True)) and check_mode == "local",
-                      "needs": s.get("needs") or None, "mistakes": good_mistakes, "check": check_mode})
+                      "needs": s.get("needs") or None, "mistakes": good_mistakes, "check": check_mode,
+                      "look": bool(s.get("look"))})
+
+    # the goal: proved by facts when it can be, else by a screenshot check after the last step
+    goal = (plan.get("goal_when") or "").strip()
+    goal_check = "model"
+    if steps and steps[-1]["look"]:
+        goal, goal_check = "", "none"              # the plan continues after the look
+    elif goal:
+        ok, exact = cond_issues(goal, "goal_when")
+        if not ok:
+            goal = ""
+        elif not exact:
+            goal_check = "model"
+            add("info", "goal_when", "uses facts that aren't well-defined: screenshot check")
+        else:
+            goal_check = "local"
+    else:
+        add("info", "goal_when", "empty: the result is checked with a screenshot")
 
     watch = []
     for k in plan.get("watch") or []:
@@ -152,10 +176,14 @@ def check(plan: dict, ctx: Context, recipe_id: str = "model_plan") -> Checked:
     mistakes = [m for m in plan.get("mistakes") or [] if cond_issues(m["when"], "plan mistake")[0]]
 
     _already_true(steps, params, ctx, add)
+    if goal_check == "local" and _true_now(goal, params, ctx):
+        add("error", "goal_when", "is already true before the user acts, so it can't show the request was "
+            "achieved; use a condition only the finished task makes true (the new content, or grows())")
     try:
         recipe = parse({"id": recipe_id, "app": ctx.app, "title": plan.get("title") or ctx.request,
                         "params": params, "watch": watch, "mistakes": mistakes, "steps": steps,
-                        "recap": plan.get("recap", "")}, "model plan")
+                        "recap": plan.get("recap", ""), "goal_when": goal if goal_check == "local" else "",
+                        "goal_check": goal_check}, "model plan")
     except ValueError as e:
         add("error", "plan", str(e))
         recipe = None
@@ -187,6 +215,16 @@ def _already_true(steps: list[dict], params: dict, ctx: Context, add) -> None:
                 "(and the plan) would complete at once; use a condition the user's action makes true")
         else:
             add("info", f"step {i}", "already done now: Gnomon will skip it")
+
+
+def _true_now(src: str, params: dict, ctx: Context) -> bool:
+    """The condition is true on the facts now, with the baseline taken now (as at plan start)."""
+    facts = dict(ctx.facts)
+    try:
+        values = {k: Condition(v).value(CondContext(facts, {}, {})) for k, v in params.items()}
+        return bool(Condition(src)(CondContext(facts, dict(facts), values)))
+    except ConditionError:
+        return False
 
 
 def _check_target(ctx, label, role, within, names, params, where, add) -> None:

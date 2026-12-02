@@ -9,6 +9,9 @@
     mistakes:                     # recipe-wide known mistakes: short local correction
       - when: '"piano_roll" in view.focused'
         say: That's the Piano Roll. Press F9 for the Mixer.
+    goal_when: contains(mixer.slots, "Fruity Reeverb 2")   # proves the request is done; checked
+                                  # once after the last step. changed()/grows() compare with the
+                                  # state when the task started. Optional.
     steps:
       - id: open_mixer
         caption: Open the Mixer
@@ -22,6 +25,8 @@
         needs: menu.open == True  # ... and the step after them says what it needs: if that
                                   # stops holding, the engine steps back one.
         mistakes: [...]           # only while this step is current
+        look: false               # true: when done, the planner sees the result and writes the
+                                  # rest (model plans only; always the plan's last step)
 """
 from __future__ import annotations
 
@@ -53,6 +58,7 @@ class Step:
     needs: Condition | None = None
     mistakes: list[Mistake] = field(default_factory=list)
     check: str = "local"          # "local": done_when on well-defined facts; "model": a screenshot check
+    look: bool = False            # when done, hand back to the planner with a fresh screenshot
 
 
 @dataclass
@@ -67,10 +73,16 @@ class Recipe:
     done_caption: str = "Done"
     recap: str = ""
     partial: bool = False         # a model plan still streaming in: more steps may follow
+    goal: Condition | None = None
+    # how the finished task is proved: "none" (Done after the last step), "local" (goal on
+    # facts; a screenshot check only if it's false), "model" (a screenshot check)
+    goal_check: str = "none"
 
     @property
     def keys(self) -> set[str]:
         ks = set(self.watch)
+        if self.goal:
+            ks |= self.goal.keys
         for s in self.steps:
             ks |= s.done_when.keys
             if s.needs:
@@ -111,19 +123,24 @@ def parse(data: dict, origin: str = "<recipe>") -> Recipe:
                 hold=bool(s.get("hold", not done.uses_baseline)),
                 needs=Condition(s["needs"]) if s.get("needs") else None,
                 mistakes=_mistakes(s.get("mistakes"), f"{origin} step {i + 1}"),
-                check=str(s.get("check", "local"))))
+                check=str(s.get("check", "local")), look=bool(s.get("look", False))))
         params = {k: Condition(str(v)) for k, v in (data.get("params") or {}).items()}
+        goal = Condition(str(data["goal_when"])) if str(data.get("goal_when") or "").strip() else None
+        goal_check = str(data.get("goal_check") or ("local" if goal else "none"))
+        if goal_check not in ("none", "local", "model") or (goal_check == "local" and goal is None):
+            raise ValueError(f"{origin}: goal_check {goal_check!r} doesn't fit goal_when")
         r = Recipe(id=str(data["id"]), app=str(data["app"]), title=str(data["title"]), steps=steps,
                    params=params, watch=list(data.get("watch") or []),
                    mistakes=_mistakes(data.get("mistakes"), origin),
-                   done_caption=str(data.get("done_caption", "Done")), recap=str(data.get("recap", "")))
+                   done_caption=str(data.get("done_caption", "Done")), recap=str(data.get("recap", "")),
+                   goal=goal, goal_check=goal_check)
     except (KeyError, TypeError) as e:
         raise ValueError(f"{origin}: missing or malformed field {e}") from None
     except ConditionError as e:
         raise ValueError(f"{origin}: {e}") from None
     if not r.steps:
         raise ValueError(f"{origin}: no steps")
-    unknown = set().union(*(s.done_when.params for s in r.steps)) - set(r.params)
+    unknown = set().union(*(s.done_when.params for s in r.steps), r.goal.params if r.goal else set()) - set(r.params)
     if unknown:
         raise ValueError(f"{origin}: unknown params {sorted(unknown)}")
     return r

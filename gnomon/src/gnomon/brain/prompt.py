@@ -18,15 +18,17 @@ _TARGET = {"type": "object", "additionalProperties": False, "required": ["label"
            "properties": {"label": {"type": "string"}, "role": {"type": "string"},
                           "within": {"type": "string"}, "hover": {"type": "array", "items": {"type": "string"}}}}
 _STEP = {"type": "object", "additionalProperties": False,
-         "required": ["id", "caption", "why", "target", "done_when", "hold", "needs", "mistakes"],
+         "required": ["id", "caption", "why", "target", "done_when", "hold", "needs", "mistakes", "look"],
          "properties": {"id": {"type": "string"}, "caption": {"type": "string"}, "why": {"type": "string"},
                         "target": _TARGET, "done_when": {"type": "string"}, "hold": {"type": "boolean"},
-                        "needs": {"type": "string"}, "mistakes": {"type": "array", "items": _RULE}}}
+                        "needs": {"type": "string"}, "mistakes": {"type": "array", "items": _RULE},
+                        "look": {"type": "boolean"}}}
 # Property order matters: steps stream in after the short header, so step 1 can be shown early.
+# goal_when comes after the steps: it's only needed once the last step is done.
 PLAN_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "required": ["kind", "question", "choices", "recipe", "title", "params", "watch", "steps",
-                 "mistakes", "recap"],
+                 "goal_when", "mistakes", "recap"],
     "properties": {
         "kind": {"type": "string", "enum": ["plan", "question", "recipe"]},
         "question": {"type": "string"},
@@ -38,6 +40,7 @@ PLAN_SCHEMA = {
             "properties": {"name": {"type": "string"}, "expr": {"type": "string"}}}},
         "watch": {"type": "array", "items": {"type": "string"}},
         "steps": {"type": "array", "items": _STEP},
+        "goal_when": {"type": "string"},
         "mistakes": {"type": "array", "items": _RULE},
         "recap": {"type": "string"},
     },
@@ -56,11 +59,12 @@ def recipe_as_answer(path) -> dict:
         done = s["done_when"]
         steps.append({"id": s["id"], "caption": s["caption"], "why": s.get("why", ""), "target": tgt(s.get("target")),
                       "done_when": done, "hold": bool(s.get("hold", not ("changed(" in done or "grows(" in done))),
-                      "needs": s.get("needs", ""), "mistakes": s.get("mistakes", [])})
+                      "needs": s.get("needs", ""), "mistakes": s.get("mistakes", []),
+                      "look": bool(s.get("look", False))})
     return {"kind": "plan", "question": "", "choices": [], "recipe": "", "title": r["title"],
             "params": [{"name": k, "expr": str(v)} for k, v in (r.get("params") or {}).items()],
-            "watch": r.get("watch", []), "steps": steps, "mistakes": r.get("mistakes", []),
-            "recap": r.get("recap", "")}
+            "watch": r.get("watch", []), "steps": steps, "goal_when": r.get("goal_when", ""),
+            "mistakes": r.get("mistakes", []), "recap": r.get("recap", "")}
 
 
 _INSTRUCTIONS = """\
@@ -71,9 +75,11 @@ watches the app's state and moves to the next step by itself the moment a step's
 becomes true, with no further call to you. So each step's condition must become true exactly \
 when the user has done that step.
 
-You get: the user's request, a screenshot of the app window, the app's current facts (state \
-keys with their values and meanings), how targets can be pointed at in this app, and the \
-names of controls on screen.
+You get: the app's fact list (state keys and their meanings), how targets are pointed at in \
+this app, and its hand-verified recipes (after these instructions); then, with each request, \
+a screenshot of the app window, the facts' values now, the app's contents read once (a \
+sheet's cells, a document's outline: for planning, not for conditions), the names of \
+controls on screen, and the user's request.
 
 # Answer
 
@@ -112,6 +118,12 @@ changed() or grows(). If a hold step stops being true later, Gnomon steps back t
 - mistakes: predictable wrong moves at this step, each with a condition and a short \
 correction (12 words at most) that says what happened and what to do instead. Only ones you \
 can detect with facts.
+- look: true only when you can't plan further without seeing what this step produces (the \
+user's formula shows an error you need to read, a dialog whose contents you can't predict). \
+When a look step is done, Gnomon sends you a fresh screenshot and the facts, and you write \
+the rest of the plan from there. A look step is always the plan's last step. It costs the \
+user a pause of a few seconds, so use it rarely: never when the screenshot, facts or app \
+contents already tell you what you need. Almost always false.
 
 Plan-wide fields:
 - params: named values computed from facts, recomputed on every change; use them in \
@@ -120,6 +132,14 @@ number looked up by name.
 - watch: fact keys whose change, if no step or mistake explains it, means the user went off \
 plan (e.g. sheet.last_edit while making a chart, channel.names in FL). Gnomon then waits \
 quietly for the user. Keep it short; never watch keys the steps themselves change.
+- goal_when: a condition that is true when the user's request is achieved, judged on the \
+result in the app, not on the steps (a chart was added, the cell holds the right formula and \
+value, the heading has the style). Gnomon checks it once, after the last step; its changed() \
+and grows() compare with the state when the plan began. Write it whenever facts can prove the \
+result; then nothing else is checked. If no fact can (a visual result, something the facts \
+don't cover), leave it empty: Gnomon then checks a screenshot against the request, which \
+costs the user a short wait. If the goal isn't met, Gnomon asks you to plan the rest from \
+there. It must not already be true now. Empty for a plan that ends in a look step.
 - mistakes: wrong moves possible at any step.
 - recap: one or two sentences shown at the end: the idea the user should remember.
 
@@ -163,6 +183,19 @@ selected tabs usually change in later steps (selecting the next paragraph, press
 opening another tab): give such steps hold: false, or Gnomon steps back to them.
 - Include every prerequisite the user needs: open the panel that holds the control, select \
 the right item before a command that acts on the selection.
+- Prove content with content facts. When a step has the user type something, its condition \
+checks what is in the cell or text now (a formula, value, text, style), never only that an \
+edit happened: an edit counter grows on any commit, including the wrong text or an empty \
+cell. The same goes for goal_when.
+- In Excel, Enter moves the selection to the next cell: the cell just typed into is the last \
+edited cell (sheet.last_edit, last_edit.formula, last_edit.value), not the selected one \
+(cell.*). Excel stores function names in capitals, and the same result can be typed several \
+ways (=SUM(B2:B7), =B2+B3+...). Check where it went, the function with matches(), and the \
+value, which you can work out from the sheet's cells: sheet.last_edit == "B8" and \
+matches(last_edit.formula, "^=SUM\\\\(") and last_edit.value == 1240. An error shows in the \
+value and text as "#NAME?", "#DIV/0!" and so on.
+- The app's contents (cells, outline, error list) are read once, when the user opened \
+Gnomon. Use them to plan; they are not facts and never appear in conditions.
 
 # Worked examples
 

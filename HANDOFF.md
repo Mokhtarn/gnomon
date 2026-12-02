@@ -55,7 +55,7 @@ A **general-purpose Windows desktop guide**. You type what you want. Gnomon over
 
 The user tested Milestone 2 live in Excel (run `gnomon/runs/20261202-173605`) and raised a design problem: **done conditions are too weak.** "Type =SUM(...) and press Enter" completed when the user just clicked out of the cell. The cause is that the Excel adapter only reports *that* a cell was committed (`sheet.edits`), not *what's in it*, so the model used "an edit happened" as its proof of done.
 
-**Part 1 is APPROVED by the user (2026-12-02): build it first, without asking again.** Parts 2 and 3 are agreed in principle; confirm with the user before building them.
+**All three parts are APPROVED by the user (2026-12-02; decisions 69, 71, 72). Build them in order without asking again.** For part 2, a goal that isn't met continues *quietly* (re-plan from the current state, short line on the card, no Resume press). Part 3's look steps are to be used sparingly. The same build run also covers the Word fact split and updating `docs/adapter-interface.md` (decision 73). The first-step delay is not in this run.
 
 1. **Richer Excel facts.** The user's reasoning: it costs tens of ms and under a cent per plan, and gains a lot of flexibility and correctness. Split the facts by how they're read:
    - **Read continuously** on selection events and the 60 ms bursts after the user acts. These are cheap, and needed for exact done conditions:
@@ -199,11 +199,14 @@ Already fixed from that run (`add8ce7`):
 
 ## 8. Next steps, in order
 
-1. **Build part 1 of section 3 (approved):** richer Excel facts, split into continuous and per-request reads, plus the cached fact catalogue. Then ask the user to confirm parts 2 and 3:
-   - the goal check (`goal_when` or a final screenshot check, continuing if the goal isn't met)
-   - look steps
+1. **Build section 3 (all approved), in order:**
+   - richer Excel facts, split into continuous and per-request reads, plus the cached fact catalogue
+   - the goal check (`goal_when` or a final screenshot check; if the goal isn't met, continue quietly)
+   - look steps, used sparingly
+   - the same fact split for Word
+   - update `docs/adapter-interface.md` to Milestone 2
 
-   Then build those, updating `prompt.py`, `PLAN_SCHEMA`, `checks.py`, `session.py`, the engine, and tests. The same fact split probably applies to Word next.
+   Update `prompt.py`, `PLAN_SCHEMA`, `checks.py`, `session.py`, the engine, and tests along the way.
 2. **Continue the live session:**
    - Excel: re-test the user's sum and `#NAME?` cases.
    - Word: the adapter's first live use.

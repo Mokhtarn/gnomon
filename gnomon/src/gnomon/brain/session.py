@@ -48,14 +48,18 @@ class PlanSession:
         rid = f"plan{next(_ids)}"
         header: dict = {}
         streamed: list[dict] = []
-        shown = {"n": 0}
+        shown = {"n": 0, "blocked": False}
 
         def on_event(kind, obj, t_ms):
             if kind == "header":
                 header.update(obj)
-            elif kind == "step" and header.get("kind", "plan") == "plan":
+            elif kind == "step" and header.get("kind", "plan") == "plan" and not shown["blocked"]:
                 streamed.append(obj)
                 checked = check({**header, "kind": "plan", "steps": list(streamed)}, ctx, rid)
+                if any(i.level == "error" and i.where.startswith(f"step {len(streamed)}") for i in checked.issues):
+                    # don't run a broken step: what's shown stays, the rest waits for the repair round
+                    shown["blocked"] = True
+                    return
                 if checked.recipe is not None:
                     checked.recipe.partial = True
                     self.to_engine("plan", checked.recipe)
@@ -65,7 +69,7 @@ class PlanSession:
 
         res = self.planner.plan(ctx, on_event=on_event)
         self.record("plan_done", plan=rid, error=res.error, timings=res.timings_ms, cost=res.cost,
-                    answer=(res.plan or {}).get("kind"))
+                    answer=(res.plan or {}).get("kind"), json=res.plan)
         if res.error or not res.plan:
             if shown["n"]:                            # steps already running: let them finish
                 self._finish_partial(rid, header, streamed, ctx)
@@ -91,7 +95,12 @@ class PlanSession:
                 again = check(fixed.plan, ctx, rid)
                 if again.recipe is not None and len(again.errors) < len(checked.errors):
                     checked, repaired = again, True
-            self.record("repair_done", plan=rid, used=repaired,
+                    # A repaired plan can have different steps: restart it under a new id, so the
+                    # engine places the user by state (skipping what's done), not by step number.
+                    # (Keeping the number put the user past the end of a shorter plan: it
+                    # "completed" instantly, live run 2026-12-02.)
+                    checked.recipe.id = rid + "r"
+            self.record("repair_done", plan=rid, used=repaired, json=fixed.plan,
                         left=[f"{i.where}: {i.what}" for i in checked.errors])
         if checked.recipe is None:
             return Outcome("error", error=checked.summary(), timings_ms=res.timings_ms)

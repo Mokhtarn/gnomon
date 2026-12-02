@@ -102,12 +102,17 @@ def _short(v: Any, limit: int = 300) -> str:
     return s if len(s) <= limit else s[:limit] + "...]"
 
 
+_NOT_TAKEN = object()
+
+
 def gather(app_key: str, hwnd: int, title: str, adapters: list, facts: dict[str, Any],
-           recipes: list[dict] | None = None, request: str = "") -> Context:
-    """Build a context from running adapters. `facts` is the engine's current state."""
+           recipes: list[dict] | None = None, request: str = "", shot=_NOT_TAKEN) -> Context:
+    """Build a context from running adapters. `facts` is the engine's current state. `shot` is
+    a screenshot already taken (at hotkey time, while the app was still in front)."""
     t0 = time.perf_counter()
     ms = {}
-    shot = capture(hwnd)
+    if shot is _NOT_TAKEN:
+        shot = capture(hwnd)
     ms["screenshot"] = round((time.perf_counter() - t0) * 1000, 1)
     catalog, pointing, controls = [], [], []
     for a in adapters:

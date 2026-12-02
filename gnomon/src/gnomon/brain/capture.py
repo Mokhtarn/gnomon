@@ -100,7 +100,7 @@ def _app_area(hwnd: int) -> tuple[int, int, int, int]:
             min(vs[2], max(r[2] for r in rects)), min(vs[3], max(r[3] for r in rects)))
 
 
-def capture(hwnd: int) -> Shot | None:
+def capture(hwnd: int, in_front: bool | None = None) -> Shot | None:
     """In front (the normal case: you just pressed the hotkey in the app): grab the screen area of
     the app, including its open menus and dialogs. Gnomon's overlay is excluded from screen
     capture, so it never shows. Behind something: ask the window to draw itself (PrintWindow),
@@ -108,7 +108,8 @@ def capture(hwnd: int) -> Shot | None:
     rect = win.rect_of(hwnd)
     if rect[2] - rect[0] < 50 or rect[3] - rect[1] < 50 or not win.on_screen(rect):
         return None                                   # minimised or off screen
-    in_front = win.pid_of(win.foreground()) == win.pid_of(hwnd)
+    if in_front is None:                              # the caller knows best: at hotkey time the
+        in_front = win.pid_of(win.foreground()) == win.pid_of(hwnd)   # app is in front, then the bar is
     img = None
     if in_front:
         import mss

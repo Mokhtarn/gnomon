@@ -1,6 +1,21 @@
 # Milestone 2: the model writes the plan
 
-Status: proposed 2026-11-30, **not approved**. Nothing here is built yet.
+Status: approved 2026-12-01. **Built except the live session** (2026-12-02); see "Progress".
+
+## Progress (2026-12-02)
+
+| Step | State |
+|---|---|
+| 1. Context gathering | Done: app-area screenshot (with menus and dialogs) taken at hotkey time, facts, control names |
+| 2. Planner | Done: streamed, step 1 handed to the engine as soon as it's complete; local checks per step; one repair round |
+| Model choice | **Opus 5.5 fast mode** (median 1.85 s to step 1). Blind-checked by Codex: `research/codex-eval/report.md`, which also found Gnomon bugs, now fixed |
+| 3. Command bar and chips | Done: Ctrl+Alt+G, its own focusable window; question chips; Done button |
+| 4. Screenshot-checked steps, quiet re-plan | Done: such steps move on after a 0.8 s pause or Done, checked in the background (Sonnet), stepped back with a hint if not done. Detours start a re-plan; Resume uses it |
+| 5. Word adapter | Done; first live use in the session |
+| 6. Test set, model choice | Done (12 + 12 requests) |
+| 7. Live session with you | **To do** |
+
+Not yet: the Channel Rack highlight in FL (needs FL open once to read its window type).
 
 ## Goal
 

@@ -201,3 +201,27 @@ def on_screen(rect: Rect, min_px: int = 4) -> bool:
     v = virtual_screen()
     return (min(rect[2], v[2]) - max(rect[0], v[0]) >= min_px and
             min(rect[3], v[3]) - max(rect[1], v[1]) >= min_px)
+
+
+kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+user32.SetForegroundWindow.argtypes = [wt.HWND]
+user32.BringWindowToTop.argtypes = [wt.HWND]
+user32.AttachThreadInput.argtypes = [wt.DWORD, wt.DWORD, wt.BOOL]
+
+
+def bring_to_front(hwnd: int) -> bool:
+    """Give a window keyboard focus. Windows only allows this to the process that received the
+    last input (us, right after our hotkey); attaching to the foreground thread's input makes it
+    reliable when that rule is applied strictly."""
+    if user32.SetForegroundWindow(hwnd):
+        return True
+    fg = foreground()
+    fg_thread = user32.GetWindowThreadProcessId(fg, None) if fg else 0
+    me = kernel32.GetCurrentThreadId()
+    attached = bool(fg_thread and fg_thread != me and user32.AttachThreadInput(me, fg_thread, True))
+    try:
+        user32.BringWindowToTop(hwnd)
+        return bool(user32.SetForegroundWindow(hwnd))
+    finally:
+        if attached:
+            user32.AttachThreadInput(me, fg_thread, False)

@@ -115,6 +115,20 @@ class Stage(QObject):
     def closePicker(self):
         self._on_action("close_picker", ())
 
+    @Slot(int)
+    def choose(self, index):
+        """A choice chip under the planner's question."""
+        self._on_action("choose", (index,))
+
+    @Slot()
+    def done(self):
+        """Done on a step that is checked by screenshot."""
+        self._on_action("done", ())
+
+    def owns_cursor(self) -> bool:
+        """The cursor is over the card: clicks there are on Gnomon, not the app."""
+        return self._clickable
+
     # ── engine-facing (any thread) ─────────────────────────────────────────
     def show(self, view: dict) -> None:
         self._incoming.emit(dict(view))
@@ -172,3 +186,96 @@ class Stage(QObject):
     def raise_(self) -> None:
         win.user32.SetWindowPos(self.hwnd, HWND_TOPMOST, 0, 0, 0, 0,
                                 SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER)
+
+
+BAR_QML = Path(__file__).with_name("bar.qml")
+
+
+class Bar(QObject):
+    """The command bar: a small window of its own, the only part of Gnomon that takes keyboard
+    focus. It opens over the app you're in; Enter or Esc hands focus straight back to that app.
+    Thread-safe: open() and close() may be called from any thread."""
+    opened = Signal()
+    shownChanged = Signal()
+    placeholderChanged = Signal()
+    _open_sig = Signal(str, int)
+    _close_sig = Signal()
+
+    def __init__(self, on_action: Callable[[str, tuple], None], scale: float):
+        super().__init__()
+        self._on_action, self._scale = on_action, scale
+        self._shown, self._placeholder, self._app_hwnd = False, "", 0
+        self._open_sig.connect(self._open, Qt.QueuedConnection)
+        self._close_sig.connect(lambda: self._close(refocus=True), Qt.QueuedConnection)
+        self.view = QQuickView()
+        self.view.setColor(QColor(0, 0, 0, 0))
+        self.view.setFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool | Qt.NoDropShadowWindowHint)
+        self.view.setResizeMode(QQuickView.SizeRootObjectToView)
+        self.view.rootContext().setContextProperty("bar", self)
+        self.view.setSource(QUrl.fromLocalFile(str(BAR_QML)))
+        if self.view.status() == QQuickView.Error:
+            raise RuntimeError("bar.qml: " + "; ".join(e.toString() for e in self.view.errors()))
+        self.view.resize(int(700 * scale), int(84 * scale))
+
+    def _get_shown(self):
+        return self._shown
+
+    shown = Property(bool, _get_shown, notify=shownChanged)
+
+    def _get_placeholder(self):
+        return self._placeholder
+
+    placeholder = Property(str, _get_placeholder, notify=placeholderChanged)
+
+    def _get_scale(self):
+        return self._scale
+
+    scale = Property(float, _get_scale, constant=True)
+
+    @property
+    def is_open(self) -> bool:
+        return self._shown
+
+    def open(self, placeholder: str, app_hwnd: int) -> None:
+        self._open_sig.emit(placeholder, int(app_hwnd))
+
+    def close(self) -> None:
+        self._close_sig.emit()
+
+    @Slot(str)
+    def submit(self, text):
+        self._close(refocus=True)
+        self._on_action("submit", (text,))
+
+    @Slot()
+    def cancel(self):
+        self._close(refocus=True)
+        self._on_action("bar_cancel", ())
+
+    # ── GUI thread ─────────────────────────────────────────────────────────
+    def _open(self, placeholder: str, app_hwnd: int) -> None:
+        self._app_hwnd = app_hwnd
+        self._placeholder = placeholder
+        self.placeholderChanged.emit()
+        l, t, r, b = win.rect_of(app_hwnd) if app_hwnd else win.virtual_screen()
+        w, h = self.view.width(), self.view.height()
+        self.view.setPosition(int((l + r) / 2 - w / 2), int(t + (b - t) * 0.22))
+        self.view.show()
+        hwnd = int(self.view.winId())
+        if os.environ.get("GNOMON_CAPTURE") != "1":
+            win.user32.SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE)
+        win.user32.SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE)
+        self.view.requestActivate()
+        win.bring_to_front(hwnd)
+        self._shown = True
+        self.shownChanged.emit()
+        self.opened.emit()
+
+    def _close(self, refocus: bool) -> None:
+        if not self._shown:
+            return
+        self._shown = False
+        self.shownChanged.emit()
+        self.view.hide()
+        if refocus and self._app_hwnd:
+            win.bring_to_front(self._app_hwnd)

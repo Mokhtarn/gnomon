@@ -1,20 +1,23 @@
-"""Gnomon, Milestone 1: two hand-written tasks, no model.
+"""Gnomon, Milestone 2: type what you want, the model plans it, the engine guides you.
 
-  Ctrl+Alt+G   open the task picker
-  Ctrl+Alt+R   resume after a detour
+  Ctrl+Alt+G   command bar: type a request for the app you're in (Excel, Word, FL Studio)
+  Ctrl+Alt+T   the hand-written tasks (Milestone 1)
+  Ctrl+Alt+R   resume after a detour (uses the quiet re-plan if one is ready)
   Ctrl+Alt+Q   quit
 
-Threads: Qt (the stage) on the main thread; the engine on its own; Raw Input, window
-events, the locator and each adapter on theirs. They only talk through queues and
-Qt signals.
+Threads: Qt (the stage and the bar) on the main thread; the engine on its own; Raw Input,
+window events, the locator, each adapter, and each planner call on theirs. They only talk
+through queues and Qt signals.
 """
 from __future__ import annotations
 
 import faulthandler
+import os
 import statistics
 import sys
 import threading
 import traceback
+from concurrent.futures import Future
 
 from gnomon.platform import win
 
@@ -29,21 +32,25 @@ from gnomon.adapters.office_excel import ExcelAdapter  # noqa: E402
 from gnomon.adapters.office_word import WordAdapter  # noqa: E402
 from gnomon.adapters.uia import UiaAdapter  # noqa: E402
 from gnomon.adapters.winwin import WindowsAdapter  # noqa: E402
-from gnomon.core.types import AppInfo, Change, now  # noqa: E402
+from gnomon.brain.capture import capture  # noqa: E402
+from gnomon.brain.context import Context, gather  # noqa: E402
+from gnomon.core.types import AppInfo, Change, app_key, now  # noqa: E402
 from gnomon.engine.engine import Engine  # noqa: E402
 from gnomon.engine.recipe import load_all  # noqa: E402
 from gnomon.input.rawinput import Input  # noqa: E402
 from gnomon.lab.recorder import Recorder  # noqa: E402
 from gnomon.locator.locator import Locator  # noqa: E402
 from gnomon.locator.memory import Memory  # noqa: E402
-from gnomon.stage.stage import Stage  # noqa: E402
+from gnomon.stage.stage import Bar, Stage  # noqa: E402
 
 APPS = {"excel": ("Excel", ("EXCEL.EXE",)), "word": ("Word", ("WINWORD.EXE",)),
         "fl": ("FL Studio", ("FL64.exe", "FL64 (scaled).exe"))}
 STACKS = {"excel": [WindowsAdapter, ExcelAdapter, UiaAdapter],
           "word": [WindowsAdapter, WordAdapter, UiaAdapter],
           "fl": [WindowsAdapter, FlScriptAdapter, FlPanelsAdapter]}
-HOTKEYS = {"picker": "ctrl+alt+g", "resume": "ctrl+alt+r", "quit": "ctrl+alt+q"}
+HOTKEYS = {"ask": "ctrl+alt+g", "picker": "ctrl+alt+t", "resume": "ctrl+alt+r", "quit": "ctrl+alt+q"}
+# Stop planning once total recorded API spend reaches this (the prepaid credit); raise it after a top-up.
+BUDGET = float(os.environ.get("GNOMON_BUDGET", "4.9"))
 
 
 class Gnomon:
@@ -59,23 +66,51 @@ class Gnomon:
         threading.excepthook = self._thread_error
         self.stop_event = threading.Event()
         self.stage = Stage(on_action=self._stage_action, on_frame=lambda s, t: self.engine.post("frame", s, t))
+        self.bar = Bar(self._stage_action, self.stage._scale)
         self.engine = Engine(self.stage, record=self._record)
+        self.engine.on_assumed = self._on_assumed
         self.memory = Memory(scale=self.stage._scale)
         self.locator = Locator(self.engine.post, self.memory)
         self.engine.locator = self.locator
         threading.Thread(target=self.engine.run_forever, args=(self.stop_event,), name="engine", daemon=True).start()
         self.adapters: list = []
+        self.app: AppInfo | None = None
         self.uia: UiaAdapter | None = None
         self._uia_shared: UiaAdapter | None = None
-        self._starting = threading.Lock()
+        self._connecting = threading.Lock()
+        # the brain: created in the background (loading the SDK takes a moment)
+        self.planner = self.checker = self.session = None
+        self._brain_error: str | None = None
+        threading.Thread(target=self._load_brain, name="brain", daemon=True).start()
+        # the current request
+        self._ask_seq = 0
+        self._ctx: Future | None = None
+        self._request = ""
+        self._question: tuple[str, list[str]] | None = None
+        self._model_plan = False
         self.input = Input(on_action=self._input_action, on_move=self._move, on_hotkey=self._hotkey,
                            hotkeys=HOTKEYS)
         if self.input.failed_hotkeys:
             print("could not register hotkeys:", self.input.failed_hotkeys)
-        print(f"Gnomon ready. {HOTKEYS['picker']} opens the task picker. Run log: {self.rec.dir}")
+        print(f"Gnomon ready. {HOTKEYS['ask']}: ask, {HOTKEYS['picker']}: hand-written tasks. "
+              f"Run log: {self.rec.dir}")
+
+    def _load_brain(self) -> None:
+        try:
+            from gnomon.brain.planner import Planner
+            from gnomon.brain.session import PlanSession
+            from gnomon.brain.verify import StepChecker
+            self.planner = Planner("opus_fast", budget=BUDGET)
+            self.checker = StepChecker(budget=BUDGET)
+            self.session = PlanSession(self.planner, self.recipes, self._to_engine, self._record)
+        except Exception as e:
+            self._brain_error = str(e)
+            self._record("brain_error", error=repr(e))
 
     # ── input ──────────────────────────────────────────────────────────────
     def _input_action(self, kind: str, t: float) -> None:
+        if self.bar.is_open or self.stage.owns_cursor():
+            return                                    # typing in the bar, clicking the card: not the app
         self.engine.post("input", kind, t)
         for a in self.adapters:
             a.user_acted(kind, t)
@@ -85,14 +120,163 @@ class Gnomon:
             self.uia.hover_at(x, y)
 
     def _hotkey(self, name: str) -> None:
-        if name == "picker":
+        if name == "ask":
+            self.ask()
+        elif name == "picker":
             self.show_picker()
         elif name == "resume":
-            self.engine.post("resume")
+            self.resume()
         elif name == "quit":
             self.stage.call(self.quit)
 
-    # ── picker and tasks ───────────────────────────────────────────────────
+    def _stage_action(self, action: str, args: tuple) -> None:
+        if action == "pick":
+            threading.Thread(target=self.start_task, args=args, daemon=True).start()
+        elif action == "submit":
+            self.submit(args[0])
+        elif action == "choose":
+            self.choose(args[0])
+        elif action == "done":
+            self.engine.post("done_clicked")
+        elif action == "resume":
+            self.resume()
+        elif action == "stop":
+            self._ask_seq += 1                        # drop any answer still on its way
+            self.engine.post("stop")
+        elif action in ("close_picker", "bar_cancel"):
+            self.engine.post("refresh")
+
+    def notice(self, caption: str, why: str = "") -> None:
+        self.stage.show({"mode": "notice", "seq": 0, "caption": caption, "why": why, "title": "Gnomon"})
+
+    # ── asking ─────────────────────────────────────────────────────────────
+    def ask(self) -> None:
+        """Ctrl+Alt+G: open the bar over the app you're in. While you type, Gnomon connects to the
+        app and gathers what the planner will see. The screenshot is taken now, while the app is
+        still in front (its open menus included); the bar never appears in captures."""
+        fg = win.root_of(win.foreground())
+        if not fg or win.pid_of(fg) == win.OWN_PID:
+            fg = self.app.hwnd if self.app else 0
+        key = app_key(win.exe_of(fg)) if fg else ""
+        if key not in APPS:
+            self.notice("Click into Excel, Word or FL Studio first",
+                        "Then press Ctrl+Alt+G and type what you want to do.")
+            return
+        label = APPS[key][0]
+        self._ask_seq += 1
+        fut: Future = Future()
+        self._ctx = fut
+
+        def prepare():
+            try:
+                shot = capture(fg, in_front=True)
+                if not self._connect(key, fg):
+                    fut.set_result(None)
+                    return
+                facts = {}
+                for a in self.adapters:
+                    facts.update(a.snapshot())
+                recipes = [{"id": r.id, "title": r.title} for r in self.recipes.values() if r.app == key]
+                fut.set_result(gather(key, fg, win.title_of(fg), self.adapters, facts, recipes, shot=shot))
+            except Exception as e:
+                self._record("prepare_error", error=traceback.format_exc())
+                fut.set_exception(e)
+
+        threading.Thread(target=prepare, name="prepare", daemon=True).start()
+        self.bar.open(f"What do you want to do in {label}?", fg)
+
+    def submit(self, text: str, ctx_future: Future | None = None) -> None:
+        seq = self._ask_seq
+        fut = ctx_future or self._ctx
+        title = APPS.get(self.app.key, (self.app.key,))[0] if self.app else "Gnomon"
+        self.stage.show({"mode": "thinking", "seq": 0, "title": title, "caption": text})
+        self._record("request", text=text)
+
+        def work():
+            try:
+                ctx: Context | None = fut.result(timeout=15) if fut else None
+            except Exception as e:
+                self.notice("Couldn't read the app", f"{type(e).__name__}: {e}")
+                return
+            if ctx is None:
+                return                                # _connect already showed why
+            if self.session is None:
+                self.notice("The planner isn't available", self._brain_error or "Still starting; try again.")
+                return
+            ctx.request = text
+            self._request = text
+            self._model_plan = True
+            out = self.session.run(ctx)
+            if seq != self._ask_seq:
+                return                                # stopped meanwhile
+            if out.kind == "question":
+                self._question = (out.question, out.choices)
+                self.stage.show({"mode": "question", "seq": 0, "title": title, "caption": out.question,
+                                 "choices": out.choices})
+            elif out.kind == "recipe":
+                self._model_plan = False
+            elif out.kind == "error":
+                self.notice("Couldn't plan that", out.error[:200])
+
+        threading.Thread(target=work, name="plan", daemon=True).start()
+
+    def _to_engine(self, kind: str, obj) -> None:
+        self.engine.post(kind, obj)
+
+    def choose(self, index: int) -> None:
+        if not self._question or index >= len(self._question[1]):
+            return
+        question, choices = self._question
+        self._question = None
+        self.submit(f"{self._request} ({question} {choices[index]})")
+
+    def resume(self) -> None:
+        """Resume after a detour. A quiet re-plan, if it's ready, replaces the plan."""
+        plan = self.session.take_replan() if self.session else None
+        if plan is not None:
+            self._record("replan_used", plan=plan.id)
+            self.engine.post("start", plan)
+        else:
+            self.engine.post("resume")
+
+    # ── background checks and re-plans ─────────────────────────────────────
+    def _snapshot_ctx(self) -> Context | None:
+        if self.app is None:
+            return None
+        shot = capture(self.app.hwnd)
+        return Context(app=self.app.key, title=win.title_of(self.app.hwnd), facts=dict(self.engine.state),
+                       image=shot.jpeg if shot else None, image_size=shot.size if shot else None)
+
+    def _on_assumed(self, index: int, step) -> None:
+        """A screenshot-checked step was assumed done: check it in the background."""
+        if self.checker is None:
+            return
+        request = self._request
+
+        def work():
+            ctx = self._snapshot_ctx()
+            if ctx is None:
+                return
+            v = self.checker.check(ctx, request, self.engine.fmt(step.caption), self.engine.fmt(step.why))
+            self._record("step_check", index=index, done=v.done, say=v.say, ms=v.ms, cost=v.cost, error=v.error)
+            self.engine.post("verify", index, v.done, v.say)
+
+        threading.Thread(target=work, name="check", daemon=True).start()
+
+    def _start_replan(self, key: str, value) -> None:
+        if not (self.session and self._model_plan and self._request and self.engine.recipe):
+            return
+        steps = self.engine.recipe.steps[: self.engine.pos]
+        done = [self.engine.fmt(s.caption) for s in steps]
+
+        def work():
+            facts = dict(self.engine.state)
+            ctx = gather(self.app.key, self.app.hwnd, win.title_of(self.app.hwnd), self.adapters, facts)
+            self.session.replan(ctx, self._request, done, f"{key} is now {value!r}")
+
+        threading.Thread(target=work, name="replan-gather", daemon=True).start()
+
+    # ── apps and hand-written tasks ────────────────────────────────────────
     def show_picker(self) -> None:
         tasks = []
         for r in self.recipes.values():
@@ -103,19 +287,6 @@ class Gnomon:
         self.stage.set_tasks(tasks)
         self.stage.show({"mode": "picker", "seq": 0})
 
-    def _stage_action(self, action: str, args: tuple) -> None:
-        if action == "pick":
-            threading.Thread(target=self.start_task, args=args, daemon=True).start()
-        elif action == "resume":
-            self.engine.post("resume")
-        elif action == "stop":
-            self.engine.post("stop")
-        elif action == "close_picker":
-            self.engine.post("refresh")
-
-    def notice(self, caption: str, why: str = "") -> None:
-        self.stage.show({"mode": "notice", "seq": 0, "caption": caption, "why": why, "title": "Gnomon"})
-
     def _thread_error(self, args) -> None:
         tb = "".join(traceback.format_exception(args.exc_type, args.exc_value, args.exc_traceback))
         self._record("thread_error", thread=args.thread.name if args.thread else None, error=tb)
@@ -123,25 +294,30 @@ class Gnomon:
 
     def start_task(self, recipe_id: str) -> None:
         try:
-            self._start_task(recipe_id)
-        except Exception as e:
-            self._record("start_error", recipe=recipe_id, error=traceback.format_exc())
-            self.notice("Couldn't start the task", f"{type(e).__name__}: {e}. Details are in the run log.")
-
-    def _start_task(self, recipe_id: str) -> None:
-        with self._starting:
             recipe = self.recipes[recipe_id]
             label, exes = APPS[recipe.app]
             found = win.main_window_of(exes)
             if not found:
                 self.notice(f"Open {label} first")
                 return
-            hwnd, pid, title = found
-            app = AppInfo(exe=win.exe_of_pid(pid), pid=pid, hwnd=hwnd, title=title)
-            self.notice("Getting ready...", f"Connecting to {label}")
+            self._model_plan = False
+            if self._connect(recipe.app, found[0]):
+                self.engine.post("start", recipe)
+        except Exception as e:
+            self._record("start_error", recipe=recipe_id, error=traceback.format_exc())
+            self.notice("Couldn't start the task", f"{type(e).__name__}: {e}. Details are in the run log.")
+
+    def _connect(self, key: str, hwnd: int) -> bool:
+        """Attach the app's adapters (kept while you stay in the same app)."""
+        with self._connecting:
+            pid = win.pid_of(hwnd)
+            if self.app and self.app.pid == pid and self.adapters:
+                return True
+            label = APPS[key][0]
+            app = AppInfo(exe=win.exe_of_pid(pid), pid=pid, hwnd=hwnd, title=win.title_of(hwnd))
             self._stop_adapters()
             adapters = []
-            for cls in STACKS[recipe.app]:
+            for cls in STACKS[key]:
                 if cls is UiaAdapter:                 # one UIA worker for the whole session
                     self._uia_shared = self._uia_shared or UiaAdapter()
                     a = self._uia_shared
@@ -152,10 +328,11 @@ class Gnomon:
                 if h.status == "down":
                     for b in adapters:
                         b.stop()
+                    self.bar.close()
                     self.notice(f"Can't connect to {label}", h.fix or h.reason)
-                    return
+                    return False
                 adapters.append(a)
-            self.adapters = adapters
+            self.adapters, self.app = adapters, app
             self.uia = next((a for a in adapters if isinstance(a, UiaAdapter)), None)
             self.engine.post("reset")
             for a in adapters:
@@ -164,7 +341,7 @@ class Gnomon:
                 if snap:
                     self.engine.post("change", Change(t=now(), changed=snap, cause="snapshot", source=a.name))
             self.locator.set_app(app, adapters)
-            self.engine.post("start", recipe)
+            return True
 
     def _stop_adapters(self) -> None:
         for a in self.adapters:
@@ -173,7 +350,7 @@ class Gnomon:
                 a.stop()
             except Exception:
                 pass
-        self.adapters, self.uia = [], None
+        self.adapters, self.uia, self.app = [], None, None
         self.locator.set_app(None, [])
 
     # ── log ────────────────────────────────────────────────────────────────
@@ -181,8 +358,12 @@ class Gnomon:
         self.rec.record(kind, **data)
         if kind == "task_done":
             self._summary()
-        elif kind in ("step", "mistake", "detour", "task_start", "task_stop", "adapter", "engine_error", "start_error"):
-            print(kind, {k: v for k, v in data.items() if k != "t"})
+        elif kind == "detour":
+            self._start_replan(data.get("key"), data.get("value"))
+        if kind in ("step", "mistake", "detour", "task_start", "task_stop", "adapter", "engine_error",
+                    "start_error", "request", "plan_done", "repair", "repair_done", "step_check",
+                    "replan_done", "brain_error", "prepare_error"):
+            print(kind, {k: v for k, v in data.items() if k not in ("t", "error") or kind.endswith("error")})
 
     def _summary(self) -> None:
         ts = self.engine.timings

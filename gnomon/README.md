@@ -1,6 +1,8 @@
-# Gnomon (Milestone 1)
+# Gnomon (Milestone 2)
 
-A guide that sits on top of Windows apps and points at the next control. You do every action yourself. This milestone has two hand-written tasks and no model.
+A guide that sits on top of Windows apps and points at the next control. You do every action yourself. Type what you want; the model (Claude Opus 5.5, fast mode) writes the plan, and Gnomon guides you through it, moving on by itself as the app's state changes.
+
+Needs an Anthropic API key in `.env` at the repo root or in `gnomon/.env` (`ANTHROPIC_API_KEY=...`, git-ignored). Planning stops once recorded spend reaches `GNOMON_BUDGET` dollars (default 4.9; the ledger is `%LOCALAPPDATA%\Gnomon\spend.jsonl`).
 
 ## Run
 
@@ -11,8 +13,9 @@ uv run python -m gnomon
 
 | Keys | What |
 |---|---|
-| Ctrl+Alt+G | Task picker |
-| Ctrl+Alt+R | Resume after a detour (or click Resume on the card) |
+| Ctrl+Alt+G | Command bar: click into Excel, Word or FL Studio first, then type what you want |
+| Ctrl+Alt+T | The two hand-written tasks |
+| Ctrl+Alt+R | Resume after a detour (or click Resume on the card); uses the quiet re-plan if it's ready |
 | Ctrl+Alt+Q | Quit |
 
 Each run is logged to `gnomon/runs/<time>/events.jsonl`: every state change, step, view and timing. Step timings are also printed when a task finishes.

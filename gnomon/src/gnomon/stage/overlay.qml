@@ -21,7 +21,8 @@ Item {
 
     property var v: stage.view
     property string mode: v.mode || "idle"
-    property bool hasTask: mode === "step" || mode === "done" || mode === "notice"
+    property bool hasTask: mode === "step" || mode === "done" || mode === "notice" || mode === "thinking"
+                           || mode === "question"
     property bool away: !!v.away
     property var ringR: (mode === "step" && v.ring) ? v.ring : null      // [l, t, r, b], window coords
     property var regionR: (mode === "step" && v.region) ? v.region : null
@@ -256,6 +257,7 @@ Item {
                         id: closeArea; anchors.fill: parent; anchors.margins: -8 * k
                         hoverEnabled: true
                         onClicked: (card.picker || root.mode === "notice") ? stage.closePicker() : stage.stop()
+                        // thinking and question also stop: the planner's answer is dropped
                     }
                 }
             }
@@ -304,6 +306,68 @@ Item {
                     }
                     MouseArea { id: resumeArea; anchors.fill: parent; hoverEnabled: true; onClicked: stage.resume() }
                 }
+            }
+
+            // planning: three soft dots while the first step is on its way
+            Row {
+                visible: root.mode === "thinking"
+                spacing: 6 * k
+                topPadding: 2 * k
+                Repeater {
+                    model: 3
+                    Rectangle {
+                        width: 7 * k; height: 7 * k; radius: 3.5 * k
+                        color: root.accent
+                        opacity: 0.3
+                        SequentialAnimation on opacity {
+                            running: root.mode === "thinking"
+                            loops: Animation.Infinite
+                            PauseAnimation { duration: index * 160 }
+                            NumberAnimation { to: 1.0; duration: 320; easing.type: Easing.OutCubic }
+                            NumberAnimation { to: 0.3; duration: 480; easing.type: Easing.InCubic }
+                            PauseAnimation { duration: (2 - index) * 160 }
+                        }
+                    }
+                }
+            }
+
+            // the planner's question: one chip per choice
+            Flow {
+                visible: root.mode === "question"
+                width: parent.width
+                spacing: 8 * k
+                topPadding: 4 * k
+                Repeater {
+                    model: root.mode === "question" ? (root.v.choices || []) : []
+                    Rectangle {
+                        width: chipText.implicitWidth + 26 * k; height: 32 * k; radius: 16 * k
+                        color: chipArea.containsMouse ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.28)
+                                                      : Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.16)
+                        border.width: 1
+                        border.color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.5)
+                        Behavior on color { ColorAnimation { duration: 120 } }
+                        Text {
+                            id: chipText; anchors.centerIn: parent
+                            text: modelData; color: root.ink
+                            font.family: root.face; font.pixelSize: 13.5 * k; font.weight: Font.Medium
+                        }
+                        MouseArea { id: chipArea; anchors.fill: parent; hoverEnabled: true; onClicked: stage.choose(index) }
+                    }
+                }
+            }
+
+            // a step no fact can confirm: Gnomon moves on when you pause, or when you say so
+            Rectangle {
+                visible: root.mode === "step" && root.v.check === "model" && !root.v.amber
+                width: doneText.implicitWidth + 24 * k; height: 28 * k; radius: 14 * k
+                color: doneArea.containsMouse ? "#34343C" : "#2A2A31"
+                border.width: 1; border.color: root.cardLine
+                Text {
+                    id: doneText; anchors.centerIn: parent
+                    text: "Done"; color: root.ink
+                    font.family: root.face; font.pixelSize: 13 * k; font.weight: Font.Medium
+                }
+                MouseArea { id: doneArea; anchors.fill: parent; hoverEnabled: true; onClicked: stage.done() }
             }
 
             // picker

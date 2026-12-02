@@ -49,8 +49,23 @@ A **general-purpose Windows desktop guide**. You type what you want. Gnomon over
 
 The user tested Milestone 2 live in Excel (run `gnomon/runs/20261202-173605`) and raised a design problem: **done conditions are too weak.** "Type =SUM(...) and press Enter" completed when the user just clicked out of the cell. The cause is that the Excel adapter only reports *that* a cell was committed (`sheet.edits`), not *what's in it*, so the model used "an edit happened" as its proof of done.
 
-Proposed and agreed in principle; **the user hasn't said "go" yet. Ask before building:**
-1. **Excel cell-content facts.** The formula and displayed text of the selected cell and of the last edited cell, plus `sheet.errors` (e.g. `Sheet1!A1 #NAME? (=SUMM(...))`). This alone fixes the user's case: exact done conditions, and the model can *see* errors. Build this first.
+**Part 1 is APPROVED by the user (2026-12-02): build it first, without asking again.** Parts 2 and 3 are agreed in principle; confirm with the user before building them.
+
+1. **Richer Excel facts.** The user's reasoning: it costs tens of ms and under a cent per plan, and gains a lot of flexibility and correctness. Split the facts by how they're read:
+   - **Read continuously** on selection events and the 60 ms bursts after the user acts. These are cheap, and needed for exact done conditions:
+     - the formula and displayed text (and value) of the selected cell
+     - the same for the last edited cell
+     - whether Excel is in cell-edit mode
+     - more formatting: italic, font name and size, fill colour, alignment
+   - **Read once per request,** during context gathering (while the user types in the bar), and capped. These are context for the model, not polled:
+     - a small table of the used range's values (e.g. the first 50 cells)
+     - `sheet.errors`: each error cell with its text and formula, e.g. `Sheet1!A1 #NAME? (=SUMM(...))`
+     - the list of sheets
+     - each chart's type and source range
+     - Excel tables and named ranges, if cheap
+   - **Cache the fact catalogue.** The per-app fact descriptions never change, so move them into the cached prefix: after the instructions, before a cache breakpoint, and ahead of the per-request part. This cuts their cost to about a twentieth and removes their latency. The values stay in the per-request part.
+   - **Measure** the new reads live: per-read ms in `office_excel.py`, and whole-sheet reads on the test file and a larger sheet.
+   - **Update** the planner instructions (prove the result with content facts, not "an edit happened"), the checks, and the tests.
 2. **Goal check.** Each plan gets a `goal_when` condition that proves the *request* is achieved.
    - If it can be written, the result is deterministic and nothing extra happens (e.g. a chart).
    - If not, after the final step Gnomon screenshots the app and the model checks it against the request; the card shows "Checking…".
@@ -178,7 +193,11 @@ Already fixed from that run (`add8ce7`):
 
 ## 8. Next steps, in order
 
-1. **Get the user's go-ahead** on section 3's proposal, then build it: Excel cell-content facts, then the goal check (`goal_when` or a final screenshot check, continuing if the goal isn't met), then look steps. Update `prompt.py`, `PLAN_SCHEMA`, `checks.py`, `session.py`, the engine, and tests.
+1. **Build part 1 of section 3 (approved):** richer Excel facts, split into continuous and per-request reads, plus the cached fact catalogue. Then ask the user to confirm parts 2 and 3:
+   - the goal check (`goal_when` or a final screenshot check, continuing if the goal isn't met)
+   - look steps
+
+   Then build those, updating `prompt.py`, `PLAN_SCHEMA`, `checks.py`, `session.py`, the engine, and tests. The same fact split probably applies to Word next.
 2. **Continue the live session:**
    - Excel: re-test the user's sum and `#NAME?` cases.
    - Word: the adapter's first live use.

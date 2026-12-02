@@ -93,9 +93,11 @@ def test_a_step_already_true_before_the_user_acts_is_rejected():
     assert any(i.where == "step 4" and i.level == "error" and "already true" in i.what for i in res.issues)
 
 
-def test_contains_matches_text_inside_list_items():
+def test_contains_is_exact_and_contains_text_is_the_explicit_loose_match():
     from gnomon.engine.conditions import Condition, Context as C
-    ctx = C({"mixer.slots": ["Fruity Delay 3", None], "view.visible": ["mixer"]})
-    assert Condition('contains(mixer.slots, "delay")')(ctx)
-    assert not Condition('contains(mixer.slots, "Reeverb")')(ctx)
+    ctx = C({"mixer.slots": ["Fruity Delay 1", None], "view.visible": ["mixer"]})
+    assert not Condition('contains(mixer.slots, "Fruity Delay 3")')(ctx)   # picked a different delay
+    assert not Condition('contains(mixer.slots, "Delay")')(ctx)
+    assert Condition('contains(mixer.slots, "fruity delay 1")')(ctx)       # case doesn't matter
+    assert Condition('contains_text(mixer.slots, "delay")')(ctx)           # any delay, on purpose
     assert Condition('"mixer" in view.visible')(ctx)

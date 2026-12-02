@@ -4,7 +4,8 @@ Syntax is a Python subset, so the model can write it too (Milestone 2):
 
     mixer.selected == $piano_track
     "mixer" in view.visible
-    contains(mixer.slots, "Reeverb") and mixer.selected == $piano_track    # text: contained, any case
+    contains(mixer.slots, "Fruity Reeverb 2") and mixer.selected == $piano_track   # exact element
+    contains_text(mixer.slots, "delay")            # loose, on purpose: any delay plugin
     changed(k("plugin.param.Wet level"))          # k("...") for keys with spaces
     grows(sheet.charts)                            # vs. the value when the step started
     exists(menu.open) and not matches(hover.label, "^Insert")
@@ -57,11 +58,21 @@ def _contains(container, item):
     except TypeError:
         return False
     il = _lower(item)
-    # a text item matches a list element that contains it ("Delay" matches "Fruity Delay 3");
-    # anything else must be equal
-    if isinstance(il, str):
-        return any(isinstance(x, str) and il in x.lower() for x in items)
-    return any(_lower(x) == il for x in items)
+    return any(_lower(x) == il for x in items)     # exact element, ignoring case
+
+
+def _contains_text(container, text):
+    """Loose match, only when the plan asks for it: an element (or the text) contains `text`,
+    ignoring case. contains_text(mixer.slots, "delay") accepts any delay plugin."""
+    if container is None or text is None:
+        return False
+    t = str(text).lower()
+    if isinstance(container, str):
+        return t in container.lower()
+    try:
+        return any(isinstance(x, str) and t in x.lower() for x in container)
+    except TypeError:
+        return False
 
 
 def _matches(value, pattern):
@@ -114,7 +125,7 @@ def _index_of(seq, item):
 
 
 VALUE_FUNCS: dict[str, Callable] = {
-    "contains": _contains, "matches": _matches, "between": _between,
+    "contains": _contains, "contains_text": _contains_text, "matches": _matches, "between": _between,
     "lower": _lower, "len": _len, "lookup": _lookup, "index_of": _index_of,
 }
 KEY_FUNCS = {"changed", "grows", "exists", "k"}      # take a key, not its value

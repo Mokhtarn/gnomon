@@ -131,7 +131,9 @@ spaces use k("reverb.param.Wet level").
 - $name is a param.
 - Literals: "text", 12, 0.5, True, False, None, [..].
 - Operators: == != < <= > >= and or not in, + and - on numbers, x[0] indexing.
-- contains(list_or_text, item): list membership or substring, case-insensitive.
+- contains(list_or_text, item): exact list membership (ignoring case), or substring of a text.
+- contains_text(list_or_text, "text"): some element contains the text (ignoring case). Loose: \
+use only when any matching item is acceptable.
 - matches(value, "regex"): case-insensitive regex search.
 - between(value, low, high); len(x); lower(x).
 - lookup(dict, "text"): the value of the first key containing that text (case-insensitive).
@@ -143,9 +145,11 @@ A missing key is None; any comparison with None is false. Conditions are checked
 state change, so they must be cheap and exact.
 
 Pitfalls (each of these has broken real plans):
-- contains(list, "text") matches an element that contains the text, ignoring case: \
-contains(mixer.slots, "Delay") is true for ["Fruity Delay 3", None, ...]. For exact equality \
-of a list element use list[0] == "...".
+- contains(list, item) is true only when an element equals item exactly (ignoring case): \
+contains(mixer.slots, "Delay") is FALSE for ["Fruity Delay 3", None, ...]. Name the exact \
+item the step tells the user to pick (contains(mixer.slots, "Fruity Delay 3")), so picking a \
+different one doesn't count. Only when any variant is genuinely fine ("add a delay", no \
+specific plugin) use contains_text(list, "delay"), which matches elements containing the text.
 - changed() and grows() compare with the value when the step began. changed() is false while \
 the fact had no value then (None), so use it only on facts that have a value now; to detect \
 "the user edited something", prefer a counter with grows().

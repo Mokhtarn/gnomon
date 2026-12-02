@@ -183,6 +183,7 @@ Each step has: `caption`, `why`, `target`, `done_when` (a condition), `hold`, `n
 | Known mistakes | a short correction while their condition holds |
 | Detour | a change to a watched fact that nothing explains: amber, with **Resume** (back to the same plan) and **Reroute** (a new plan from here for the same request, only when pressed). No quiet re-plans (decision 77) |
 | Menus open | while `menu.open` is true, a screenshot-checked step isn't assumed done and the goal isn't checked: the user is still choosing (decision 78) |
+| Hidden target | the named control exists but is off-screen (a gallery's later rows): the ring goes on the nearest visible button that opens its container, and the why line says how (decision 85) |
 | Streaming | finishing the last step that has arrived waits ("One moment...") |
 
 ### After the last step (decisions 71, 72)

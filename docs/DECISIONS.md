@@ -4,7 +4,10 @@ Every decision on Gnomon since the project started, **oldest first**: what was d
 
 **Add new entries at the bottom** whenever a decision is made. When a decision is replaced, mark the old one "replaced by #n"; don't delete it.
 
-**Who decided:** **User** (stated by the user), **Agreed** (proposed by Claude and accepted), **Claude** (made by Claude while building, reported to the user, not objected to).
+**Who decided:**
+- **User:** the user stated the decision itself.
+- **Agreed:** the user raised the issue or idea, Claude proposed the fix, and the user agreed.
+- **Claude:** Claude made it while building, either on its own or as a fix for something the user reported, without the user explicitly signing off. It was reported in "What happened", and the user didn't object.
 
 **Sources:** entries up to 2026-12-01 were reconstructed on 2026-12-02 from:
 - the session transcripts (the first session ran from `EECE503P\C5`, session 3312b59a)
@@ -37,7 +40,7 @@ Quotes are the user's own words.
 | 11 | **Architecture.** A **planner** (cloud model, rare calls) writes the whole plan once. Each step's success condition is written as a **state**, not an action. A **local, event-driven watcher** checks those conditions with no model calls (sources: FL's script API, then Windows events, then screen checks, then vision). A **presenter** plays text, voice and overlay together as "beats" | Removes the per-step round trip that made the baseline slow | Per-app state sources; the model must write checkable conditions | Agreed | **Holds.** Now the adapters (#31), engine and planner. The voice and beats part is deferred | old handoff |
 | 12 | **Off-script behaviour:** skip ahead when a later step's condition is met; predictable mistakes get a short local correction with no cloud call; unexpected deviation: **don't re-plan automatically**, show a subtle ambient signal and a Continue button or hotkey, and plan again only if the user continues ("Gnomon must not keep pushing the plan"); inactivity: one quiet hint, no nagging; a wrong move-on from a weak signal is confirmed in the background and stepped back gently; mid-task change of mind: deferred | The user may have walked away on purpose | A detour waits for the user | User | **Holds** (refined by #36; the glow became amber, #42) | the user's pasted decisions, session e2585513 |
 | 13 | **The first planner call always includes a screenshot** | The user: "i dont like that were not sending a screenshot on planning" | About 1,200 image tokens per plan | User | **Holds** (confirmed again in #33) | session e2585513 |
-| 14 | **The model resolves names,** not string matching. A channel called "Strat" is a guitar; if two match, it asks | Projects have arbitrary names | Name resolution happens at plan time, inside the model | User | **Holds.** The planner sees the facts and the control names (#54) | session e2585513 |
+| 14 | **The model resolves names,** not string matching. A channel called "Strat" is a guitar; if two match, it asks | Projects have arbitrary names | Name resolution happens at plan time, inside the model | Agreed (the user rejected text matching; Claude proposed the model resolves names) | **Holds.** The planner sees the facts and the control names (#54) | session e2585513 |
 | 15 | **Pointing bar: at least 95% accuracy.** "A single wrong pointer is very costly on feel and trust" | Trust | At 95% per pointer, a 5-step task is clean only about 77% of the time, so about 99% per pointer is needed | User | **Holds** | session e2585513 |
 | 16 | **Steps carry a description of the target, not pixels.** A **locator** finds it when the step becomes current. **Only point when sure**; otherwise highlight the area. **Rejected:** computing positions from FL's layout, and text matching as the main method | Later steps' screens don't exist at planning time. The baseline asked the model for raw coordinates and missed | Needs good locate sources | Agreed (rejections by the user: "too app specific", "dont like the text matching") | **Holds** (the locator ladder, the "the ring is a promise" rule) | old handoff |
 | 17 | **Research on open-source locating models:** none alone reaches 95% (best about 70% on ScreenSpot-Pro). No local vision model for now | The numbers | Vision stays in the cloud and slower | Agreed | Holds (#29) | old handoff |
@@ -73,7 +76,7 @@ Quotes are the user's own words.
 | 37 | **Test on throwaway files:** "ill just test on these files i dont care about them" | Fast measurements | — | User | Holds | session 58cc171f |
 | 38 | **FL link:** script → SysEx over loopMIDI → Gnomon | FL 2025 blocks sockets and files in scripts | Needs loopMIDI and a port setup; port clashes (#61) | Agreed | **Holds** | `research/m0-findings.md` |
 | 39 | **Drop Milestone 0's leftover tests** ("forget the leftover tests") | Enough was measured | Some untested edges | User | Done | session 58cc171f |
-| 40 | **FL pointing option (a):** remembered positions relative to the panel, with guards | Accessibility sees nothing inside FL | Accuracy unmeasured | User ("do A") | Replaced by #48 | session 58cc171f |
+| 40 | **FL pointing option (a):** remembered positions relative to the panel, with guards | Accessibility sees nothing inside FL | Accuracy unmeasured | Agreed (the user picked A from Claude's options: "do A") | Replaced by #48 | session 58cc171f |
 | 41 | **No accuracy test for option (a):** "nah i dont wanna do this" | The user was tired | Accuracy unknown | User | Done; the live run later showed the problem | session 58cc171f |
 
 ## 2026-11-29 / 30: Milestone 1
@@ -84,11 +87,11 @@ Quotes are the user's own words.
 | 43 | **One process, not two** (accessibility on its own thread) | The overlay showed no stalls | Split later if stalls appear | Claude | Holds | `MILESTONE1.md` |
 | 44 | **Recipes get `needs`, and `hold: false` for momentary steps** | Without them, the replay bounced between steps | More concepts for recipe writers (and the model) | Claude | **Holds** | `MILESTONE1.md` |
 | 45 | **How to explain things to the user:** technical terms are fine, define the Windows- and project-specific ones, no function or variable names | Too hand-wavy, then too detailed | — | User | **Holds** | session 2bd6cba2 |
-| 46 | **0.4 s grace** for a step undone by its own action's side effect (inserting a chart deselects the data) | The Excel task looped in the live run | A deliberate break within 0.4 s counts briefly | Claude | **Holds** | `0178d43` |
-| 47 | **The card holds its place** for up to 0.6 s between steps, instead of flying to its resting spot and back | The user's "ick" | — | Claude, for the user | Holds | `d19e583` |
-| 48 | **FL remembered rings off.** The panel highlight turns green when the hint bar confirms the cursor is on the target | Rings centred on the cursor, not the control, and "looked broken" | No precise ring in FL until vision | Claude, from the user's complaint | **Holds** | `8d4e00f` |
-| 49 | **The FL recipe handles the live project:** route the piano off Master first; the Mixer must be open out | The piano plays into Master; the Mixer was shrunk to a bar | Two extra steps, skipped when not needed | Claude, from the user's complaint | Holds (extended by #65) | `8d4e00f` |
-| 50 | **Crash logging** (`crash.log` and thread errors) | An unexplained crash on Excel | — | Claude | Holds | `8d4e00f` |
+| 46 | **0.4 s grace** for a step undone by its own action's side effect (inserting a chart deselects the data) | The Excel task looped in the live run | A deliberate break within 0.4 s counts briefly | Claude (fix for the user's report) | **Holds** | `0178d43` |
+| 47 | **The card holds its place** for up to 0.6 s between steps, instead of flying to its resting spot and back | The user's "ick" | — | Claude (fix for the user's report) | Holds | `d19e583` |
+| 48 | **FL remembered rings off.** The panel highlight turns green when the hint bar confirms the cursor is on the target | Rings centred on the cursor, not the control, and "looked broken" | No precise ring in FL until vision | Claude (fix for the user's report) | **Holds** | `8d4e00f` |
+| 49 | **The FL recipe handles the live project:** route the piano off Master first; the Mixer must be open out | The piano plays into Master; the Mixer was shrunk to a bar | Two extra steps, skipped when not needed | Claude (fix for the user's report) | Holds (extended by #65) | `8d4e00f` |
+| 50 | **Crash logging** (`crash.log` and thread errors) | An unexplained crash on Excel | — | Claude (fix for the user's report) | Holds | `8d4e00f` |
 | 51 | **No live rerun after Milestone 1's fixes;** move on: "what would a rerun gain us? not much" | Little to gain | The new FL steps are only tested automatically | User | Done | `MILESTONE1.md` |
 | 52 | **Milestone 1 verdict:** "WOW the speed and flow, far ahead of heyclicky" | Live run | — | User | — | session 2bd6cba2 |
 
@@ -102,9 +105,9 @@ Quotes are the user's own words.
 | 56 | **Compare Haiku and Sonnet with thinking too** | Completeness | A few cents | User | Done | session 2bd6cba2 |
 | 57 | **Doubt about self-grading:** "you are opus too… a bit suspicious". An independent, blind evaluation by Codex, first with **no view of the earlier results**, using its own rubric, requests and references, then re-judging Claude's plans | Claude grading Claude | About $1.20 | User | Done: it found Claude's scoring biased toward Opus | `research/codex-eval/` |
 | 58 | **Planner: Claude Opus 5.5 in fast mode** | Fastest to step 1 (median 1.85 s) and best plans in both evaluations; Haiku was clearly worse | About $0.05 per plan, 4× Sonnet; Sonnet is the cheaper fallback | Agreed, after the tests | **Holds** | `research/m2-model-comparison.md` |
-| 59 | **Fix the Gnomon bugs Codex found** rather than chase model differences: Excel's last-edit format; reject steps already true before the user acts; formatting facts; guidance on held selections; the FL recipe selects the piano first | These caused most plan failures | — | Claude | **Holds** | `22107c2` |
+| 59 | **Fix the Gnomon bugs Codex found** rather than chase model differences: Excel's last-edit format; reject steps already true before the user acts; formatting facts; guidance on held selections; the FL recipe selects the piano first | These caused most plan failures | — | Claude (fix for the user's report) | **Holds** | `22107c2` |
 | 60 | **Fixed spend caps:** comparison runs stop at a ledger total; the app stops planning at `GNOMON_BUDGET` (4.9). The user tops up $5 when asked | Prepaid credit | — | User / Claude | **Holds** | `brain/planner.py` |
-| 61 | **FL adapter listens on both MIDI ports** | FL keeps re-linking an output to the script's port | — | Claude | Holds | `3a62093` |
+| 61 | **FL adapter listens on both MIDI ports** | FL keeps re-linking an output to the script's port | — | Claude (fix for the user's report) | Holds | `3a62093` |
 
 ## 2026-12-02: building out Milestone 2, and the first live test
 
@@ -117,7 +120,7 @@ Quotes are the user's own words.
 | 66 | **Full handoff for a fresh session** | Long context | — | User | Done (`HANDOFF.md`) | session 2bd6cba2 |
 | 67 | **Goal check** (agreed in principle, not yet approved to build). The plan proves the *request* is done with a `goal_when` fact condition if it can; otherwise a screenshot check after the final step, which continues if the goal isn't met. "When it's pretty straightforward… it's deterministic" | The live test: "type the formula" was marked done when the user only clicked out of the cell | About 1 cent and 2 s when facts can't prove the goal | User's idea, Claude's design | **Pending** | `HANDOFF.md` §3 |
 | 68 | **"Look" steps / rechecks** (agreed in principle, not yet approved to build). A step can hand a fresh screenshot plus facts back to the model, which plans the rest. Use sparingly | The `#NAME?` case: the model had to see the formula before planning the fix | A full planner call each | User's idea | **Pending** | `HANDOFF.md` §3 |
-| 69 | **Richer Excel facts: approved.** Read continuously: cell formula, value and text, edit mode, more formatting. Read once per request: a capped data table, error cells, sheets, charts. **Fact descriptions move into the cached prefix.** "The cost is cheap… but has huge gains on flexibility and correctness" | The root cause of the live failures: Gnomon saw *that* a cell changed, not *what* is in it | About 1–5 ms per read; tens of ms and under 1 cent per plan | User | **Approved; next to build** | `HANDOFF.md` §3 |
+| 69 | **Richer Excel facts: approved.** Read continuously: cell formula, value and text, edit mode, more formatting. Read once per request: a capped data table, error cells, sheets, charts. **Fact descriptions move into the cached prefix.** "The cost is cheap… but has huge gains on flexibility and correctness" | The root cause of the live failures: Gnomon saw *that* a cell changed, not *what* is in it | About 1–5 ms per read; tens of ms and under 1 cent per plan | Agreed (the user asked what's still omitted; Claude proposed the split and the caching) | **Approved; next to build** | `HANDOFF.md` §3 |
 | 70 | **Keep a full written record:** decisions (this file), progress and live runs (milestone files), experiments (`research/`), architecture (`docs/`) | The user expects it to be documented | — | User | **Holds** | session 2bd6cba2 |
 
 ---

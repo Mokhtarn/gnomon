@@ -66,6 +66,7 @@ class Recipe:
     mistakes: list[Mistake] = field(default_factory=list)
     done_caption: str = "Done"
     recap: str = ""
+    partial: bool = False         # a model plan still streaming in: more steps may follow
 
     @property
     def keys(self) -> set[str]:

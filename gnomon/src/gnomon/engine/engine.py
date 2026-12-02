@@ -28,6 +28,7 @@ from gnomon.engine.recipe import Recipe, Step
 GRACE_S = 0.4            # how long an earlier step must stay undone before stepping back
 DONE_LINGER_S = 8.0      # the recap stays this long
 ACTION_WINDOW_S = 5.0    # an action older than this is not "the action that did it"
+SETTLE_S = 0.8           # a screenshot-checked step is assumed done this long after the user's last action
 
 
 class StageLike(Protocol):
@@ -70,6 +71,8 @@ class Engine:
         self._was_held: dict[int, bool] = {}
         self._done_at = 0.0
         self._actions: list[tuple[float, str]] = []
+        self._settle_at: float | None = None
+        self.on_assumed: Callable[[int, Step], None] | None = None   # -> background screenshot check
         self._pending_timing: dict | None = None
         self.timings: list[dict] = []
         self.history: list[dict] = []          # step entries, for tests and the recap
@@ -122,6 +125,60 @@ class Engine:
         self._actions.append((t, kind))
         if len(self._actions) > 64:
             del self._actions[:32]
+        # a screenshot-checked step: assume it's done once the user has acted and paused
+        if self.step is not None and self.step.check == "model" and not self.away:
+            self._settle_at = t + SETTLE_S
+
+    def on_done_clicked(self) -> None:
+        """The card's Done button on a screenshot-checked step."""
+        if self.step is not None and self.step.check == "model":
+            self._assume_done(self.clock())
+
+    def on_verify(self, index: int, ok: bool, reason: str = "") -> None:
+        """Result of the background screenshot check of step `index`."""
+        self._rec("verify", index=index, ok=ok, reason=reason)
+        if ok or self.recipe is None or index >= len(self.recipe.steps):
+            return
+        if self.mode == "done":
+            self.mode = "step"
+        if self.mode != "step" or index > self.pos:
+            return
+        self._enter(index, self.clock(), "back")
+        self.mistake = reason or "That didn't seem to work. Try this step again."
+        self._push()
+
+    def on_plan(self, recipe: Recipe) -> None:
+        """A plan that is still streaming gets steps, or is replaced (repair round, re-plan).
+        Keeps the user's position; the re-sync places them on the right step."""
+        if self.recipe is None or self.mode != "step" or recipe.id != self.recipe.id:
+            self.on_start(recipe)
+            return
+        t = self.clock()
+        waiting = self.pos >= len(self.recipe.steps)
+        self.recipe = recipe
+        self.pos = min(self.pos, len(recipe.steps))
+        self._params()
+        if waiting and self.pos < len(recipe.steps):
+            self._enter(self.pos, t, "advance")
+        self._resync(t)
+        self._mistakes()
+        self._push()
+
+    def _assume_done(self, t: float) -> None:
+        self._settle_at = None
+        i, step = self.pos, self.step
+        self._rec("assumed", step=step.id, index=i)
+        if self.on_assumed:
+            self.on_assumed(i, step)
+        if i == len(self.recipe.steps) - 1:
+            if self.recipe.partial:
+                self._wait_for_steps(t)
+            else:
+                self._complete(t)
+        else:
+            self._enter(i + 1, t, "assumed")
+            self._resync(t)
+        self._push()
 
     def on_located(self, seq: int, loc: Location | None, kind: str) -> None:
         if seq != self.step_seq or self.mode != "step":
@@ -187,6 +244,10 @@ class Engine:
         self._push()
 
     def tick(self, t: float) -> None:
+        if self._settle_at is not None and t >= self._settle_at:
+            if self.step is not None and self.step.check == "model":
+                self._assume_done(t)
+            self._settle_at = None
         if self.mode == "step" and self._regress is not None:
             if self._resync(t):
                 self._push()
@@ -196,7 +257,9 @@ class Engine:
     # ── step machine ────────────────────────────────────────────────────────
     @property
     def step(self) -> Step | None:
-        return self.recipe.steps[self.pos] if self.recipe and self.mode == "step" else None
+        if self.recipe and self.mode == "step" and self.pos < len(self.recipe.steps):
+            return self.recipe.steps[self.pos]
+        return None
 
     def _ctx(self, i: int | None = None) -> Context:
         base = self.baselines.get(self.pos if i is None else i, {})
@@ -213,6 +276,11 @@ class Engine:
     def _resync(self, t: float) -> bool:
         """Advance, skip ahead or step back so `pos` matches the state. True if anything moved."""
         steps, moved = self.recipe.steps, False
+        if self.pos >= len(steps):                  # waiting for a streaming plan's next step
+            if not self.recipe.partial and self.mode == "step":
+                self._complete(t)
+                return True
+            return False
         self._note_breaks(t)
         while self.mode == "step":
             ctx = self._ctx()
@@ -223,7 +291,10 @@ class Engine:
             if k is None:
                 break
             if k == len(steps) - 1:
-                self._complete(t)
+                if self.recipe.partial:             # more steps may still be streaming in
+                    self._wait_for_steps(t)
+                else:
+                    self._complete(t)
                 return True
             self._enter(k + 1, t, "advance" if k == self.pos else "skip")
             moved = True
@@ -290,6 +361,16 @@ class Engine:
         self.history.append({"step": self.recipe.steps[i].id, "reason": reason, "t": t})
         self._rec("step", step=self.recipe.steps[i].id, index=i, reason=reason)
         self._locate()
+
+    def _wait_for_steps(self, t: float) -> None:
+        self.pos = len(self.recipe.steps)
+        self.baselines[self.pos] = dict(self.state)
+        self.step_seq += 1
+        self.ring = self.region = None
+        self.mistake = None
+        self._rec("waiting", after=self.pos)
+        if self.locator:
+            self.locator.cancel()
 
     def _complete(self, t: float) -> None:
         action = self._last_action(t)
@@ -389,11 +470,16 @@ class Engine:
             v.update(caption=r.done_caption, why=r.recap, step=len(r.steps))
             return v
         s = self.step
+        if s is None:                               # waiting for the next streamed step
+            v.update(step=self.pos, caption="One moment...", why="", ring=None, region=None,
+                     on_target=False, message=None, amber=self.detour is not None, check="local")
+            return v
         ring = self.ring if self.ring and self.ring.confidence >= 0.75 and not self.away else None
         v.update(step=self.pos, caption=self.fmt(s.caption), why=self.fmt(s.why),
                  ring=list(ring.rect) if ring else None,
                  region=list(self.region.rect) if self.region and not self.away else None,
-                 on_target=self.on_target, message=self.mistake, amber=self.detour is not None)
+                 on_target=self.on_target, message=self.mistake, amber=self.detour is not None,
+                 check=s.check)
         return v
 
     def _push(self) -> None:

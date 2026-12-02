@@ -157,7 +157,9 @@ class Planner:
         self.budget = budget
         self.system = system_prompt()
 
-    def _request(self, ctx: Context) -> dict:
+    def _request(self, ctx: Context, repair: tuple[str, list[str]] | None = None) -> dict:
+        """repair = (the previous answer's JSON, the problems found in it): one more turn asking
+        for the corrected plan (MILESTONE2.md, the repair round)."""
         content: list[dict] = []
         if ctx.image:
             content.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
@@ -168,6 +170,14 @@ class Planner:
                "messages": [{"role": "user", "content": content}],
                "output_config": {"effort": self.cfg["effort"],
                                  "format": {"type": "json_schema", "schema": PLAN_SCHEMA}}}
+        if repair:
+            prev, problems = repair
+            req["messages"] += [
+                {"role": "assistant", "content": prev},
+                {"role": "user", "content": "Gnomon's checks found these problems in that plan:\n"
+                 + "\n".join(f"- {p}" for p in problems)
+                 + "\nAnswer again with the whole corrected plan in the same shape. Keep the steps "
+                   "that were fine as they were."}]
         if self.cfg.get("thinking"):
             req["thinking"] = self.cfg["thinking"]
         if self.cfg.get("speed"):
@@ -177,13 +187,23 @@ class Planner:
             req["betas"] = [FALLBACK_BETA]
         return req
 
-    def plan(self, ctx: Context, on_event: Callable[[str, Any, float], None] | None = None) -> PlanResult:
+    def plan(self, ctx: Context, on_event: Callable[[str, Any, float], None] | None = None,
+             repair: tuple[str, list[str]] | None = None) -> PlanResult:
         """Run one planner call. on_event(kind, data, t_ms) gets "header", "step" (each complete
-        step, as soon as it's parsed), "first_text"."""
+        step, as soon as it's parsed), "first_text". Fast mode has its own rate limit: if it's
+        hit, the call is made again at standard speed."""
         if self.budget is not None and spent() >= self.budget:
             raise BudgetExceeded(f"spent ${spent():.2f} of the ${self.budget:.2f} budget")
+        req = self._request(ctx, repair)
+        res = self._stream(req, ctx, on_event)
+        if res.error == "rate_limited" and req.get("speed"):
+            req.pop("speed")
+            res = self._stream(req, ctx, on_event)
+            res.timings_ms["fell_back_to_standard"] = 1.0
+        return res
+
+    def _stream(self, req: dict, ctx: Context, on_event) -> PlanResult:
         res = PlanResult(model=self.cfg["model"])
-        req = self._request(ctx)
         api = self.client.beta.messages if "betas" in req else self.client.messages
         parser = StepStream()
         t0 = time.perf_counter()
@@ -207,6 +227,10 @@ class Planner:
                                 res.timings_ms[kind] = t
                             emit(kind, obj, t)
                 final = stream.get_final_message()
+        except self.anthropic.RateLimitError:
+            res.error = "rate_limited"
+            res.timings_ms["total"] = ms()
+            return res
         except self.anthropic.APIStatusError as e:
             res.error = f"{e.status_code}: {getattr(e, 'message', e)}"
             res.timings_ms["total"] = ms()

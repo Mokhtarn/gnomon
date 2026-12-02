@@ -30,6 +30,9 @@ TYPES = {50000: "button", 50002: "checkbox", 50003: "combobox", 50004: "edit", 5
 
 
 MENU_POLL_S = 0.08
+CONTAINERS = {50025, 50026, 50033}                  # custom, group, pane
+WAY_IN_TYPES = {50000, 50011, 50031}                # button, menu item, split button
+WAY_IN_LEVELS = 4
 
 
 def _area(r) -> int:
@@ -338,6 +341,7 @@ class UiaAdapter(BaseAdapter):
             self._cache.pop(target.label, None)
         cond = self.uia.CreatePropertyCondition(P_NAME, target.label)
         want = ROLE_TYPES.get(target.role or "")
+        hidden = None
         for root in self._search_roots(target.within):
             try:
                 found = root.FindAllBuildCache(self.U.TreeScope_Descendants, cond, self.cr)
@@ -346,18 +350,49 @@ class UiaAdapter(BaseAdapter):
             best = None
             for i in range(found.Length):
                 e = found.GetElement(i)
+                t = e.CachedControlType
+                # no role given: a control beats the group or pane that shares its name ("Font")
+                good = t in want if want else t not in CONTAINERS
                 if e.CachedIsOffscreen:
+                    if hidden is None and good:
+                        hidden = e
                     continue
-                if want and e.CachedControlType not in want and best is not None:
-                    continue
-                best = e
-                if not want or e.CachedControlType in want:
+                if best is None or good:
+                    best = e
+                if good:
                     break
             if best is not None:
                 loc = self._loc(best, current=False)
                 if loc is not None:
                     self._cache[target.label] = best
                     return loc
+        if hidden is not None:
+            return self._way_in(hidden, target.label)
+        return None
+
+    def _way_in(self, el, label: str) -> Location | None:
+        """The target exists but is hidden (a gallery's later rows, Word's Title style): ring
+        the nearest visible button that opens a container it's in. Office names that button
+        after the container ("Styles" for the Styles gallery), or "More"."""
+        walker = self.uia.ControlViewWalker
+        names, a = {"More"}, el
+        for _ in range(WAY_IN_LEVELS):
+            try:
+                a = walker.GetParentElement(a)
+                if a is None:
+                    return None
+                if a.CurrentName:
+                    names.add(a.CurrentName)
+                kids = a.FindAllBuildCache(self.U.TreeScope_Children, self.uia.CreateTrueCondition(), self.cr)
+            except Exception:
+                return None
+            for i in range(kids.Length):
+                c = kids.GetElement(i)
+                if c.CachedControlType in WAY_IN_TYPES and not c.CachedIsOffscreen and c.CachedName in names:
+                    loc = self._loc(c, current=False)
+                    if loc is not None:
+                        return Location(rect=loc.rect, precision="exact", confidence=loc.confidence,
+                                        source=self.name, note=f"{label} is hidden: open {c.CachedName} here first.")
         return None
 
     def _loc(self, el, current: bool) -> Location | None:

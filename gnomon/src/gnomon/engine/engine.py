@@ -636,7 +636,8 @@ class Engine:
                      on_target=False, message=None, amber=self.detour is not None, check="local")
             return v
         ring = self.ring if self.ring and self.ring.confidence >= 0.75 and not self.away else None
-        v.update(step=self.pos, caption=self.fmt(s.caption), why=self.fmt(s.why),
+        v.update(step=self.pos, caption=self.fmt(s.caption),
+                 why=ring.note if ring and ring.note else self.fmt(s.why),     # the ring is on the way in
                  ring=list(ring.rect) if ring else None,
                  region=list(self.region.rect) if self.region and not self.away else None,
                  on_target=self.on_target, message=self.mistake, amber=self.detour is not None,

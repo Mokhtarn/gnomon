@@ -95,6 +95,7 @@ class Location:
     precision: Literal["exact", "region"]
     confidence: float = 1.0
     source: str = ""                           # logs only
+    note: str = ""                             # set when the ring is on the way in, not the target
 
 
 @dataclass

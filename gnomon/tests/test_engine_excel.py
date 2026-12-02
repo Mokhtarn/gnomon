@@ -146,3 +146,13 @@ def test_clicking_away_from_the_data_still_steps_back():
     assert stage.views[-1]["message"] == "That's C4. Drag across all of A1:B7."
     change(eng, clock, tab__selected="Insert")              # Insert alone doesn't count without the data
     assert eng.step.id == "select_data"
+
+
+def test_ring_on_the_way_in_shows_its_hint_then_the_why_again():
+    eng, stage, events, clock = setup()
+    why = stage.views[-1]["why"]
+    eng.on_located(eng.step_seq, Location((5, 5, 9, 9), "exact", note="Title is hidden: open Styles here first."), "ring")
+    assert stage.views[-1]["ring"] == [5, 5, 9, 9]
+    assert stage.views[-1]["why"] == "Title is hidden: open Styles here first."
+    eng.on_located(eng.step_seq, Location((1, 1, 4, 4), "exact"), "ring")      # the gallery opened
+    assert stage.views[-1]["why"] == why

@@ -20,6 +20,18 @@ Status: approved 2026-12-01. **Built except the live session** (2026-12-02); see
 
 Not yet: the Channel Rack highlight in FL (needs FL open once to read its window type).
 
+### Live run 3 (2026-12-03 night, Word then Excel; run `gnomon/runs/20261203-012430`)
+
+| Request | What happened | Verdict |
+|---|---|---|
+| Word, first live use: "make this a title, very large, ornamental, like an ancient tome book cover title" | 6 steps: select the line, Home, Title style, font Old English Text MT, size 72, Center. All checked from facts (`selection.style/font/size/align`), and the goal held locally: no screenshot check. **The Title step had no ring:** Title sat in the Styles gallery's hidden second row, and the locator skips hidden elements. The user opened the gallery from their own knowledge; the ring then found Title at once. The font step's ring covered the whole Font group, not the font box (an empty role took the first match) | **Right; two pointing gaps** |
+| "get the mean of these numbers as a function, in a nice looking cell" | 7 steps (label, `=AVERAGE(B2:B7)` content-checked, bold, Comma Style). The plan declared three reads (B9's formula, bold, number format) and its goal used them: **plan-declared reads worked live** (decision 79) | **Right** |
+| "make the total underlined" | Selecting the total; the user switched to Sheet1 on purpose: the detour showed, the user pressed Resume while still on Sheet1, and the plan finished there (A8:B8 of the wrong sheet). The user: "not a big issue" | **Right** (Resume trusts the user, as designed) |
+
+- **Speed:** step 1 after 4.9 s (Word's first request, cache write), 5.5 s, 1.8 s.
+- **Cost:** $0.31 (three plans, no screenshot checks); about $3.80 spent in all.
+- **No crash:** the crash log has only handled "busy" entries (decision 81 holds).
+
 ### Live run 2 (2026-12-02 evening, Excel; runs `gnomon/runs/20261202-220453`, `-220929`, `-221359`)
 
 | Request | What happened | Verdict |

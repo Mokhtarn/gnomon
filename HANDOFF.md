@@ -1,175 +1,196 @@
-# Gnomon — session handoff (2026-11-03)
+# Gnomon: handoff (2026-12-02)
 
-## Working rules (from the user, apply every turn)
-- End every reply with **"What happened"** (exactly what was done, files touched) and **"Assumptions"** (anything you assumed).
-- Explore problems before jumping to solutions when the user asks to "sit with" something.
-- The user has strong product taste ("Steve Jobs pilled"): responsive, ambient, premium. Slow or clunky = failure.
-- Ask before writing outside `Gnomon\` or installing software.
+For a new Claude Code session picking up this project. Read this file first, then `MILESTONE2.md` ("Progress"). The previous handoff (2026-11-03) is in `research/handoff-2026-11-03.md`. Its plan is out of date, but its clicky-windows verdict and HeyClicky research still stand.
 
-## What Gnomon is
-A Windows desktop assistant that sees the user's application, explains what to do, and points at the exact control. The user performs every action. First target is **FL Studio 2025** (`C:\Program Files\Image-Line\FL Studio 2025`).
-- Task 1 (explicit, build first): "Add reverb to this piano."
-- Task 2 (later): "The piano sounds robotic" (investigate velocities, timing and so on).
-- Priorities: speed, precise pointing, state awareness, short educational explanations.
-- Runtime model/stack not finalised. Anthropic API is what we've used so far. The user has a ~$5 API budget (~$0.12 spent).
+---
 
-## What exists on disk
-- The community port `Bitshank-2338/clicky-windows` (MIT, Python/PyQt6, commit `6c6216b`) was **uninstalled on 2026-11-03**: the clone, its `%LOCALAPPDATA%\Clicky` data and its speech-recognition model cache are all deleted. Re-clone at that commit if its code needs inspecting.
-- The user is now testing the **official HeyClicky for Windows** (closed source).
-- Session data from the user's open-source trial is kept in `Gnomon\research\clicky-windows-trial\` (`clicky.log`, `conversations.db`, `journal.db`).
-- `Gnomon\` is **not** a git repo yet. The user was asked whether to make it one, but hasn't answered.
-- An older, heavier measurement plan (`C:\Users\mokht\.claude\plans\we-re-starting-gnomon-an-happy-shannon.md`) was **not approved**. Don't execute it.
+## 1. Working rules (from the user, every turn)
 
-## Verdict on clicky-windows (user tested it in Paint, Settings and on the desktop)
-"Still a shitty product." What we found:
-1. **Overlay hidden behind every app.** It also mistook the foreground app for `shellexperiencehost.exe` (a notification popup), and didn't know its own overlay was invisible.
-2. **Robotic voice.** The free Microsoft voices (edge-tts) are the default; good voice only comes from bringing your own ElevenLabs key.
-3. **Slow.**
-   - Log: about 1 s for speech-to-text after key release, then about 2 s until Claude's first token, then voice generated over the network. That's 3–5 s of silence.
-   - 2 of 6 voice inputs came back empty; one was misheard.
-   - The pointer is deliberately slow: 1.6–2.8 s flight plus a 4 s pause (`ui/overlay.py:160`).
-4. **Text, voice and drawing not coordinated.** All three read the same reply, each at its own speed.
-5. **Tiny steps plus "Say 'next' when ready" on every reply.** This is hardcoded at `companion_manager.py:113`. Memory is stored per app, so the task is lost when you switch apps.
-6. **Slow, basic drawing:** preset shapes only, with coordinates generated as text. **Drawing is dropped for now.**
+- **End every reply with "What happened"** (what was done, files touched) **and "Assumptions"** (anything assumed). This is a standing rule, also in memory.
+- **The user's taste:** "Steve Jobs pilled". Gnomon must feel responsive, ambient and premium. Slow or clunky is a failure. Speed is the top priority.
+- **Explanations:** technical terms are fine; define Windows- or project-specific ones. Don't go down to function and variable names unless asked. The user found one explanation too hand-wavy and a later one too detailed. Aim for mechanisms: what a thing is, what we get from it, how it's used.
+- **Ask before** writing outside `Gnomon\`, installing software, or anything outward-facing.
+- **Games:** the user plays League of Legends on this PC. **Never pop windows or overlays, or take screenshots, while a game is in front.** Check the foreground app first. App-window captures via PrintWindow don't capture what's in front.
+- **API key:** in `.env` at the **repo root** (`Gnomon\.env`, git-ignored). The planner reads it itself. **Never open, print or copy it.** An attempt to print its prefix was blocked.
+- **Budget:** prepaid Anthropic credit of about $5, and the user tops up $5 when asked. **Spent so far: $2.90** (ledger `%LOCALAPPDATA%\Gnomon\spend.jsonl`; `from gnomon.brain.planner import spent`). Tell the user before a run that would pass the remaining credit. The app stops planning at `GNOMON_BUDGET` (default 4.9). The user also has $5 of OpenAI credit; Gnomon's own LLM is Anthropic only.
+- **Don't grade your own model family unblinded.** Claude scored Opus highest, the user objected, and a blind Codex evaluation found the scoring biased (section 6). For model choices, offer a blind or independent check.
+- **Commits:** commit when a piece is done, on `main` (the user hasn't asked for branches or PRs). End commit messages with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
-Root causes:
-- Each interaction is one full round trip and nothing happens between turns.
-- It can't see the user's state or its own overlay.
-- It's built for a slow pace on purpose.
-- It has lots of features but little polish.
+## 2. What Gnomon is
 
-Reuse verdict: start a **new small codebase**. Borrow the screen-capture and display-scaling code, the accessibility-tree and RapidOCR button-finding, and the prompt ideas. Rebuild the overlay, the central coordinator, voice output and step logic. Drop the extra features. Use PySide6 (LGPL), not PyQt6 (GPL).
+A **general-purpose Windows desktop guide**. You type what you want. Gnomon overlays the app, points at the next control, and moves on by itself when the app's state shows the step is done. **The user does every action.** It must be polished on **Excel, Word and FL Studio 2025** (Blender is dropped), and work more slowly elsewhere (vision, Milestone 3). Voice is off. Text only. The caption wording is still a placeholder.
 
-## Agreed architecture
-- **Planner (cloud model, rare calls).** Its input is the user's message, **a screenshot** and the app's state (for FL Studio: channel names, routing, plugins per slot, focused window). The model, not string matching, works out what the user means: a channel called "Strat" is a guitar, and if two match it asks. Output is streamed as beats; beat 1 starts as soon as it's complete. It makes the whole plan once per task. Each step has a target and a **success condition expressed as a state** ("Fruity Reeverb 2 is in a slot on the piano's mixer channel"), not an action.
-- **Watcher (local, event-driven, no model calls on the main path).** Sources, best first:
-  1. **FL Studio's MIDI-scripting Python API**: exact internal state plus change notifications.
-  2. Windows events: front window, menus opening, focus, mouse clicks via a low-level hook.
-  3. Targeted checks on part of the screen: region change, template match, OCR on a crop.
-  4. Vision model, as a last resort or for background confirmation.
+**Architecture,** agreed 2026-11-03, refined in `PLAN.md`:
+- **Adapters:** pluggable sources of app knowledge. The engine and the model never know which adapter answered.
+- **Local step engine:** advances on well-defined facts with no model call.
+- **Model as planner:** writes the plan; called again only for detours, re-plans and checks.
+- **Overlay:** never takes focus.
 
-  It checks only the current step's condition and the next couple of steps when an event arrives.
-- **Presenter.** The model returns "beats" (one line to say plus one visual action). One timeline plays voice and overlay together.
-- **UX targets:**
-  - Visible "heard you" cue in under 100 ms.
-  - First useful reaction in under 1 s.
-  - Near-instant move to the next step.
-  - Fast, springy pointer (250–400 ms).
-  - Much less talking, with no filler and no "say next".
-  - Group quick micro-actions into one step, shown as a numbered path.
-  - Task memory spans apps.
-  - Natural voice (a local voice like Kokoro, or cloud ElevenLabs Flash/Cartesia; undecided).
-- **Overlay:**
-  - Always on top, click-through, never takes focus.
-  - Re-raised whenever the front window changes.
-  - Handles display scaling for each monitor.
-  - Hidden from our own screenshots (Windows display-affinity flag).
-  - Ignores our own windows and notification popups when working out which app is in front.
-- **Other apps:** an adapter per app for exact state where an API exists, with sources 2–4 as the general fallback.
+**Off-script rules (user decisions):**
+- skip ahead when a later step is already done
+- a known mistake gets a short local correction
+- an unexpected change is a quiet amber state with a **Resume** button; a re-plan starts quietly and is shown only on Resume (2026-11-29)
+- never nag
 
-## Watcher off-script behaviour (user decisions)
-- **Skip ahead / different route:** jump forward when a later step's condition is met.
-- **Predictable mistakes:** recognised locally, short correction, no cloud call.
-- **Unexpected deviation:** do **not** re-plan automatically. Show a subtle ambient signal (e.g. overlay border slowly glowing red) plus a nicely styled **"Continue?" button and/or hotkey**. Call the planner only if the user continues; re-plan from the current state (goal, steps done, current FL state). Reason: the user may have walked away on purpose and must not be pushed.
-- **Inactivity:** one quiet hint after a pause, then wait. No nagging.
-- **Weak-signal move-on:** confirm in the background, gently step back if wrong.
-- **Mid-task change of mind / side questions:** deferred, undecided.
+## 3. Status
 
-Open questions I raised (no answer yet; only needed when building the presenter):
-- **What counts as "unexpected"?** Should leaving FL Studio just pause quietly with no glow, and only in-FL changes that fit neither the plan nor a known mistake trigger the glow?
-- **Recovering by yourself:** if the user gets back on the path unprompted, clear the glow with no button and no cloud call?
-- **Red vs amber** for the signal (I lean amber).
-- The Continue button has to be a separate, clickable window that doesn't steal focus. The hotkey must not clash with FL Studio's shortcuts.
+| Milestone | State |
+|---|---|
+| 0: measurements (Excel, Word, FL) | Done. `research/m0-findings.md`, `docs/adapter-interface.md` |
+| 1: overlay, engine, two hand-written recipes, no model | Done. Live run 2026-11-30. `MILESTONE1.md` |
+| 2: the model writes the plan | **Built; live testing started 2026-12-02.** `MILESTONE2.md` |
+| 3: vision (unknown apps, precise pointing inside FL) | Planned (`PLAN.md`) |
+| 4: app packs (more recipes, richer facts) | Planned |
+| 5: diagnosis ("the piano sounds robotic") | Planned |
+| 6: polish (hold-to-speak, voice, recap, setup) | Planned |
+| 7: evaluation and demo | Planned |
 
-## Pointing (decided 2026-11-03)
-- **Bar from the user: ≥95% accuracy.** A single wrong pointer badly hurts feel and trust. It's still unconfirmed whether that's per pointer or per task. At 95% per pointer, a 5-pointer task is clean only ~77% of the time, so ~99% per pointer is needed for ~95% per task.
-- **Beats carry a target description, not pixels.** Later beats' screens don't exist when the plan is made (menus and plugin windows haven't opened yet). A **locator** component turns the description into a box on a **fresh screenshot** when the beat becomes current. Don't ask the planner for raw coordinates from a full screenshot, which is what failed in clicky-windows.
-- **Only point when sure.** A precise box appears only when two independent locating methods agree (e.g. a UI-locating model plus the accessibility tree or Claude). Otherwise highlight the area and name the target. Measure two things separately: accuracy of shown pointers (must be ≥95–99%) and how often we fall back.
-- **Rejected:** computing positions from FL Studio's layout (too app-specific and fragile: Mixer layouts, docking, zoom, scrolling) and matching by text as a main method.
-- The FL Studio API gives state, not positions. It's for the watcher, not the pointer. After a click, it can confirm whether the pointer was right, which gives a free live accuracy measure.
+### Where the conversation stopped (2026-12-02)
 
-## Research: open-source locating models (2026-11-03)
-The relevant benchmark is ScreenSpot-Pro: find a described control on full high-resolution screenshots of professional apps. Approximate reported scores, from sources that disagree with each other:
+The user tested Milestone 2 live in Excel (run `gnomon/runs/20261202-173605`) and raised a design problem: **done conditions are too weak.** "Type =SUM(...) and press Enter" completed when the user just clicked out of the cell. The cause is that the Excel adapter only reports *that* a cell was committed (`sheet.edits`), not *what's in it*, so the model used "an edit happened" as its proof of done.
 
-| Model | Size | Score |
-|---|---|---|
-| Holo2 | 8B | ~71% |
-| UI-Venus 1.5 | 8B | ~68% |
-| POINTS-GUI-G | 8B | ~60% |
-| Qwen3-VL | 4B | ~60% |
-| Holo2 | 4B | ~57% |
-| GUI-Actor | 7B | ~45% |
+Proposed and agreed in principle; **the user hasn't said "go" yet. Ask before building:**
+1. **Excel cell-content facts.** The formula and displayed text of the selected cell and of the last edited cell, plus `sheet.errors` (e.g. `Sheet1!A1 #NAME? (=SUMM(...))`). This alone fixes the user's case: exact done conditions, and the model can *see* errors. Build this first.
+2. **Goal check.** Each plan gets a `goal_when` condition that proves the *request* is achieved.
+   - If it can be written, the result is deterministic and nothing extra happens (e.g. a chart).
+   - If not, after the final step Gnomon screenshots the app and the model checks it against the request; the card shows "Checking…".
+   - If the goal isn't met, it continues from the current state (re-plan) instead of saying Done.
+   - This is the user's idea.
+3. **"Look" steps** (the user calls them rechecks). A step flagged `look` sends a fresh screenshot plus facts to the planner when done, and the rest of the plan is written from there. Example: "Click the cell so I can see the formula." The model should use them sparingly.
 
-The top results overall are ~80% (KV-Ground) and ~93% (a closed model), both unverified. **No model alone reaches 95%.** Ways to stack the odds:
-- crop to the right window;
-- exact descriptions written by the planner;
-- fine-tune on a few hundred labelled FL Studio screenshots;
-- require two methods to agree.
+Note for the user's assumption: **not every unexpected click triggers a re-plan.** Only changes to a plan's *watched* facts do. That's a further reason for the goal check.
 
-On the user's laptop GPU (RTX 4060, 8 GB VRAM), an 8B model compressed to 4-bit or a 4B model fits. Guessed speed is ~0.3–1.5 s per lookup, unmeasured.
+Already fixed from that run (`add8ce7`):
+- A repaired plan restarts by state under a new id. Keeping the step number had put the user past the end of a shorter plan, so it "completed" instantly.
+- A streamed step that fails the checks isn't run.
+- Plans are now logged as `plan_done.json` and `repair_done.json` in the run log.
 
-## Research: official HeyClicky (2026-11-03)
-Sources: the heyclicky.com changelog, privacy policy and trust page.
-- **User verdict:** "a much, much better product." It pointed at the right place **every time** on the user's FL Studio reverb test. It's decently fast but not instant. The free tier is 25 messages/month (used up). Pro is $20/month, with 50% off the first month for students.
-- **Real-time voice at the front.** Since v1.0.21 the conversation runs on a speech-to-speech model (OpenAI `gpt-realtime-2.1` since v1.0.33), not separate speech-to-text, LLM and text-to-speech steps. It has echo cancellation and lets you interrupt.
-- **Router.** A fast intent classifier (v1.0.11) sends quick questions to a fast model and complex or screen questions to a deeper model (v1.0.45/47). Models named: Claude Fable 5 for screen understanding (v1.0.31); GPT-6 Luna for agents and GPT-6 Sol for deep answers (v1.0.52). A v1.0.33 fix for "duplicate acknowledgement when handing off to the deeper model" implies **the fast voice acknowledges instantly while the deep model works**. Providers: Anthropic, OpenAI, Deepgram, Cerebras (fast inference). Speech recognition moved to Google's latest model (v1.1.4).
-- **Walkthroughs.** They detect a click inside the highlighted target, then take a fresh screenshot and check (v1.0.26; confirmed by the app itself to the user). They wait for slow pages and don't repeat failed steps (v1.0.53). Up to 15 steps, and the goal and completed steps survive pauses (v1.0.48).
-- **App knowledge.** "Teaching skills for 89 apps" (v1.0.28). They also query the **accessibility tree** on Mac (v1.0.27 DaVinci Resolve fix).
-- **Polish:**
-  - fewer greetings and fillers;
-  - network warmed up at launch;
-  - Bluetooth audio pre-roll;
-  - audio off the main thread;
-  - captions while it talks;
-  - hand-drawn annotation look;
-  - highlights fade after 2 s;
-  - speech speed control;
-  - old screenshots not resent;
-  - its own windows hidden from screenshots.
-- **Speed (self-reported):** starts answering "a couple of seconds" after the user stops speaking.
-- **Adopt:** the real-time voice front with an instant acknowledgement and handoff to the deep model (this fills our planner wait); the intent router; the whole polish list; a skills/knowledge base for FL Studio later. Their click-then-screenshot check is our generic fallback; for FL Studio our state-based watcher should be stronger.
+## 4. How it works (Milestone 2)
 
-## Reverb task, success conditions and sources
+**A request:**
+1. Ctrl+Alt+G in Excel, Word or FL opens the **command bar** (`stage/bar.qml`, `Bar` in `stage/stage.py`). It's a separate window, the only focusable part of Gnomon; Enter or Esc hands focus back to the app.
+2. **At hotkey time,** the app's area is screenshotted, including its open menus and dialogs. While the user types, adapters connect and the context is gathered (`brain/context.py`): facts with their catalogue, pointing notes per app, and the accessibility control digest.
+3. **Enter:** the card shows the request and pulsing dots. `brain/session.py` streams the planner call (`brain/planner.py`, `StepStream` parses each step as it arrives).
+4. **Each step is checked** (`brain/checks.py`) and handed to the engine at once. Step 1 appears at about 1.85 s median.
+5. **The engine** (`engine/engine.py`) runs plans that are still arriving. If the user finishes the last step that has arrived, it waits ("One moment...").
+6. **When the plan is complete:**
+   - check errors → one **repair round**, and the repaired plan restarts by state
+   - kind `recipe` → start that hand-written recipe
+   - kind `question` → choice buttons on the card
+7. **Steps no fact can confirm** (`check: "model"`) are assumed done 0.8 s after the user's last action (`SETTLE_S`), or when they click **Done**. A background **step check** (`brain/verify.py`, Sonnet 5.5 with thinking off, about 1 cent) steps the user back with a hint if it fails.
+8. **A detour** (a change to a watched fact that no step or mistake explains) shows the amber state and starts a **quiet re-plan**. Resume uses it if it's ready.
 
-| Step | Condition | Source |
-|---|---|---|
-| Open Mixer (F9) | Mixer visible/focused | FL API (focused-window notification) |
-| Select piano's mixer channel | selected channel == `channels.getTargetFxTrack(piano)` | FL API (mixer-selection notification) |
-| Open empty effect slot | plugin menu open | Windows menu events + screen check (weak, guide only, no need to confirm) |
-| Choose Fruity Reeverb 2 | a slot on that channel holds "Fruity Reeverb 2" | FL API |
-| Adjust Mix / Decay | knob values changed | FL API (may need the idle callback) |
+**The engine's rules:**
 
-## NEXT STEP: watcher test (proposed, waiting on the user)
-Build in `Gnomon\spikes\watcher\`:
-1. **FL Studio probe script** (`device_GnomonProbe.py`, ~60 lines):
-   - Uses the change-notification and idle callbacks, throttled.
-   - Reports state changes: focused window, selected mixer channel, piano's mixer channel, plugin names per slot, Reeverb knob values.
-   - Sends JSON lines over UDP to localhost. If sockets are blocked, prints to FL's script console. The fallback after that is a virtual MIDI port.
-2. **`listener.py`:** UDP receiver plus Windows event hooks (front window, menus opening, objects shown/created) plus a low-level mouse hook. Writes one timeline in milliseconds to `runs\<name>\timeline.jsonl`.
-3. **`report.py`:** a per-step "happened at / detected at" table.
+| Rule | Behaviour |
+|---|---|
+| Advance | When the current step's `done_when` is true |
+| Skip ahead | To the highest done step, but only if every earlier `hold` step still holds |
+| Step back | When an earlier `hold` step stops holding for 0.4 s (`GRACE_S`) |
+| Grace for side effects | A hold step that broke less than 0.4 s ago still counts as held, so an action that undoes an earlier step as a side effect still finishes. Example: inserting a chart deselects the data |
+| `needs` | Go back one step if it stops holding |
+| Baselines | Each step snapshots the facts on entry; `changed()` and `grows()` compare against that snapshot |
 
-Install: copy the script into `Documents\Image-Line\FL Studio\Settings\Hardware\GnomonProbe\`. FL only runs a script attached to a MIDI input, so it may need **loopMIDI**. The user does the reverb task about 3 times: normal, with a shortcut, and with a deliberate mistake. Report what was detected, how fast, what was missed, and whether the network link out of FL works.
+**The condition language** (`engine/conditions.py`): a Python subset parsed with `ast`. Nothing is executed.
+- **Names:** dotted fact keys; `k("key with spaces")`; `$param`.
+- **Exact matching:** `contains(list, x)` is **exact** list membership, ignoring case. The user insisted: a loose match would accept "Fruity Delay 1" for a step that says "Fruity Delay 3".
+- **Loose matching:** `contains_text(list, "delay")` is the explicit opt-in.
+- **Other functions:** `matches`, `between`, `len`, `lower`, `lookup`, `index_of`, `exists`.
+- **`changed()` and `grows()`:** `changed()` is false while the baseline value was None. Adapters therefore publish known starting values (e.g. `sheet.edits = 0`).
 
-**Pointing check** (same FL Studio session, no MIDI needed):
-- List FL Studio's windows with their rectangles.
-- Dump what the accessibility tree sees inside FL Studio.
-- Run 2–3 candidate locating models (plus Claude) on labelled FL Studio screenshots. Measure accuracy of shown pointers and how often we fall back to the softer hint.
+**Local checks** (`brain/checks.py`). Each finding is an error, a warning or an info note:
+- **Errors** (sent to the repair round):
+  - an unknown fact
+  - a condition that doesn't compile
+  - an unknown param
+  - an FL target without a panel
+  - a bad Excel range
+  - **a momentary step or the last step whose condition is already true before the user acts**
+- **Warnings:** a control name not on screen now (it's often in a tab or menu that opens later).
+- **Info:** a step will be checked by screenshot.
 
-**Waiting on the user for:**
-1. Permission to write into the FL Studio user Hardware folder.
-2. Whether they have a MIDI controller, or are OK installing loopMIDI.
-3. Whether to `git init` `Gnomon\` (with `baseline\` excluded).
+**Planner instructions** (`brain/prompt.py`):
+- They're cached and contain the answer's JSON schema; the two YAML recipes are included as worked examples.
+- A "Pitfalls" section came from the Codex findings: exact `contains`, `changed()` from None, fact formats, already-true steps, held selections, prerequisites.
 
-## Known facts and risks
-- FL Studio 2025 ships Python 3.12 with `_socket` and `_ctypes` in `Shared\Python`. `Shared\Python\Lib\midi.py` defines the change-notification flags (e.g. `HW_Dirty_Mixer_Sel`, `HW_Dirty_FocusedWindow`, `HW_Dirty_ControlValues`).
-- The API function names come from memory of FL Studio's docs, not verified on disk:
-  - `ui.getFocused`
-  - `mixer.trackNumber`
-  - `channels.getTargetFxTrack`
-  - `plugins.getPluginName`
-  - `plugins.getParamValue`
-  - `OnRefresh`
-  - `OnIdle`
-- The FL API reports state, not on-screen positions. Pointing still needs accessibility, OCR or vision.
-- FL Studio draws its own UI, so its accessibility coverage is probably poor (untested).
-- In the user's trial, clicky's Computer Use pointing call never fired (only one Claude call per question). Not investigated.
+## 5. Code map (`gnomon/src/gnomon/`)
+
+| Path | What |
+|---|---|
+| `app.py` | Wiring. The `APPS`/`STACKS` per app, hotkeys (Ctrl+Alt+G ask, T hand-written tasks, R resume, Q quit), ask/submit/choose/resume, background checks and re-plans, adapter connection |
+| `core/types.py` | `Change`, `Target`, `Location`, `Health`, `KeySpec`, `BaseAdapter` (`publish` diffs; `pointing()` help for the planner; `unsubscribe_all`) |
+| `engine/` | `engine.py` (step machine, partial plans, model-checked steps, verify), `conditions.py`, `recipe.py` (YAML → `Recipe`/`Step`; `Step.check`, `Recipe.partial`) |
+| `recipes/` | `excel_chart.yaml`, `fl_reverb.yaml` (the FL recipe now has `select_piano` before `route_piano`, because the project opens with Sampler selected) |
+| `adapters/` | `winwin.py` (foreground app), `uia.py` (accessibility: ribbon tab, menus via popup-window polling, hover, locate by name, `digest()`), `office_excel.py`, `office_word.py` (new in Milestone 2, untested live), `fl/script.py` (MIDI link; listens on both ports; registry diagnosis of FL MIDI settings), `fl/mapping.py`, `fl/panels.py` (regions, `menu.open`, `view.shown`) |
+| `locator/` | Ladder: exact adapters → region adapters. **Remembered positions are off** (`USE_MEMORY = False`): in FL they centred on the cursor and looked broken |
+| `stage/` | `overlay.qml` (ring, region glow that turns green on hover, card: step, done, notice, thinking, question, Done button), `bar.qml`, `stage.py` (`Stage`, `Bar`) |
+| `brain/` | `capture.py` (app area with popups when in front, PrintWindow otherwise), `context.py`, `prompt.py`, `planner.py` (`MODELS`, `PRICES`, ledger, budget, streaming, repair turn, fast→standard fallback on rate limit), `checks.py`, `session.py`, `verify.py` |
+| `lab/` | `recorder.py` (run logs), `replay.py` (Milestone 0 FL replays), `record.py` (record a context), `compare.py` (model comparison; `--requests`), `blind.py` (blind bundle with the key outside the repo; un-blind scores), `requests.yaml`, `requests_codex.yaml` |
+| `platform/` | `win.py` (Win32 via ctypes; `bring_to_front`), `winevents.py` |
+| `input/rawinput.py` | Raw Input (not hooks) plus `RegisterHotKey` |
+
+**Facts by app** (full lists in each adapter's docstring):
+- **Excel:** `selection.range`, `sheet.used_range`, `sheet.charts`, `sheet.last_edit` (an address), `sheet.edits` (a counter), `selection.bold`, `selection.number_format`; plus UIA's `tab.selected`, `menu.open`, `menu.name`.
+- **Word:** `paragraph.styles`, `paragraph.texts` (first 20), `selection.*`, `document.*` (body font, tables, page numbers, length).
+- **FL:** `view.visible`, `view.focused`, `view.shown`, `mixer.*`, `channel.*` (routes, names, selected), `reverb.param.*`, `plugin.focused`, `hover.label` (the hint bar).
+
+**Tests:** `gnomon/tests/`, 49 passing. They include replays of the Milestone 0 FL sessions, the Excel and FL engine, streaming plans, the session with a fake planner, and the checks.
+
+## 6. Model choice and evaluations
+
+- **Planner: Claude Opus 5.5 in fast mode** (`opus_fast`: thinking adaptive, effort low, fast mode, server-side refusal fallbacks). Median step 1 about 1.85 s, about $0.05 per plan. The step check runs on Sonnet 5.5 with thinking off.
+- **Claude's own comparison:** `research/m2-model-comparison.md`, with a correction note at the top.
+- **Codex's blind, independent evaluation:** `research/codex-eval/report.md`, with its own rubric and requests.
+  - Opus fast was still best and fastest.
+  - Claude's "24/24" was biased.
+  - It found real Gnomon bugs, all fixed in `22107c2`:
+    - Excel's `B8#1` last-edit format
+    - `changed()` from None
+    - steps already true before the user acts
+    - selections held while later steps change them
+    - the FL recipe routing the selected Sampler
+- **Speed by setting** (median to step 1): Haiku about 2.3–2.5 s but clearly worse plans; Sonnet about 2.8–3.4 s; standard Opus about 3.6–3.7 s; Opus fast about 1.85 s.
+
+## 7. Environment and gotchas
+
+- **uv** isn't on PATH in older terminals. Use `C:\Users\mokht\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe\uv.exe`, or `gnomon\.venv\Scripts\python.exe`.
+  - Ignore the `VIRTUAL_ENV ... does not match` warning; it comes from another course's venv.
+- **Run:** `cd gnomon`, then `uv run python -m gnomon`.
+- **Tests:** `uv run pytest -q`.
+- **Console output:** set `PYTHONIOENCODING=utf-8` when printing contexts.
+- **Line endings:** git has `core.autocrlf=true` and files are often checked out as CRLF. Scripted `str.replace` edits on multi-line text fail silently or break. Use the Edit tool, or normalise `\r\n` in scripts. Watch `\n` escapes inside heredoc Python too; this caused two syntax errors.
+- **Testing the UI without showing it:** `QT_QPA_PLATFORM=offscreen GNOMON_CAPTURE=1`. Nothing is drawn on the user's screen.
+- **Display:** one 1920×1080 screen at 125% (120 dpi). Everything works in physical pixels (DPI-aware; Qt's DPI scaling is off).
+- **FL Studio:**
+  - The MIDI link runs over loopMIDI: the script's input is `loopMIDI Port` (controller type "Gnomon Probe", port 10), and its output is `Gnomon out` (port 10).
+  - FL keeps re-linking the output `loopMIDI Port` to port 10. Gnomon now listens on both ports, so this no longer needs fixing.
+  - If ports exist but carry no data, restart the Windows MIDI Service (`midisrv`), then loopMIDI (in memory).
+  - FL once got stuck on an "ASIO Error" dialog after a display change.
+  - The probe script is in `Documents\Image-Line\FL Studio\Settings\Hardware\GnomonProbe\`.
+- **MSI Center** leaks UDP sockets until localhost UDP fails (in memory). It no longer matters, since the link uses MIDI.
+- **Excel** can have a process with no window. `main_window_of` then returns None.
+- **Test files:** `gnomon/fixtures/chart_data.xlsx` (Sales A1:B7), `gnomon/fixtures/report.docx` (6 paragraphs, title "Quarterly Sales Report", Aptos), and `Project_4.flp` in FL (both channels play into Master; the Mixer may be shrunk to a bar).
+- **Local, git-ignored data:**
+  - run logs `gnomon/runs/`
+  - context recordings with screenshots `gnomon/src/gnomon/lab/contexts/`
+  - comparison runs `lab/compare_runs/` and blind bundles `lab/blind/`
+  - blind keys `%LOCALAPPDATA%\Gnomon\blind_keys\`
+
+## 8. Next steps, in order
+
+1. **Get the user's go-ahead** on section 3's proposal, then build it: Excel cell-content facts, then the goal check (`goal_when` or a final screenshot check, continuing if the goal isn't met), then look steps. Update `prompt.py`, `PLAN_SCHEMA`, `checks.py`, `session.py`, the engine, and tests.
+2. **Continue the live session:**
+   - Excel: re-test the user's sum and `#NAME?` cases.
+   - Word: the adapter's first live use.
+   - FL: also read the Channel Rack's window class, then add a `channel_rack` region to `fl/panels.py` and a target for the recipe's `select_piano` step.
+3. **Watch in the live session:**
+   - whether the bar gets keyboard focus reliably
+   - whether the 0.8 s settle feels right
+   - whether step checks on Sonnet are accurate
+4. **Then close Milestone 2** (`MILESTONE2.md` "Progress") and plan Milestone 3 (vision), with a plan file approved by the user before building, as for every milestone so far.
+
+**Still open from the user:** what the course grades (they'll send it), and whether Gnomon may scroll an app to bring a target into view (default no).
+
+## 9. Commit trail (newest first)
+
+`add8ce7` live-run fixes · `477e6d5` command bar and app wiring · `a6345a0` engine streaming plans, repair, checks, re-plan · `801500b`/`5cea5dc` contains exact, contains_text · `22107c2` fixes from the Codex evaluation · `632f945`/`a9394e0` blind tools and the Codex prompt · `3a62093` model comparison · `09b7eba` planner pieces and Word adapter · `9b2a8cd` Milestone 1 done, Milestone 2 plan · Milestone 1 fixes `8d4e00f`, `d19e583`, `0178d43` · Milestone 1 build `e2cb804`, `0b46280`, `d0dbbcf` · Milestone 0 `3a9d238` and earlier.

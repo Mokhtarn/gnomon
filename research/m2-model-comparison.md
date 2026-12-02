@@ -16,7 +16,7 @@
 >
 > **No model's plans were flawless.** The bigger problems were in Gnomon itself, all fixed on 2026-12-02:
 > - Excel's edit fact was the misleading `B8#1`. It's now an address, plus an edit counter that starts at 0.
-> - `contains()` on lists was exact-only. It now matches text inside items.
+> - `contains()` on lists is exact, as before. The instructions now say so plainly, and a separate `contains_text()` is the explicit loose match for "any delay will do".
 > - Plans could complete before the user acted. A new local check rejects them.
 > - The planner instructions had no guidance on selections that later steps change.
 > - The FL reverb recipe routed the *selected* channel. The project opens with Sampler selected, so it needed a "select the piano" step.

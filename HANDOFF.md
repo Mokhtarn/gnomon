@@ -14,6 +14,12 @@ For a new Claude Code session picking up this project. Read this file first, the
 - **API key:** in `.env` at the **repo root** (`Gnomon\.env`, git-ignored). The planner reads it itself. **Never open, print or copy it.** An attempt to print its prefix was blocked.
 - **Budget:** prepaid Anthropic credit of about $5, and the user tops up $5 when asked. **Spent so far: $2.90** (ledger `%LOCALAPPDATA%\Gnomon\spend.jsonl`; `from gnomon.brain.planner import spent`). Tell the user before a run that would pass the remaining credit. The app stops planning at `GNOMON_BUDGET` (default 4.9). The user also has $5 of OpenAI credit; Gnomon's own LLM is Anthropic only.
 - **Don't grade your own model family unblinded.** Claude scored Opus highest, the user objected, and a blind Codex evaluation found the scoring biased (section 6). For model choices, offer a blind or independent check.
+- **Keep the record current. The user expects it.**
+  - Every decision goes in `docs/DECISIONS.md`: what, why, trade-off, source.
+  - Progress, measurements and live-run results go in the milestone file (`MILESTONE2.md` "Progress", one "Live run" section per session).
+  - Experiments go in `research/`.
+  - Architecture changes go in `docs/adapter-interface.md`. **It is out of date:** it stops at Milestone 1 and has nothing on the planner, command bar or streaming. Update it.
+  - Run logs and the spend ledger are local only, so summarise anything important into those files.
 - **Commits:** commit when a piece is done, on `main` (the user hasn't asked for branches or PRs). End commit messages with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
 ## 2. What Gnomon is

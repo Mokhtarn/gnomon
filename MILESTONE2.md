@@ -17,6 +17,20 @@ Status: approved 2026-12-01. **Built except the live session** (2026-12-02); see
 
 Not yet: the Channel Rack highlight in FL (needs FL open once to read its window type).
 
+### Live run 1 (2026-12-02, Excel, run `gnomon/runs/20261202-173605`)
+
+| Request | What happened | Verdict |
+|---|---|---|
+| "sum of this data as a function in a new sheet" | Plan: add a sheet, then type `=SUM(Sales!B2:B7)` and press Enter. Step 1 appeared after 2.9 s. It said done at the first cell commit | **Wrong:** done without knowing the cell's contents |
+| "… in sheet one" | Sheet1 tab, click A1, type the formula. Done when a cell was committed, even by clicking out without typing | **Wrong,** for the same reason |
+| "there's an error" (the cell showed `#NAME?`) | The model guessed "fix the function name": it could see `#NAME?` but not the formula. A step was already true, the repair round fixed the plan, and the shorter repaired plan then "completed" instantly | **Bug** (fixed in `add8ce7`), plus missing facts |
+| "still a problem" | Click A1, fix the misspelled name. Same weak completion check | Unclear |
+
+- **Speed:** first step 2.9–4.9 s after Enter. That's slower than in the comparison (1.85 s), because the first requests also carried more context. To look at.
+- **Cost:** about $0.28 for the four requests.
+- **Root cause:** Excel facts reported *that* a cell was edited, not *what* is in it, so the model used "an edit happened" as its proof of done. Fix approved: richer Excel facts (decision 31 in `docs/DECISIONS.md`), with the goal check and look steps proposed (decision 30).
+- **Not yet tried live:** Word, FL, question chips, screenshot-checked steps, the re-plan.
+
 ## Goal
 
 You type what you want. The model writes a recipe, and the Milestone 1 engine runs it exactly as it runs the hand-written ones. Steps still advance locally, with no model call, wherever an adapter reports well-defined state.

@@ -1,0 +1,9 @@
+﻿
+
+Algorithm : SHA256
+Hash      : 756BF7489F2C35B3A5355E7DD059C374CB1EFCE431B12205EDF84A4C0D1205B1
+Path      : C:\Users\mokht\Documents\Uni\EECE503P\Gnomon\research\codex-eval\scores.csv
+
+
+
+

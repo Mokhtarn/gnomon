@@ -1,0 +1,128 @@
+[
+  {
+    "model": "haiku",
+    "run": "20261201-190241",
+    "n": 12,
+    "mean": 85.25,
+    "bad": 7,
+    "median_step1": 2459.6,
+    "n_step1": 11,
+    "median_total": 4013.3999999999996,
+    "mean_cost": 0.0006758333333333333,
+    "dimensions": {
+      "goal": 20,
+      "conditions": 33.166666666666664,
+      "targets": 12.916666666666666,
+      "economy": 9.833333333333334,
+      "clarity": 9.333333333333334
+    }
+  },
+  {
+    "model": "haiku_think",
+    "run": "20261201-190241",
+    "n": 12,
+    "mean": 83.5,
+    "bad": 10,
+    "median_step1": 2450.6,
+    "n_step1": 9,
+    "median_total": 3881.9,
+    "mean_cost": 0.0007083333333333334,
+    "dimensions": {
+      "goal": 19.166666666666668,
+      "conditions": 33.166666666666664,
+      "targets": 12.5,
+      "economy": 10,
+      "clarity": 8.666666666666666
+    }
+  },
+  {
+    "model": "opus",
+    "run": "20261201-190241",
+    "n": 12,
+    "mean": 90.25,
+    "bad": 4,
+    "median_step1": 3744.3,
+    "n_step1": 11,
+    "median_total": 6476.55,
+    "mean_cost": 0.0253125,
+    "dimensions": {
+      "goal": 22.5,
+      "conditions": 34.666666666666664,
+      "targets": 13.75,
+      "economy": 9.833333333333334,
+      "clarity": 9.5
+    }
+  },
+  {
+    "model": "opus_fast",
+    "run": "20261201-190907",
+    "n": 12,
+    "mean": 92.75,
+    "bad": 5,
+    "median_step1": 1847.6,
+    "n_step1": 11,
+    "median_total": 2943.2,
+    "mean_cost": 0.05097666666666667,
+    "dimensions": {
+      "goal": 23.75,
+      "conditions": 35.666666666666664,
+      "targets": 13.75,
+      "economy": 10,
+      "clarity": 9.583333333333334
+    }
+  },
+  {
+    "model": "sonnet",
+    "run": "20261201-190241",
+    "n": 12,
+    "mean": 88.91666666666667,
+    "bad": 6,
+    "median_step1": 3219.3999999999996,
+    "n_step1": 10,
+    "median_total": 5269.0,
+    "mean_cost": 0.012033333333333333,
+    "dimensions": {
+      "goal": 23.333333333333332,
+      "conditions": 35.25,
+      "targets": 11.666666666666666,
+      "economy": 9.5,
+      "clarity": 9.166666666666666
+    }
+  },
+  {
+    "model": "sonnet",
+    "run": "20261201-190907",
+    "n": 12,
+    "mean": 87.08333333333333,
+    "bad": 7,
+    "median_step1": 2832.0,
+    "n_step1": 10,
+    "median_total": 5215.7,
+    "mean_cost": 0.011160833333333333,
+    "dimensions": {
+      "goal": 22.083333333333332,
+      "conditions": 34.166666666666664,
+      "targets": 12.083333333333334,
+      "economy": 9.5,
+      "clarity": 9.25
+    }
+  },
+  {
+    "model": "sonnet_think",
+    "run": "20261201-190241",
+    "n": 12,
+    "mean": 89.5,
+    "bad": 4,
+    "median_step1": 3047.1000000000004,
+    "n_step1": 10,
+    "median_total": 5295.4,
+    "mean_cost": 0.013300833333333333,
+    "dimensions": {
+      "goal": 23.333333333333332,
+      "conditions": 34.583333333333336,
+      "targets": 12.5,
+      "economy": 9.416666666666666,
+      "clarity": 9.666666666666666
+    }
+  }
+]

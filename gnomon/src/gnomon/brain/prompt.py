@@ -142,6 +142,24 @@ spaces use k("reverb.param.Wet level").
 A missing key is None; any comparison with None is false. Conditions are checked on every \
 state change, so they must be cheap and exact.
 
+Pitfalls (each of these has broken real plans):
+- contains(list, "text") matches an element that contains the text, ignoring case: \
+contains(mixer.slots, "Delay") is true for ["Fruity Delay 3", None, ...]. For exact equality \
+of a list element use list[0] == "...".
+- changed() and grows() compare with the value when the step began. changed() is false while \
+the fact had no value then (None), so use it only on facts that have a value now; to detect \
+"the user edited something", prefer a counter with grows().
+- Compare facts with values in the form the Facts list shows (an address is "B8", a count is a \
+number). Read each fact's meaning: what updates it and what doesn't (formatting is not an edit).
+- A momentary step (hold false) or the last step must need the user's action to become true. \
+If its condition is already true now (menu.open == False while no menu is open), the step and \
+the plan complete at once. Gnomon rejects such plans.
+- hold: true means "must stay true until the task ends". Selections, cursor positions and \
+selected tabs usually change in later steps (selecting the next paragraph, pressing Enter, \
+opening another tab): give such steps hold: false, or Gnomon steps back to them.
+- Include every prerequisite the user needs: open the panel that holds the control, select \
+the right item before a command that acts on the selection.
+
 # Worked examples
 
 These are hand-verified plans for two tasks, in the answer shape.

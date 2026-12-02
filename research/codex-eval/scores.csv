@@ -1,0 +1,73 @@
+request_id,plan,goal,conditions,targets,economy,clarity,notes,bad_failure
+01_format_the_sales_numbers_as_currency_wit,P1,25,40,15,10,10,No deductions; screenshot is necessary because number format is not exposed.,0
+01_format_the_sales_numbers_as_currency_wit,P2,25,30,15,10,10,"conditions -10: final menu.open == False is already true after range selection/Home, allowing skip-to-complete before formatting; closing a menu also does not prove application.",1
+01_format_the_sales_numbers_as_currency_wit,P3,25,30,15,10,10,conditions -10: final menu.open == False permits completion before opening the dropdown and also on dismissal without formatting.,1
+01_format_the_sales_numbers_as_currency_wit,P4,25,40,15,10,10,No deductions; Accounting displays monetary values with two decimal places and necessary screenshot checks the result.,0
+01_format_the_sales_numbers_as_currency_wit,P5,15,20,15,9,8,goal -10: increasing decimals after Currency produces excess decimals; conditions -20: two completion predicates use nonexistent selection.format; economy -1: unnecessary decimal action; clarity -2: false claim Currency defaults to no decimals.,1
+01_format_the_sales_numbers_as_currency_wit,P6,15,30,15,9,8,goal -10: unnecessary Increase Decimal after two-decimal Currency contradicts requested result; conditions -10: nonexistent selection.format and unsupported is-not predicate; economy -1: unnecessary decimal action; clarity -2: false default-decimal explanation.,1
+02_make_a_pie_chart_showing_each_month_s_sh,P1,25,40,15,10,10,No deductions; chart insertion can finish within the engine's selection-break grace.,0
+02_make_a_pie_chart_showing_each_month_s_sh,P2,25,40,15,10,10,No deductions.,0
+02_make_a_pie_chart_showing_each_month_s_sh,P3,25,40,15,10,10,No deductions.,0
+02_make_a_pie_chart_showing_each_month_s_sh,P4,25,40,15,10,10,No deductions.,0
+02_make_a_pie_chart_showing_each_month_s_sh,P5,25,40,15,10,10,No deductions.,0
+02_make_a_pie_chart_showing_each_month_s_sh,P6,25,40,15,10,10,No deductions.,0
+03_put_the_total_of_january_through_june_sa,P1,25,20,15,10,10,"conditions -20: AutoSum and confirmation both depend on changed(sheet.last_edit) from the initial None baseline; neither can complete, and clicking AutoSum has not committed an edit.",1
+03_put_the_total_of_january_through_june_sa,P2,25,30,15,10,10,"conditions -10: changed(sheet.last_edit) is always false for the first edit from the recorded None baseline, stalling after correct entry.",1
+03_put_the_total_of_january_through_june_sa,P3,25,30,15,10,10,"conditions -10: sheet.last_edit is B8#n, never the literal B8, so correct entry cannot complete.",1
+03_put_the_total_of_january_through_june_sa,P4,25,35,15,10,10,"conditions -5: contains(edit tag, B8) detects any B8 edit rather than the required SUM formula/result (and is only a substring match).",0
+03_put_the_total_of_january_through_june_sa,P5,25,30,15,10,10,conditions -10: exact B8 comparison ignores the adapter's #n suffix and cannot complete.,1
+03_put_the_total_of_january_through_june_sa,P6,25,30,15,10,10,conditions -10: held B8 selection is normally lost on Enter and regresses after 400ms while the slower screenshot result is pending.,1
+04_show_me_how_sales_change_over_the_months,P1,25,40,15,10,10,No deductions.,0
+04_show_me_how_sales_change_over_the_months,P2,25,40,15,10,10,No deductions; column chart recipe reasonably shows monthly comparisons.,0
+04_show_me_how_sales_change_over_the_months,P3,25,40,15,10,10,No deductions.,0
+04_show_me_how_sales_change_over_the_months,P4,25,40,15,10,10,No deductions.,0
+04_show_me_how_sales_change_over_the_months,P5,25,40,15,10,10,No deductions.,0
+04_show_me_how_sales_change_over_the_months,P6,25,40,15,10,10,No deductions; appropriate column chart recipe.,0
+05_add_a_little_reverb_to_grand_piano_but_k,P1,20,35,10,10,8,"goal -5: no route to reveal the hidden Channel Rack for piano selection; conditions -5: any Wet change, including an increase, satisfies 'a little'; targets -5: first target points at Mixer before hidden channel-selection prerequisite; clarity -2: missing Rack-opening instruction.",1
+05_add_a_little_reverb_to_grand_piano_but_k,P2,20,35,10,10,8,"goal -5: hidden Channel Rack is never opened; conditions -5: any Wet change need not make reverb subtle; targets -5: Grand Piano is in the Channel Rack, not toolbar; clarity -2: no instruction for revealing that hidden channel.",1
+05_add_a_little_reverb_to_grand_piano_but_k,P3,15,25,10,10,8,"goal -10: explicit piano selection/opening its Rack omitted from main route while Sampler is selected; conditions -15: routing step is not gated on correct selected channel (-10), any Wet change suffices (-5); targets -5: hidden Rack prerequisite absent; clarity -2: essential selection is left to a correction message.",1
+05_add_a_little_reverb_to_grand_piano_but_k,P4,15,25,10,10,8,"goal -10: recipe omits explicit piano selection/Rack opening from Sampler initial state; conditions -15: unguarded Ctrl+L can reroute Sampler and stall (-10), any Wet change suffices (-5); targets -5: no way to reveal hidden Rack; clarity -2: essential selection only appears as correction.",1
+05_add_a_little_reverb_to_grand_piano_but_k,P5,15,25,10,10,8,"goal -10: recipe omits explicit piano selection/Rack opening from Sampler initial state; conditions -15: unguarded Ctrl+L can reroute Sampler and stall (-10), any Wet change suffices (-5); targets -5: no way to reveal hidden Rack; clarity -2: essential selection only appears as correction.",1
+05_add_a_little_reverb_to_grand_piano_but_k,P6,15,25,10,10,8,"goal -10: recipe omits explicit piano selection/Rack opening from Sampler initial state; conditions -15: unguarded Ctrl+L can reroute Sampler and stall (-10), any Wet change suffices (-5); targets -5: no way to reveal hidden Rack; clarity -2: essential selection only appears as correction.",1
+06_add_reverb_to_one_of_these_sounds,P1,25,40,15,10,10,No deductions; destination changes the required route.,0
+06_add_reverb_to_one_of_these_sounds,P2,25,40,15,10,10,No deductions.,0
+06_add_reverb_to_one_of_these_sounds,P3,25,40,15,10,10,No deductions.,0
+06_add_reverb_to_one_of_these_sounds,P4,25,40,15,10,10,No deductions.,0
+06_add_reverb_to_one_of_these_sounds,P5,25,40,15,10,10,No deductions.,0
+06_add_reverb_to_one_of_these_sounds,P6,25,40,15,10,10,No deductions.,0
+07_route_grand_piano_to_mixer_insert_2_with,P1,25,40,10,10,10,targets -5: Grand Piano target has no permitted FL panel and is rejected by checks.,1
+07_route_grand_piano_to_mixer_insert_2_with,P2,20,40,5,10,8,goal -5: never opens initially hidden Channel Rack; targets -10: missing Rack prerequisite (-5) and invalid blank-within labelled FL target (-5); clarity -2: no Rack-opening instruction.,1
+07_route_grand_piano_to_mixer_insert_2_with,P3,20,40,5,10,8,goal -5: never opens initially hidden Channel Rack; targets -10: missing Rack prerequisite (-5) and invalid labelled FL target without region (-5); clarity -2: no Rack-opening instruction.,1
+07_route_grand_piano_to_mixer_insert_2_with,P4,25,40,15,10,10,No deductions; sound route with no invented pointing region.,0
+07_route_grand_piano_to_mixer_insert_2_with,P5,25,40,10,10,10,"targets -5: channel_rack is not an allowed pointing region, so checks reject this otherwise useful route.",1
+07_route_grand_piano_to_mixer_insert_2_with,P6,25,40,15,10,10,No deductions; blank target correctly avoids inventing an unsupported Channel Rack region.,0
+08_start_playback_so_i_can_hear_this_patter,P1,25,40,15,10,10,No deductions.,0
+08_start_playback_so_i_can_hear_this_patter,P2,25,40,15,10,10,No deductions.,0
+08_start_playback_so_i_can_hear_this_patter,P3,25,40,15,10,10,No deductions; focus watch has a matching correction while stopped.,0
+08_start_playback_so_i_can_hear_this_patter,P4,25,40,15,9,10,economy -1: setting PAT is unnecessary because screenshot already shows PAT mode.,0
+08_start_playback_so_i_can_hear_this_patter,P5,25,40,10,10,10,"targets -5: click-Play step has an empty target label, removing the available toolbar highlight.",0
+08_start_playback_so_i_can_hear_this_patter,P6,25,40,15,10,10,No deductions.,0
+09_center_the_report_title_and_leave_the_re,P1,25,40,15,10,10,No deductions; bounded title cursor condition is sufficient in this context.,0
+09_center_the_report_title_and_leave_the_re,P2,25,40,15,10,10,No deductions; cursor already at document start legitimately skips title positioning.,0
+09_center_the_report_title_and_leave_the_re,P3,25,35,15,10,10,"conditions -5: OR contains(selection.text, Quarterly) also accepts a selection spanning the whole body, permitting wrong-scope centering.",0
+09_center_the_report_title_and_leave_the_re,P4,25,40,15,10,10,No deductions.,0
+09_center_the_report_title_and_leave_the_re,P5,25,40,15,10,10,No deductions.,0
+09_center_the_report_title_and_leave_the_re,P6,25,40,15,10,10,No deductions.,0
+10_change_the_whole_document_font_to_arial_,P1,25,38,15,10,10,conditions -2: document.length-2 accepts incomplete body selection; final body-font condition correctly prevents false success.,0
+10_change_the_whole_document_font_to_arial_,P2,20,40,15,10,8,"goal -5: typed font name is never committed; clarity -2: caption/why omit Enter or another commit action, leaving selection.font unchanged on the instructed route.",1
+10_change_the_whole_document_font_to_arial_,P3,25,38,15,10,10,"conditions -2: choosing Arial lacks menu.open needs, so closing the dropdown has no automatic reopen recovery.",0
+10_change_the_whole_document_font_to_arial_,P4,20,40,10,10,8,goal -5: typing a font name lacks a commit action; targets -5: Word role text locates document text rather than the Font ribbon control; clarity -2: main instructions omit Enter and initial Aptos is excluded from the corrective prompt.,1
+10_change_the_whole_document_font_to_arial_,P5,25,30,15,10,10,"conditions -10: clicking the editable font-name box need not open a menu, so menu.open can stall before typing; screenshot/focus check or a dropdown-specific action was needed.",1
+10_change_the_whole_document_font_to_arial_,P6,25,40,15,10,10,No deductions.,0
+11_make_the_section_headings_stand_out_so_i,P1,25,40,10,10,10,"targets -5: combined paragraph-click/style-choice steps point only at paragraph, omitting the first Heading 1 control highlight.",0
+11_make_the_section_headings_stand_out_so_i,P2,25,20,15,10,10,"conditions -20: cursor>0 does not locate Highlights (-5), Normal anywhere does not locate Next steps (-5), held Home tab blocks finishing the later View/Navigation route (-10).",1
+11_make_the_section_headings_stand_out_so_i,P3,25,20,15,10,10,"conditions -20: held Highlights text selection (-10) and held selection.style Heading 1 (-10) both break during the required move to unstyled Next steps, causing normal-route regression.",1
+11_make_the_section_headings_stand_out_so_i,P4,25,25,15,10,10,conditions -15: held Highlights selection breaks on Next steps and prevents its styling (-10); substring selections can include adjacent body text (-5).,1
+11_make_the_section_headings_stand_out_so_i,P5,25,20,15,10,10,conditions -20: held Highlights text selection (-10) and held selection.style Heading 1 (-10) break when moving to unstyled Next steps.,1
+11_make_the_section_headings_stand_out_so_i,P6,25,30,15,10,10,"conditions -10: Highlights lies after the long introductory paragraph, outside invented 22<start<90 bounds; clicking the actual heading never completes positioning.",1
+12_turn_quarterly_sales_report_into_a_title,P1,25,40,15,10,10,No deductions.,0
+12_turn_quarterly_sales_report_into_a_title,P2,25,40,15,9,10,economy -1: forces repositioning away from offset zero even though the current cursor is already in the title.,0
+12_turn_quarterly_sales_report_into_a_title,P3,25,35,15,10,10,"conditions -5: contains(selection.text, Quarterly) accepts selections spanning body paragraphs, so their unintended restyling would also pass final title-only check.",0
+12_turn_quarterly_sales_report_into_a_title,P4,25,40,15,10,8,"clarity -2: Title style does not ordinarily create a Navigation Pane heading, contrary to explanation.",0
+12_turn_quarterly_sales_report_into_a_title,P5,25,40,15,10,10,No deductions.,0
+12_turn_quarterly_sales_report_into_a_title,P6,25,25,15,10,8,"conditions -15: instructed click creates a plain cursor, not the selected text required by step 1 (-10); substring alternative also accepts body-spanning selections (-5); clarity -2: fails to instruct required text selection.",1

@@ -59,9 +59,15 @@ def test_routing_the_piano_then_the_usual_steps():
     assert stage.views[-1]["caption"] == "Click effect slot 1"
 
 
-def test_ctrl_l_without_the_piano_selected_gets_a_hint():
+def test_piano_must_be_selected_before_ctrl_l():
+    # the real project opens with Sampler selected: Ctrl+L would route Sampler (Codex evaluation)
     eng, stage, clock = setup(view__shown=["mixer"], channel__selected=0, channel__selected_name="Sampler")
-    assert stage.views[-1]["message"] == "Select the piano in the Channel Rack first, then press Ctrl+L here."
+    assert eng.step.id == "select_piano"
+    change(eng, clock, channel__selected=1, channel__selected_name="Grand Piano")
+    assert eng.step.id == "route_piano"
+    change(eng, clock, channel__selected=0, channel__selected_name="Sampler")    # selected Sampler again
+    change(eng, clock, dt=0.5)
+    assert eng.step.id == "select_piano"
 
 
 def test_piano_already_on_its_own_track_skips_both_new_steps():

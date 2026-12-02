@@ -1,0 +1,5 @@
+Earlier 01 P1: B8 selection alone completes task through future changed(selection.range), before AutoSum.
+Earlier 05 P3/P5: contains(list, Delay) is exact membership, so Fruity Delay 3 never satisfies it.
+Earlier 11 P6: clicking title leaves tab.selected None; positioning predicate cannot finish to show Home step.
+Earlier 12 P5: required Enter invalidates held cursor 22; subsequent Insert action regresses to positioning.
+Earlier 12 P1: replacing Table popup with Insert Table dialog clears menu.open and regresses to Table-menu step before insertion.

@@ -6,7 +6,7 @@ recap: Charts live on the Insert tab. Select the data first and Excel draws it.
 params:
   data_range: sheet.used_range
 
-watch: [sheet.name, sheet.last_edit]
+watch: [sheet.name, sheet.edits]
 
 steps:
   - id: select_data

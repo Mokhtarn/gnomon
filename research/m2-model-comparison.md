@@ -1,5 +1,28 @@
 # Planner model comparison (2026-12-01)
 
+> **Correction (2026-12-02), after an independent blind evaluation by Codex** ([codex-eval/report.md](codex-eval/report.md)).
+>
+> **The choice stands: Opus 5.5 in fast mode.** It was fastest in both experiments (median step 1: 1.85 s on these requests, 1.86 s on Codex's own) and scored highest, though only narrowly (92.75 vs 90.25 for Opus and 89.50 for Sonnet with thinking, out of 100, on these plans).
+>
+> **The scoring below is wrong in places, and favoured Opus.**
+> - It was not blind.
+> - It gave standard Opus 24/24 despite plans whose conditions can never come true:
+>   - `contains(mixer.slots, "Delay")`, which was exact list membership at the time
+>   - `changed(sheet.last_edit)` from an empty start
+> - It gave fast mode the same score without judging its own plans.
+> - It was stricter with Haiku and Sonnet for comparable faults.
+>
+> **The step-1 medians counted missing values as zero.** Fast mode was 1.85 s, not 1.77 s.
+>
+> **No model's plans were flawless.** The bigger problems were in Gnomon itself, all fixed on 2026-12-02:
+> - Excel's edit fact was the misleading `B8#1`. It's now an address, plus an edit counter that starts at 0.
+> - `contains()` on lists was exact-only. It now matches text inside items.
+> - Plans could complete before the user acted. A new local check rejects them.
+> - The planner instructions had no guidance on selections that later steps change.
+> - The FL reverb recipe routed the *selected* channel. The project opens with Sampler selected, so it needed a "select the piano" step.
+>
+> The tables below are kept as originally written.
+
 **Decision: Claude Opus 5.5 in fast mode** is the default planner. It was the only setting that showed the first step in under 2 s, and its plans were the best. Claude Sonnet 5.5 (thinking off) is the fallback if cost matters: about 1 s slower, a few weaker plans, a quarter of the price.
 
 ## Setup

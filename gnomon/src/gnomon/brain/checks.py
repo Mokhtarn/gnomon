@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass, field
 
 from gnomon.brain.context import Context, _clean
-from gnomon.engine.conditions import Condition, ConditionError
+from gnomon.engine.conditions import Condition, ConditionError, Context as CondContext
 from gnomon.engine.recipe import Recipe, parse
 
 A1 = re.compile(r"^\$?[A-Z]{1,3}\$?\d+(:\$?[A-Z]{1,3}\$?\d+)?$", re.IGNORECASE)
@@ -151,6 +151,7 @@ def check(plan: dict, ctx: Context, recipe_id: str = "model_plan") -> Checked:
             add("warning", "watch", f"unknown fact {k!r} dropped")
     mistakes = [m for m in plan.get("mistakes") or [] if cond_issues(m["when"], "plan mistake")[0]]
 
+    _already_true(steps, params, ctx, add)
     try:
         recipe = parse({"id": recipe_id, "app": ctx.app, "title": plan.get("title") or ctx.request,
                         "params": params, "watch": watch, "mistakes": mistakes, "steps": steps,
@@ -159,6 +160,33 @@ def check(plan: dict, ctx: Context, recipe_id: str = "model_plan") -> Checked:
         add("error", "plan", str(e))
         recipe = None
     return Checked(recipe, issues)
+
+
+def _already_true(steps: list[dict], params: dict, ctx: Context, add) -> None:
+    """A step whose condition is already true before the user does anything completes at once.
+    Fine for a lasting state that's already reached (Gnomon skips it), but a momentary step
+    (or the last step) that's already true means the plan can finish without the user acting:
+    e.g. a final `menu.open == False` while no menu is open (found by the Codex evaluation)."""
+    facts = dict(ctx.facts)
+    try:
+        values = {k: Condition(v).value(CondContext(facts, {}, {})) for k, v in params.items()}
+    except ConditionError:
+        return
+    cctx = CondContext(facts, dict(facts), values)
+    for i, s in enumerate(steps, start=1):
+        if s["check"] != "local":
+            continue
+        try:
+            now_true = Condition(s["done_when"])(cctx)
+        except ConditionError:
+            continue
+        if not now_true:
+            continue
+        if not s["hold"] or i == len(steps):
+            add("error", f"step {i}", "condition is already true before the user acts, so the step "
+                "(and the plan) would complete at once; use a condition the user's action makes true")
+        else:
+            add("info", f"step {i}", "already done now: Gnomon will skip it")
 
 
 def _check_target(ctx, label, role, within, names, params, where, add) -> None:

@@ -1,0 +1,150 @@
+[
+  {
+    "model": "haiku",
+    "n": 12,
+    "mean_quality": 90.08333333333333,
+    "bad_failures": 6,
+    "median_step1_ms": 2276.4,
+    "n_step1": 10,
+    "median_total_ms": 3920.85,
+    "mean_cost": 0.0006908333333333333,
+    "median_cost": 0.00065,
+    "total_cost": 0.00829,
+    "median_first_response_ms": 2317.45,
+    "errors": 3,
+    "kinds": {
+      "plan": 10,
+      "recipe": 1,
+      "question": 1
+    },
+    "served_by": {
+      "claude-haiku-5-5": 12
+    },
+    "fast_flags": {
+      "0.0": 12
+    }
+  },
+  {
+    "model": "haiku_think",
+    "n": 12,
+    "mean_quality": 90.5,
+    "bad_failures": 6,
+    "median_step1_ms": 2950.0,
+    "n_step1": 9,
+    "median_total_ms": 3519.8,
+    "mean_cost": 0.0006675,
+    "median_cost": 0.0006349999999999999,
+    "total_cost": 0.00801,
+    "median_first_response_ms": 2665.1,
+    "errors": 2,
+    "kinds": {
+      "plan": 9,
+      "recipe": 2,
+      "question": 1
+    },
+    "served_by": {
+      "claude-haiku-5-5": 12
+    },
+    "fast_flags": {
+      "0.0": 12
+    }
+  },
+  {
+    "model": "sonnet",
+    "n": 12,
+    "mean_quality": 94.25,
+    "bad_failures": 4,
+    "median_step1_ms": 3369.3,
+    "n_step1": 11,
+    "median_total_ms": 5744.1,
+    "mean_cost": 0.013013333333333333,
+    "median_cost": 0.012465,
+    "total_cost": 0.15616,
+    "median_first_response_ms": 3330.75,
+    "errors": 0,
+    "kinds": {
+      "plan": 11,
+      "question": 1
+    },
+    "served_by": {
+      "claude-sonnet-5-5": 12
+    },
+    "fast_flags": {
+      "0.0": 12
+    }
+  },
+  {
+    "model": "sonnet_think",
+    "n": 12,
+    "mean_quality": 92,
+    "bad_failures": 6,
+    "median_step1_ms": 2876.8,
+    "n_step1": 11,
+    "median_total_ms": 5326.05,
+    "mean_cost": 0.013113333333333333,
+    "median_cost": 0.01279,
+    "total_cost": 0.15736,
+    "median_first_response_ms": 2874.6000000000004,
+    "errors": 1,
+    "kinds": {
+      "plan": 11,
+      "question": 1
+    },
+    "served_by": {
+      "claude-sonnet-5-5": 12
+    },
+    "fast_flags": {
+      "0.0": 12
+    }
+  },
+  {
+    "model": "opus",
+    "n": 12,
+    "mean_quality": 94.91666666666667,
+    "bad_failures": 4,
+    "median_step1_ms": 3563.1000000000004,
+    "n_step1": 10,
+    "median_total_ms": 6168.0,
+    "mean_cost": 0.0245325,
+    "median_cost": 0.024544999999999997,
+    "total_cost": 0.29439,
+    "median_first_response_ms": 3485.45,
+    "errors": 1,
+    "kinds": {
+      "plan": 10,
+      "recipe": 1,
+      "question": 1
+    },
+    "served_by": {
+      "claude-opus-5-5": 12
+    },
+    "fast_flags": {
+      "0.0": 12
+    }
+  },
+  {
+    "model": "opus_fast",
+    "n": 12,
+    "mean_quality": 96.08333333333333,
+    "bad_failures": 2,
+    "median_step1_ms": 1858.35,
+    "n_step1": 10,
+    "median_total_ms": 2612.6000000000004,
+    "mean_cost": 0.04765916666666667,
+    "median_cost": 0.04739,
+    "total_cost": 0.57191,
+    "median_first_response_ms": 1858.35,
+    "errors": 0,
+    "kinds": {
+      "plan": 10,
+      "recipe": 1,
+      "question": 1
+    },
+    "served_by": {
+      "claude-opus-5-5": 12
+    },
+    "fast_flags": {
+      "1.0": 12
+    }
+  }
+]

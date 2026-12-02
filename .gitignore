@@ -10,3 +10,5 @@ gnomon/runs/
 gnomon/src/gnomon/lab/contexts/
 gnomon/src/gnomon/lab/compare_runs/
 gnomon/src/gnomon/lab/blind/
+__pycache__/
+~$*

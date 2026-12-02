@@ -121,7 +121,9 @@ def main() -> None:
         rs = [r for r in rows if r["model"] == name and not r["error"]]
         if not rs:
             continue
-        med = lambda k: round(statistics.median(r["timings_ms"].get(k, 0) for r in rs))
+        # only responses that have the value: a recipe or question answer has no step 1, and
+        # counting it as 0 understated the median (found by the Codex evaluation)
+        med = lambda k: round(statistics.median([r["timings_ms"][k] for r in rs if k in r["timings_ms"]] or [0]))
         print(f"{name:6} {len(rs):2}  {med('first_text'):10}  {med('step1'):6}  {med('total'):6}"
               f"             {sum(r['errors'] or 0 for r in rs):6}  {sum(r['screenshot_steps'] or 0 for r in rs):10}"
               f"  ${sum(r['cost'] for r in rows if r['model'] == name):.3f}")

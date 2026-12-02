@@ -76,7 +76,7 @@ def test_wrong_selection_gives_a_correction_and_an_edit_is_a_detour():
     eng, stage, events, clock = setup()
     change(eng, clock, selection__range="A1:A7")
     assert stage.views[-1]["message"] == "That's A1:A7. Drag across all of A1:B7."
-    change(eng, clock, sheet__last_edit="C3#1")
+    change(eng, clock, sheet__last_edit="C3", sheet__edits=1)
     assert stage.views[-1]["amber"] is True
     eng.on_resume()
     assert stage.views[-1]["amber"] is False

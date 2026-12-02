@@ -1,0 +1,7 @@
+01 P3: completes immediately on selecting B2:B7 while menu.open remains False; no format action occurred.
+02 P1 control: chart insertion completes despite selection loss, using 400ms grace; no false hold penalty.
+03 P2: correct first edit B8#1 cannot satisfy changed from None and returns to B8 selection after grace.
+03 P6: necessary screenshot step has not completed before held B8 selection regresses after Enter; assumes advertised screenshot verification takes >400ms.
+11 P3: moving from styled Highlights to normal Next steps returns to Highlights selection after 400ms.
+11 P6: cursor in actual Highlights (beyond offset 90) cannot satisfy its fabricated position range; position step remains current.
+12 P6: instructed single click inside title cannot complete a predicate requiring selected text or already-applied Title style.

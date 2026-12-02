@@ -11,7 +11,7 @@ from gnomon.engine.recipe import RECIPES_DIR
 
 def excel_ctx():
     cat = [{"key": k, "type": "str", "meaning": "", "exact": True} for k in
-           ("selection.range", "sheet.used_range", "sheet.charts", "sheet.last_edit", "sheet.name",
+           ("selection.range", "sheet.used_range", "sheet.charts", "sheet.last_edit", "sheet.edits", "sheet.name",
             "tab.selected", "menu.open", "menu.name", "window.foreground_app")]
     return Context(app="excel", title="chart_data.xlsx - Excel", request="make a column chart",
                    facts={"selection.range": "A1", "sheet.used_range": "A1:B7", "sheet.charts": 0},
@@ -81,3 +81,21 @@ def test_instructions_are_stable_and_schema_orders_steps_after_the_header():
     assert system_prompt() == system_prompt()                 # cacheable: no per-call text
     order = list(PLAN_SCHEMA["properties"])
     assert order.index("steps") > order.index("params") > order.index("kind")
+
+
+def test_a_step_already_true_before_the_user_acts_is_rejected():
+    # Sonnet's currency plan ended on `menu.open == False`, true before any menu opened (Codex)
+    ctx = excel_ctx()
+    ctx.facts["menu.open"] = False
+    plan = recipe_as_answer(RECIPES_DIR / "excel_chart.yaml")
+    plan["steps"][3]["done_when"] = "menu.open == False"
+    res = check(plan, ctx)
+    assert any(i.where == "step 4" and i.level == "error" and "already true" in i.what for i in res.issues)
+
+
+def test_contains_matches_text_inside_list_items():
+    from gnomon.engine.conditions import Condition, Context as C
+    ctx = C({"mixer.slots": ["Fruity Delay 3", None], "view.visible": ["mixer"]})
+    assert Condition('contains(mixer.slots, "delay")')(ctx)
+    assert not Condition('contains(mixer.slots, "Reeverb")')(ctx)
+    assert Condition('"mixer" in view.visible')(ctx)

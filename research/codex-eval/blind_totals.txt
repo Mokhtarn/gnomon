@@ -1,0 +1,12 @@
+﻿01: 6 plans, mean 87.33/100, 4 bad failures
+02: 6 plans, mean 100.00/100, 0 bad failures
+03: 6 plans, mean 89.17/100, 5 bad failures
+04: 6 plans, mean 100.00/100, 0 bad failures
+05: 6 plans, mean 73.00/100, 6 bad failures
+06: 6 plans, mean 100.00/100, 0 bad failures
+07: 6 plans, mean 92.67/100, 4 bad failures
+08: 6 plans, mean 99.00/100, 0 bad failures
+09: 6 plans, mean 99.17/100, 0 bad failures
+10: 6 plans, mean 94.50/100, 3 bad failures
+11: 6 plans, mean 85.00/100, 5 bad failures
+12: 6 plans, mean 95.83/100, 1 bad failures

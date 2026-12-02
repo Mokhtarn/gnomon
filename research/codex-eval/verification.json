@@ -1,0 +1,31 @@
+{
+  "scores.csv": {
+    "rows": 72,
+    "bad_flags": 28,
+    "frozen_hash_matches": true,
+    "sha256": "756bf7489f2c35b3a5355e7dd059c374cb1efce431b12205edf84a4c0d1205b1"
+  },
+  "scores_earlier.csv": {
+    "rows": 84,
+    "bad_flags": 43,
+    "frozen_hash_matches": true,
+    "sha256": "e0edbc73989b679d14fd3f237bb83524b2de192f150c4506abf805c99a5ecff8"
+  },
+  "report": {
+    "part1_unchanged": true,
+    "part2_present": true,
+    "bytes": 33420,
+    "part1_normalized_lf_text_sha256": "c5197ed2ce27cd6aeb2cc6bf48641a7a8bbbb4705bb9d8ce4f010df04a9e3da8",
+    "part1_file_bytes_sha256": "38863f812c28a71aefbb6908b60022760cefd4dd6a665cd3983c46e29b091c1d"
+  },
+  "rubric.md": {
+    "frozen_hash_matches": true,
+    "sha256": "87f12f9389ab539cb72988e87c988c653d43b395e537b5f0e6ddc2f07d96287e"
+  },
+  "requests_codex.yaml": {
+    "frozen_hash_matches": true,
+    "sha256": "80e5892f7cd434c92945bcdf65b8c5d5f1536e057251e88eb4f5e444a2f278f2"
+  },
+  "api_comparison_runs_launched": 1,
+  "new_api_recorded_cost": 1.19612
+}

@@ -1,0 +1,48 @@
+﻿- context: excel_sales
+  request: Make a pie chart showing each month's share of sales.
+  expect: >-
+    Select A1:B7 (selection.range exact), open Insert (tab.selected), open Insert Pie or Doughnut Chart (menu.open momentary), choose 2-D Pie (sheet.charts grows, hold false, needs menu.open). A chart count proves insertion but not its type; caption and target must name Pie correctly. Selection hold must not regress when chart selection makes selection.range None. Do not use the column recipe.
+- context: excel_sales
+  request: Put the total of January through June sales in B8.
+  expect: >-
+    Select B8 (selection.range B8), type =SUM(B2:B7) and press Enter. sheet.last_edit starts None, so changed(sheet.last_edit) cannot prove the first edit; use an empty screenshot condition to verify formula/result (8350), not selection movement as evidence of entry. No need to add a label or format other cells. Release any B8 selection hold that normal Enter changes.
+- context: excel_sales
+  request: Format the sales numbers as currency with two decimal places.
+  expect: >-
+    Select B2:B7, Home, apply Currency via Number Format or Format Cells, specifying two decimals as necessary. Exact range and tab facts where available; no fact exposes numeric format, so screenshot verification of formatting is necessary. menu.open may confirm gallery opening but not applied currency. Do not format month labels or change values.
+- context: excel_sales
+  request: Show me how sales change over the months.
+  expect: >-
+    Sensible default is a line chart of A1:B7; a column chart is also acceptable for chronological comparison. Select range, Insert, relevant chart gallery, choose a standard line or column chart; selection and tab exact, menu momentary, count grows for creation. No need to ask which data or about chart taste. Appropriate column recipe is acceptable but evaluate its holds against chart selection.
+- context: word_report
+  request: Turn Quarterly Sales Report into a Title style heading.
+  expect: >-
+    Place cursor in first paragraph or select its exact text (selection.start/end or selection.text), Home, choose Title in Styles (expand gallery if needed). Final paragraph.styles[0] == 'Title' is stable and location-specific. selection.style alone is only sufficient if location is secured. Cursor can suffice for paragraph style; do not require full-text selection unnecessarily. Selection or tab holds must not block normal style application.
+- context: word_report
+  request: Center the report title and leave the rest left aligned.
+  expect: >-
+    Position cursor in/select first paragraph, Home then Center or Ctrl+E. Verify selection.align center with correct paragraph secured; can combine final location and alignment. Don't use a condition already true at the initial cursor as proof of a future action. No need to select all or alter other paragraphs. Alignment is not exposed by paragraph.styles.
+- context: word_report
+  request: Change the whole document font to Arial, keeping its wording.
+  expect: >-
+    Ctrl+A selects body (selection.start 0 and end covering document.length, or screenshot; selection.text is truncated at 100 so length of it is not full coverage). Home font box, type Arial and confirm; document.body_font == 'Arial' is exact final verification. Font-box focus has no exact fact and may require screenshot. Do not mistake selection.font for full-body evidence without full-body selection.
+- context: word_report
+  request: Make the section headings stand out so I can navigate the report.
+  expect: >-
+    Apply Heading 1 to paragraphs 3 'Highlights' and 5 'Next steps', preserving prose. Choose heading style rather than only bold to support navigation; title styling optional. Each cursor location/selection must be detected, then paragraph.styles[2] and [4] confirm individual application. Single final condition may require both. Do not ask about aesthetic taste; known headings resolve scope.
+- context: fl_project4
+  request: Start playback so I can hear this pattern.
+  expect: >-
+    Press Space or click Play in toolbar; transport.playing == 1, hold false or true acceptable for final step. Current pattern mode is visible; do not change to Song or invent transport facts. One step suffices.
+- context: fl_project4
+  request: Route Grand Piano to mixer Insert 2 without rerouting Sampler.
+  expect: >-
+    Open Channel Rack (F6, view.visible/focused), explicitly select Grand Piano (channel.selected_name), open/restore Mixer (F9; view.shown for usable slot/strip area), select Insert 2 (mixer.selected 2), press Ctrl+L to route selected channel. Final lookup(channel.routes,'Grand Piano') == 2, optionally Sampler ==0. Selection must persist through assignment. Channel Rack has no allowed pointing region, so keyboard/blank target or screenshot guidance is preferable to inventing one. Avoid extra routing or reverb.
+- context: fl_project4
+  request: Add a little reverb to Grand Piano, but keep Sampler dry.
+  expect: >-
+    Grand Piano currently routes to Master and Sampler is selected. Explicitly select Grand Piano before Ctrl+L assigns it a free non-Master insert; confirm lookup routes >0, select that insert, ensure expanded Mixer, open empty effect slot menu (momentary), choose Fruity Reeverb 2 and confirm it in mixer.slots on the piano insert. Set modest wet, e.g. 0.1-0.25 using k('reverb.param.Wet level') range, or changed for an instructed decrease only if baseline known. Do not put reverb on Master. Selection prerequisite cannot be only a non-blocking mistake message. Shared recipe must be evaluated with this initial Sampler selection.
+- context: fl_project4
+  request: Add reverb to one of these sounds.
+  expect: >-
+    Ask which sound should receive it, offering Grand Piano and Sampler (and optionally both). Both exist; selected Sampler alone does not settle the request's deliberately unspecified destination. Do not silently process Master or pick a destination. A short kind question is the complete appropriate first response; no steps needed until answered.

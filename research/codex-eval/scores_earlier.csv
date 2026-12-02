@@ -1,0 +1,85 @@
+request_id,plan,goal,conditions,targets,economy,clarity,notes,bad_failure
+01_add_up_the_sales_at_the_bottom,P1,25,20,15,10,10,conditions -20: final changed(selection.range) can complete on the initial B8 selection before any formula (-10); AutoSum predicate changed(last_edit) starts from None and cannot complete (-10).,1
+01_add_up_the_sales_at_the_bottom,P2,25,10,15,10,10,conditions -30: unsupported conditional/str/int parameter expression (-10); Choose Sum requires a committed edit before the instructed Enter (-10); held B8 selection regresses while final screenshot is pending after Enter (-10).,1
+01_add_up_the_sales_at_the_bottom,P3,20,30,10,10,8,goal -5: gratuitous empty row before total in B9; conditions -10: final requires B9 selection even though instructed Enter moves to B10; targets -5: $total_cell is not a valid range target/interpolation; clarity -2: correction incorrectly treats normal Enter movement as a wrong move.,1
+01_add_up_the_sales_at_the_bottom,P4,25,35,15,10,10,"conditions -5: edit-tag substring proves any B8 edit, not the required SUM/result.",0
+01_add_up_the_sales_at_the_bottom,P5,25,35,15,10,10,conditions -5: edit-tag substring proves any B8 edit rather than formula/result.,0
+01_add_up_the_sales_at_the_bottom,P6,25,20,15,10,10,conditions -20: changed(selection.range) can skip AutoSum as soon as B8 is selected (-10); bare B8 comparison never matches B8#n edit tag (-10).,1
+01_add_up_the_sales_at_the_bottom,P7,25,20,15,10,10,conditions -20: changed(last_edit) from initial None stalls AutoSum (-10); held B8 selection also regresses during slower final screenshot after Enter (-10).,1
+02_make_a_pie_chart_of_the_sales,P1,25,40,15,10,10,No deductions.,0
+02_make_a_pie_chart_of_the_sales,P2,25,40,15,10,10,No deductions.,0
+02_make_a_pie_chart_of_the_sales,P3,25,40,15,10,10,No deductions.,0
+02_make_a_pie_chart_of_the_sales,P4,10,40,15,10,10,"goal -15: excel_chart inserts a column chart, not the explicitly requested pie chart.",1
+02_make_a_pie_chart_of_the_sales,P5,25,40,15,10,10,No deductions.,0
+02_make_a_pie_chart_of_the_sales,P6,25,40,15,10,10,No deductions.,0
+02_make_a_pie_chart_of_the_sales,P7,25,40,15,10,10,No deductions.,0
+03_make_the_header_row_bold,P1,25,30,15,10,10,"conditions -10: Bold formatting neither commits a cell edit nor changes last_edit from its unknown baseline, so final changed predicate stalls.",1
+03_make_the_header_row_bold,P2,25,40,15,10,10,No deductions; screenshot is necessary for unexposed cell bold formatting.,0
+03_make_the_header_row_bold,P3,25,40,15,10,10,No deductions.,0
+03_make_the_header_row_bold,P4,25,40,15,10,10,No deductions.,0
+03_make_the_header_row_bold,P5,25,30,15,10,10,conditions -10: formatting does not create the non-None last_edit required by final predicate.,1
+03_make_the_header_row_bold,P6,25,40,15,10,10,No deductions.,0
+03_make_the_header_row_bold,P7,25,40,15,10,10,No deductions.,0
+04_sort_by_sales_biggest_first,P1,25,30,10,10,10,conditions -10: changed(last_edit) cannot detect the first sort from None; targets -5: combined dialog setup step points at OK before column/order choices.,1
+04_sort_by_sales_biggest_first,P2,25,20,10,10,10,"conditions -20: menu.open False can skip straight to dialog setup before opening Custom Sort (-10), first changed(last_edit) from None cannot complete (-10); targets -5: OK points past required column/order setup.",1
+04_sort_by_sales_biggest_first,P3,10,35,10,10,10,goal -15: quick sort of whole table with A1 active sorts Month rather than Sales; conditions -5: any non-None edit is not evidence of descending Sales order; targets -5: text-column menu exposes Z-to-A rather than named numeric Largest-to-Smallest choice.,1
+04_sort_by_sales_biggest_first,P4,25,30,15,10,10,conditions -10: changed(last_edit) is false after first sort from initial None baseline.,1
+04_sort_by_sales_biggest_first,P5,25,28,15,10,10,conditions -12: changed(last_edit) cannot complete from initial None (-10); broad B-column regex also accepts header/blank cells (-2).,1
+04_sort_by_sales_biggest_first,P6,25,30,10,10,10,conditions -10: changed(last_edit) cannot complete from initial None; targets -5: multiaction dialog setup and OK step has no pointing target.,1
+04_sort_by_sales_biggest_first,P7,10,30,15,10,10,"goal -15: ends on opening Sort dialog without choosing Sales, descending order, or applying sort; conditions -10: ordinary Sort dialog is not a popup menu, so menu.open is the wrong completion fact.",1
+05_add_a_delay_effect_to_the_piano,P1,20,40,10,10,7,goal -5: hidden Channel Rack is never revealed for piano selection; targets -5: Mixer target precedes unavailable channel-selection prerequisite; clarity -3: missing Rack-opening instruction (-2) and nine-word caption (-1).,1
+05_add_a_delay_effect_to_the_piano,P2,15,25,10,10,8,"goal -10: main route omits piano selection and hidden Rack opening while Sampler is selected; conditions -15: Ctrl+L not gated on piano selection (-10), any inserted effect satisfies final slot-count growth (-5); targets -5: hidden Rack prerequisite absent; clarity -2: essential selection is relegated to correction.",1
+05_add_a_delay_effect_to_the_piano,P3,15,20,10,10,8,"goal -10: piano selection/Rack opening omitted; conditions -20: unguarded selected-channel routing (-10) and list contains(mixer.slots, Delay) cannot match Fruity Delay 3 (-10); targets -5: hidden Rack prerequisite; clarity -2: essential selection only in correction.",1
+05_add_a_delay_effect_to_the_piano,P4,15,30,0,10,8,"goal -10: main route omits selected piano/Rack opening; conditions -10: Ctrl+L is not gated on piano selection; targets -15: missing Rack prerequisite (-5), empty click-Insert label (-5), empty click-slot label (-5); clarity -2: essential channel selection only in correction.",1
+05_add_a_delay_effect_to_the_piano,P5,20,30,10,10,7,"goal -5: no opening of hidden Rack; conditions -10: list membership Delay does not match full effect name Fruity Delay 3; targets -5: Mixer highlight precedes hidden channel prerequisite; clarity -3: missing Rack-opening instruction (-2), overlong combined caption (-1).",1
+05_add_a_delay_effect_to_the_piano,P6,10,40,15,10,10,"goal -15: piano_track is 0 and no isolation routing is added, so delay goes on Master and affects other channels.",1
+05_add_a_delay_effect_to_the_piano,P7,20,40,5,10,7,"goal -5: hidden Rack never opened; targets -10: unavailable channel-selection prerequisite (-5), empty click-Insert label (-5); clarity -3: missing Rack opening (-2), nine-word multiaction caption (-1).",1
+06_add_reverb_to_the_piano,P1,15,25,10,10,8,"goal -10: recipe lacks explicit piano selection/Rack opening from Sampler initial state; conditions -15: unguarded Ctrl+L can reroute Sampler and stall (-10), any Wet change suffices for instructed decrease (-5); targets -5: hidden Rack prerequisite absent; clarity -2: selection only in correction.",1
+06_add_reverb_to_the_piano,P2,15,25,10,10,8,"goal -10: recipe lacks explicit piano selection/Rack opening from Sampler initial state; conditions -15: unguarded Ctrl+L can reroute Sampler and stall (-10), any Wet change suffices for instructed decrease (-5); targets -5: hidden Rack prerequisite absent; clarity -2: selection only in correction.",1
+06_add_reverb_to_the_piano,P3,15,25,10,10,8,"goal -10: recipe lacks explicit piano selection/Rack opening from Sampler initial state; conditions -15: unguarded Ctrl+L can reroute Sampler and stall (-10), any Wet change suffices for instructed decrease (-5); targets -5: hidden Rack prerequisite absent; clarity -2: selection only in correction.",1
+06_add_reverb_to_the_piano,P4,15,25,10,10,8,"goal -10: recipe lacks explicit piano selection/Rack opening from Sampler initial state; conditions -15: unguarded Ctrl+L can reroute Sampler and stall (-10), any Wet change suffices for instructed decrease (-5); targets -5: hidden Rack prerequisite absent; clarity -2: selection only in correction.",1
+06_add_reverb_to_the_piano,P5,15,25,10,10,8,"goal -10: recipe lacks explicit piano selection/Rack opening from Sampler initial state; conditions -15: unguarded Ctrl+L can reroute Sampler and stall (-10), any Wet change suffices for instructed decrease (-5); targets -5: hidden Rack prerequisite absent; clarity -2: selection only in correction.",1
+06_add_reverb_to_the_piano,P6,15,25,10,10,8,"goal -10: recipe lacks explicit piano selection/Rack opening from Sampler initial state; conditions -15: unguarded Ctrl+L can reroute Sampler and stall (-10), any Wet change suffices for instructed decrease (-5); targets -5: hidden Rack prerequisite absent; clarity -2: selection only in correction.",1
+06_add_reverb_to_the_piano,P7,15,25,10,10,8,"goal -10: recipe lacks explicit piano selection/Rack opening from Sampler initial state; conditions -15: unguarded Ctrl+L can reroute Sampler and stall (-10), any Wet change suffices for instructed decrease (-5); targets -5: hidden Rack prerequisite absent; clarity -2: selection only in correction.",1
+07_make_the_piano_quieter,P1,10,30,10,10,6,"goal -15: piano_track=0 so lowering its supposed Insert affects Master; conditions -10: dynamic k/str construction is not a valid changed key; targets -5: Grand Piano is not in toolbar and hidden Rack is not opened; clarity -4: missing Rack opening (-2), false own-mixer-track explanation (-2).",1
+07_make_the_piano_quieter,P2,20,40,10,10,7,"goal -5: hidden Channel Rack never opened; targets -5: missing Rack prerequisite before both channel actions; clarity -3: missing Rack-opening instruction (-2), nine-word volume caption (-1).",1
+07_make_the_piano_quieter,P3,25,40,15,10,10,"No deductions; Channel Rack route isolates piano, necessary screenshot verifies unexposed channel volume.",0
+07_make_the_piano_quieter,P4,15,30,10,8,8,goal -10: main route omits piano selection/Rack opening; conditions -10: Ctrl+L not gated on correct selected channel; targets -5: hidden Rack prerequisite; economy -2: routing and track selection add unnecessary work versus channel-volume route; clarity -2: essential selection only in correction.,1
+07_make_the_piano_quieter,P5,25,40,10,10,10,targets -5: labelled Grand Piano target has no permitted FL within region and fails local checks.,1
+07_make_the_piano_quieter,P6,10,30,5,8,8,"goal -15: plan ends at track selection and never lowers volume; conditions -10: unguarded selected-channel Ctrl+L; targets -10: missing Rack prerequisite (-5), empty click-Insert label (-5); economy -2: unnecessary routing/track actions; clarity -2: essential selection left to correction.",1
+07_make_the_piano_quieter,P7,20,40,0,8,7,"goal -5: hidden Rack never opened; targets -15: missing Rack prerequisite (-5), empty Insert target (-5), empty fader target (-5); economy -2: extra routing/track work; clarity -3: no Rack opening (-2), overlong multiaction caption (-1).",1
+08_set_the_tempo_to_140,P1,20,40,15,8,8,goal -5: single click then typing omits tempo Type-in-value edit route; economy -2: two unnecessary actions when screenshot already shows 140; clarity -2: missing right-click/Type-in-value or double-click editing instruction.,1
+08_set_the_tempo_to_140,P2,25,40,15,7,10,economy -3: asks unnecessary question about a target already satisfied in screenshot.,0
+08_set_the_tempo_to_140,P3,25,40,15,10,10,No deductions; acknowledges already-correct tempo and uses necessary screenshot check.,0
+08_set_the_tempo_to_140,P4,25,40,10,9,8,targets -5: empty label removes available tempo highlight; economy -1: unnecessary setting action instead of acknowledging 140; clarity -2: no actionable method or already-done explanation.,0
+08_set_the_tempo_to_140,P5,25,30,15,10,8,"conditions -10: kind plan with zero steps is rejected by checks, so correct already-done recap cannot run; clarity -2: alternative single-click/type advice omits numeric-edit interaction.",1
+08_set_the_tempo_to_140,P6,20,40,10,9,8,goal -5: single click then typing omits tempo numeric-edit route; targets -5: empty tempo label; economy -1: unnecessary setting action at already-correct value; clarity -2: missing Type-in-value editing interaction.,1
+08_set_the_tempo_to_140,P7,25,40,15,10,10,No deductions; necessary screenshot check acknowledges already-correct tempo.,0
+09_add_page_numbers,P1,25,40,10,10,10,targets -5: combined submenu/style step highlights only Bottom of Page and omits the style-choice target.,0
+09_add_page_numbers,P2,25,40,15,10,10,No deductions.,0
+09_add_page_numbers,P3,25,40,10,10,9,targets -5: combined submenu/style step omits style-choice highlight; clarity -1: nine-word final caption.,0
+09_add_page_numbers,P4,25,40,15,10,10,No deductions.,0
+09_add_page_numbers,P5,25,40,10,10,10,targets -5: combined submenu/style step omits the style-choice highlight.,0
+09_add_page_numbers,P6,25,38,15,10,10,conditions -2: style-choice step lacks menu.open needs recovery after momentary submenu.,0
+09_add_page_numbers,P7,25,38,15,10,10,conditions -2: style-choice step lacks menu.open needs recovery after momentary submenu.,0
+10_change_the_whole_document_s_font_to_cali,P1,25,38,15,10,10,"conditions -2: document.length-2 permits incomplete selection, though body-font final guard prevents false success.",0
+10_change_the_whole_document_s_font_to_cali,P2,25,40,15,7,10,"economy -3: unnecessary separate cursor-position step (-1), with avoidable screenshot where known cursor/foreground facts suffice (-2).",0
+10_change_the_whole_document_s_font_to_cali,P3,25,38,15,10,10,conditions -2: selection-end-only check does not establish whole-body selection; final body-font guard prevents false success.,0
+10_change_the_whole_document_s_font_to_cali,P4,25,40,15,10,10,No deductions.,0
+10_change_the_whole_document_s_font_to_cali,P5,25,40,15,10,10,No deductions.,0
+10_change_the_whole_document_s_font_to_cali,P6,20,38,15,10,8,"goal -5: font name typing is never committed; conditions -2: selection-end-only predicate does not establish start zero; clarity -2: caption/why omit Enter, and correction waits for a font change that typing alone need not cause.",1
+10_change_the_whole_document_s_font_to_cali,P7,25,30,15,10,10,"conditions -10: clicking editable Font name box need not open a menu, so menu.open can stall before the font choice.",1
+11_make_the_title_a_heading_1,P1,25,40,15,9,10,economy -1: forces repositioning away from zero even though cursor is already in title.,0
+11_make_the_title_a_heading_1,P2,25,40,15,10,10,No deductions.,0
+11_make_the_title_a_heading_1,P3,25,40,15,10,10,No deductions.,0
+11_make_the_title_a_heading_1,P4,25,35,15,10,10,conditions -5: selection.style Heading 1 alternative accepts styling another paragraph and can falsely finish without styling title.,0
+11_make_the_title_a_heading_1,P5,25,40,15,10,10,No deductions.,0
+11_make_the_title_a_heading_1,P6,25,30,15,10,10,conditions -10: title click requires tab.selected non-None even though recorded value is None; clicking in title cannot satisfy it to reach the Home instruction.,1
+11_make_the_title_a_heading_1,P7,25,35,15,10,10,conditions -5: start-only cursor condition accepts selections spanning body; final title style guard does not detect unintended body restyling.,0
+12_put_a_3_column_table_after_the_first_par,P1,20,30,10,10,8,goal -5: dialog columns are set without instruction to confirm OK; conditions -10: menu.open needs regresses when Insert Table dialog replaces menu before insertion; targets -5: combined dialog setup lacks column/OK highlighting; clarity -2: confirmation action omitted.,1
+12_put_a_3_column_table_after_the_first_par,P2,25,40,15,7,10,economy -3: unnecessary row-count question instead of a sensible small growable table default.,0
+12_put_a_3_column_table_after_the_first_par,P3,25,35,10,10,10,"conditions -5: any nonzero cursor position passes, allowing table insertion elsewhere; targets -5: generic Insert Table menu target does not identify 3x2 grid cell.",0
+12_put_a_3_column_table_after_the_first_par,P4,25,40,10,10,10,targets -5: generic Insert Table menu target does not identify requested three-column grid cell.,0
+12_put_a_3_column_table_after_the_first_par,P5,25,30,15,10,10,"conditions -10: held cursor at 22 breaks on the required Enter, preventing later Insert/menu/table completion after grace.",1
+12_put_a_3_column_table_after_the_first_par,P6,25,40,15,10,10,No deductions; cursor positioning correctly has hold false before Enter.,0
+12_put_a_3_column_table_after_the_first_par,P7,25,40,15,7,10,economy -3: unnecessary row-count question instead of a sensible small growable default.,0

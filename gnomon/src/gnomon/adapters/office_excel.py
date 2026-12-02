@@ -10,7 +10,11 @@ Keys (exact):
   selection.range       selected cells as "A1:B7" (None when a chart or shape is selected)
   sheet.used_range      the used range of the active sheet, "A1:B7"
   sheet.charts          number of charts on the active sheet
-  sheet.last_edit       "<address>#<n>" of the last edited cells (changes on every edit)
+  sheet.last_edit       address of the last edited cells, e.g. "B8" ("" before any edit)
+  sheet.edits           how many edits since Gnomon attached (starts at 0; +1 on every edit)
+  selection.bold        the selection is bold (None when mixed)
+  selection.number_format   the selection's number format, e.g. "General", "$#,##0.00" (None when mixed)
+Formatting (bold, number format, fills) is not an edit: it changes the selection.* facts only.
 Locate: role "range" -> the screen rectangle of those cells.
 """
 from __future__ import annotations
@@ -78,7 +82,12 @@ class ExcelAdapter(BaseAdapter):
                 KeySpec("selection.range", "str", 'selected cells, e.g. "A1:B7"; None if a chart is selected'),
                 KeySpec("sheet.used_range", "str", "the sheet's used range"),
                 KeySpec("sheet.charts", "int", "charts on the active sheet"),
-                KeySpec("sheet.last_edit", "str", "last edited cells, changes on every edit")]
+                KeySpec("sheet.last_edit", "str", 'address of the last edited cells, e.g. "B8"; "" before any edit'),
+                KeySpec("sheet.edits", "int", "number of cell edits so far (starts at 0); grows on every edit, "
+                        "not on formatting"),
+                KeySpec("selection.bold", "bool", "the selected cells are bold (None when mixed)"),
+                KeySpec("selection.number_format", "str",
+                        'number format of the selection, e.g. "General", "$#,##0.00" (None when mixed)')]
 
     def pointing(self) -> list[str]:
         return ['target {label: "<A1-style address, e.g. B2:B7 or C9>", role: "range"}: the exact cells. '
@@ -119,7 +128,8 @@ class ExcelAdapter(BaseAdapter):
                 t = now()
                 adapter._edits += 1
                 a = _addr(win32com.client.Dispatch(target))
-                adapter.publish({"sheet.last_edit": f"{a}#{adapter._edits}"}, "event:sheet_change", t)
+                adapter.publish({"sheet.last_edit": a or "", "sheet.edits": adapter._edits},
+                                "event:sheet_change", t)
                 adapter._read("event:sheet_change", t)
 
             def OnSheetActivate(self, sh):
@@ -129,6 +139,8 @@ class ExcelAdapter(BaseAdapter):
                 adapter._read("event:workbook_activate", now())
 
         self._events = win32com.client.WithEvents(xl, Events)
+        # known starting values, so changed()/grows() see the first edit
+        self.publish({"sheet.last_edit": "", "sheet.edits": 0}, "start", now())
         self._read("start", now())
         started.set_result(Health())
         last_poll = 0.0
@@ -176,6 +188,11 @@ class ExcelAdapter(BaseAdapter):
                 "sheet.used_range": _addr(sh.UsedRange),
                 "sheet.charts": sh.ChartObjects().Count,
             }
+            if values["selection.range"] is not None:
+                bold = sel.Font.Bold
+                fmt = sel.NumberFormat
+                values["selection.bold"] = bold if isinstance(bold, bool) else None
+                values["selection.number_format"] = fmt if isinstance(fmt, str) else None
         except (pywintypes.com_error, AttributeError):
             return                                    # Excel busy: try again on the next tick
         self.publish(values, cause, t)

@@ -17,7 +17,7 @@ Status: current as of Milestone 2 (2026-12-02). First drafted 2026-11-29 from `r
 
 - **Adapters** are pluggable sources of app knowledge (decision 31). The engine and the model never know which adapter answered: they see neutral state keys ("facts") and screen rectangles.
 - **The engine** advances steps locally on facts, with no model call (decision 34).
-- **The planner** writes the plan; it's called again only for repairs, detours, look steps and goals that aren't met.
+- **The planner** writes the plan; it's called again only for repairs, look steps, goals that aren't met, and Reroute (when the user asks after a detour).
 - **The overlay** never takes focus. The command bar is a separate window, the only focusable part of Gnomon (decision 63).
 
 ## The adapter interface
@@ -42,6 +42,10 @@ class Adapter(Protocol):
 
     # details: read once per request, for the planner only (Milestone 2)
     def details(self) -> dict[str, Value]: ...
+
+    # reads: the running plan's own extra facts (decision 79)
+    def reads_help(self) -> list[str]: ...                 # for the planner: how to declare them
+    def set_reads(self, reads: list[Read]) -> None: ...    # publish read.<name> until replaced
 
     # pointing
     def locate(self, target: Target) -> Location | None: ...
@@ -84,13 +88,27 @@ Rules:
 - **Related facts change together.** Excel publishes an edit's counter, address and the cell's contents in one `Change`, so a condition never sees a new count with the previous cell's formula.
 - **`hover.label`, `hover.rect`** are ordinary keys, filled by accessibility (any point) or FL's hint bar (cursor only). They're not shown to the planner as condition keys.
 
+### Plan-declared reads (decision 79)
+
+No fixed list covers everything an app can report, and reading everything on every event would be far too slow (each value is a call into the app). So a plan declares the extra facts it needs, and only those are read, only while it runs:
+
+```
+reads: [{name: "bottom", path: 'ActiveSheet.Range("A8:B8").Borders(9).LineStyle'}]
+done_when: read.bottom == -4119        # xlDouble
+```
+
+- `core/reads.py` parses each path like a condition (Python syntax, nothing executed): it must start at one of the app's roots (Excel: `ActiveSheet`, `ActiveWorkbook`, `ActiveCell`, `ActiveWindow`, `Selection`, `Worksheets(...)`, `Range(...)`; Word: `ActiveDocument`, `Selection`, `ActiveWindow`), then only property reads and collection lookups (`Range`, `Cells`, `Borders`, `Item`, `Paragraphs`, ...) with text or number arguments, never a name that acts (`Delete`, `Select`, `Add...`, `Clear...`, `Save...`, ...). The value must be plain (number, text, True/False, None), not an object.
+- The plan checks reject a bad path, an undeclared `read.x` in a condition, or more than 8 reads; these go to the repair round.
+- The engine passes the running plan's reads to the app (`on_reads`), which gives them to the adapters; they publish `read.<name>` with every read (events and polls) and drop them when the plan ends. A read that fails is None, so its condition is simply false.
+- Office only: FL's script has no object model to walk.
+
 ### Read levels inside an adapter
 
 Office automation calls cost ~0.1–0.5 ms each in Excel and ~2–3 ms in Word (measured 2026-12-02, `research/m2-fact-reads.md`), so each adapter splits its facts by cost:
 
 | Adapter | On events | Every poll (60 / 120 ms, for 1.5 s after an action) | Every few polls |
 |---|---|---|---|
-| `office.excel` | everything below except the last column: ~9–10 ms | the same | + sheet list, chart types (every 5th poll, on sheet events, and whenever the chart count changes): ~14–20 ms |
+| `office.excel` | everything except the newer formatting facts (borders, underline, colours, wrap, merge, indent: ~40% of a read, decision 84) and the last column: ~9–10 ms | + the newer formatting facts | + sheet list, chart types (every 5th poll, on sheet events, and whenever the chart count changes): ~14–20 ms |
 | `office.word` | the selection's main facts, document length: ~26–30 ms | + paragraph number, underline, colour, list; paragraph texts in one call: ~36–52 ms | + paragraph styles (walked, one call each), tables, pictures, page numbers (every 4th poll): ~107–187 ms |
 
 ### Pointing
@@ -163,7 +181,8 @@ Each step has: `caption`, `why`, `target`, `done_when` (a condition), `hold`, `n
 | Baselines | each step snapshots the facts on entry; `changed()`/`grows()` compare with that |
 | Screenshot-checked steps | assumed done 0.8 s after the user's last action (`SETTLE_S`) or on Done; a background check on Sonnet steps back with a hint if it fails |
 | Known mistakes | a short correction while their condition holds |
-| Detour | a change to a watched fact that nothing explains: amber, a quiet re-plan, used on Resume (decision 35) |
+| Detour | a change to a watched fact that nothing explains: amber, with **Resume** (back to the same plan) and **Reroute** (a new plan from here for the same request, only when pressed). No quiet re-plans (decision 77) |
+| Menus open | while `menu.open` is true, a screenshot-checked step isn't assumed done and the goal isn't checked: the user is still choosing (decision 78) |
 | Streaming | finishing the last step that has arrived waits ("One moment...") |
 
 ### After the last step (decisions 71, 72)

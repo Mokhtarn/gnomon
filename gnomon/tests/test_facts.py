@@ -37,7 +37,7 @@ def test_word_paragraph_texts_come_from_one_read():
 
 def test_new_facts_are_described_and_known_to_the_checks():
     keys = {s.key for s in ExcelAdapter().describe()}
-    assert {"cell.formula", "cell.value", "last_edit.formula", "last_edit.value", "excel.busy",
+    assert {"cell.formula", "cell.value", "last_edit.formula", "last_edit.value",
             "selection.fill", "sheet.chart_types", "workbook.sheets"} <= keys
     wkeys = {s.key for s in WordAdapter().describe()}
     assert {"selection.paragraph", "selection.list", "document.saved", "document.images"} <= wkeys

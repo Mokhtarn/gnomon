@@ -2,7 +2,7 @@
 
   Ctrl+Alt+G   command bar: type a request for the app you're in (Excel, Word, FL Studio)
   Ctrl+Alt+T   the hand-written tasks (Milestone 1)
-  Ctrl+Alt+R   resume after a detour (uses the quiet re-plan if one is ready)
+  Ctrl+Alt+R   resume the same plan after a detour (the card's Reroute asks for a new plan)
   Ctrl+Alt+Q   quit
 
 Threads: Qt (the stage and the bar) on the main thread; the engine on its own; Raw Input,
@@ -63,10 +63,14 @@ class Gnomon:
         self.recipes = load_all()
         self.rec = Recorder()
         # A hard crash (inside COM, Qt or MIDI code) kills Python without a traceback; this
-        # writes every thread's stack to the run folder first. Python errors in any thread
-        # go to the run log as "thread_error".
+        # writes the crashing thread's stack to the run folder first. Python errors in any
+        # thread go to the run log as "thread_error".
+        # Only that thread: on Windows faulthandler also logs exceptions that COM handles
+        # itself (Excel's "busy, retry": over 1,000 a run), and walking the *other* threads'
+        # stacks while they run is unsafe. That dump was what crashed Gnomon twice in live
+        # run 2 (2026-12-02); both crash logs end mid-dump.
         self._crash_file = open(self.rec.dir / "crash.log", "w", encoding="utf-8")
-        faulthandler.enable(file=self._crash_file, all_threads=True)
+        faulthandler.enable(file=self._crash_file, all_threads=False)
         threading.excepthook = self._thread_error
         self.stop_event = threading.Event()
         self.stage = Stage(on_action=self._stage_action, on_frame=lambda s, t: self.engine.post("frame", s, t))
@@ -75,6 +79,7 @@ class Gnomon:
         self.engine.on_assumed = self._on_assumed
         self.engine.on_goal_check = self._on_goal_check
         self.engine.on_continue = self._on_continue
+        self.engine.on_reads = self._on_reads
         self.memory = Memory(scale=self.stage._scale)
         self.locator = Locator(self.engine.post, self.memory)
         self.engine.locator = self.locator
@@ -147,6 +152,8 @@ class Gnomon:
             self.engine.post("done_clicked")
         elif action == "resume":
             self.resume()
+        elif action == "reroute":
+            self.engine.post("reroute")
         elif action == "stop":
             self._ask_seq += 1                        # drop any answer still on its way
             self.engine.post("stop")
@@ -253,13 +260,9 @@ class Gnomon:
         self.submit(f"{self._request} ({question} {choices[index]})")
 
     def resume(self) -> None:
-        """Resume after a detour. A quiet re-plan, if it's ready, replaces the plan."""
-        plan = self.session.take_replan() if self.session else None
-        if plan is not None:
-            self._record("replan_used", plan=plan.id)
-            self.engine.post("start", plan)
-        else:
-            self.engine.post("resume")
+        """Resume after a detour: back to the same plan (the user will undo what happened).
+        There are no quiet re-plans any more (decision 77): Reroute asks for a new one."""
+        self.engine.post("resume")
 
     # ── background checks and re-plans ─────────────────────────────────────
     def _snapshot_ctx(self) -> Context | None:
@@ -306,19 +309,36 @@ class Gnomon:
         threading.Thread(target=work, name="goal-check", daemon=True).start()
         return True
 
+    def _on_reads(self, reads: dict[str, str]) -> None:
+        """Engine thread: the running plan's declared reads go to the app's adapters (they
+        were validated in the plan checks; parsed again here for the adapters)."""
+        from gnomon.core.reads import ReadError, parse as parse_read
+        app = self.app
+        parsed = []
+        for name, path in reads.items():
+            try:
+                parsed.append(parse_read(app.key if app else "", name, path))
+            except ReadError as e:
+                self._record("read_error", name=name, error=str(e))
+        for a in self.adapters:
+            a.set_reads(parsed)
+
     def _on_continue(self, why: str, note: str) -> bool:
-        """Engine thread: plan the rest after a look step or a goal that isn't met. False when
-        there's no request to plan from, or this request has continued enough times."""
+        """Engine thread: plan the rest after a look step, a goal that isn't met, or the user's
+        Reroute. False when there's no request to plan from, or this request has continued
+        enough times (Reroute is the user's own choice: not capped)."""
         if not (self.session and self._model_plan and self._request and self.app):
             return False
-        if self._continues[why] >= MAX_CONTINUES[why]:
-            self._record("continue_capped", why=why, count=self._continues[why])
-            return False
-        self._continues[why] += 1
-        done = [self.engine.fmt(s.caption) for s in self.engine.recipe.steps]
+        if why in MAX_CONTINUES:
+            if self._continues[why] >= MAX_CONTINUES[why]:
+                self._record("continue_capped", why=why, count=self._continues[why])
+                return False
+            self._continues[why] += 1
+        steps = self.engine.recipe.steps[: self.engine.pos] if why == "reroute" else self.engine.recipe.steps
+        done = [self.engine.fmt(s.caption) for s in steps]
         text = self.session.continuation(self._request, done, why, note)
         seq, title, app = self._ask_seq, self._title(), self.app
-        self._record("continue", why=why, note=note, count=self._continues[why])
+        self._record("continue", why=why, note=note, count=self._continues.get(why, 0))
 
         def work():
             facts = dict(self.engine.state)
@@ -328,20 +348,6 @@ class Gnomon:
 
         threading.Thread(target=work, name="continue", daemon=True).start()
         return True
-
-    def _start_replan(self, key: str, value) -> None:
-        if not (self.session and self._model_plan and self._request and self.engine.recipe):
-            return
-        steps = self.engine.recipe.steps[: self.engine.pos]
-        done = [self.engine.fmt(s.caption) for s in steps]
-
-        def work():
-            facts = dict(self.engine.state)
-            ctx = gather(self.app.key, self.app.hwnd, win.title_of(self.app.hwnd), self.adapters, facts,
-                         self._recipes_for(self.app.key))
-            self.session.replan(ctx, self._request, done, f"{key} is now {value!r}")
-
-        threading.Thread(target=work, name="replan-gather", daemon=True).start()
 
     # ── apps and hand-written tasks ────────────────────────────────────────
     def show_picker(self) -> None:
@@ -425,12 +431,10 @@ class Gnomon:
         self.rec.record(kind, **data)
         if kind == "task_done":
             self._summary()
-        elif kind == "detour":
-            self._start_replan(data.get("key"), data.get("value"))
         if kind in ("step", "mistake", "detour", "task_start", "task_stop", "adapter", "engine_error",
                     "start_error", "request", "plan_done", "repair", "repair_done", "step_check",
-                    "replan_done", "brain_error", "prepare_error", "checking", "goal_check", "goal_result",
-                    "continue", "continue_capped"):
+                    "brain_error", "prepare_error", "checking", "goal_check", "goal_result",
+                    "continue", "continue_capped", "reroute", "resume", "reads"):
             print(kind, {k: v for k, v in data.items() if k not in ("t", "error") or kind.endswith("error")})
 
     def _summary(self) -> None:

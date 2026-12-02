@@ -36,6 +36,7 @@ import time
 from concurrent.futures import Future
 from typing import Any
 
+from gnomon.core.reads import read_all
 from gnomon.core.types import AppInfo, BaseAdapter, Capabilities, Health, KeySpec, Location, Target, now
 from gnomon.platform import win
 
@@ -48,6 +49,7 @@ ALIGN = {0: "left", 1: "center", 2: "right", 3: "justify"}
 MIXED = 9999999                     # Word's "mixed" value for font properties
 LIST_TYPES = {0: "", 1: "numbers", 2: "bullets", 3: "numbers", 4: "numbers", 5: "numbers", 6: "bullets"}
 COLOR_AUTO = -16777216              # wdColorAutomatic
+HIGHLIGHTS = {0: "none", 1: "black", 2: "blue", 3: "turquoise", 4: "bright green", 5: "pink", 6: "red", 7: "yellow", 8: "white", 9: "dark blue", 10: "teal", 11: "green", 12: "violet", 13: "dark red", 14: "dark yellow", 15: "gray 50%", 16: "gray 25%"}
 
 
 def _tri(v):
@@ -97,6 +99,8 @@ def read_state(wd, level: str = "full") -> dict[str, Any]:
         "selection.underline": None if f.Underline in (MIXED, None) else bool(f.Underline),
         "selection.color": color_hex(f.Color),
         "selection.list": LIST_TYPES.get(sel.Range.ListFormat.ListType, "numbers"),
+        "selection.strikethrough": _tri(f.StrikeThrough),
+        "selection.highlight": HIGHLIGHTS.get(sel.Range.HighlightColorIndex),
     })
     n = doc.Paragraphs.Count
     values["document.paragraphs"] = n
@@ -203,6 +207,8 @@ class WordAdapter(BaseAdapter):
         self._thread: threading.Thread | None = None
         self._stop = threading.Event()
         self.read_ms: list[float] = []
+        self._reads: list = []                    # the running plan's declared reads
+        self.read_failures: dict[str, str] = {}
 
     def matches(self, app: AppInfo) -> bool:
         return app.key == "word"
@@ -256,7 +262,29 @@ class WordAdapter(BaseAdapter):
                 k("selection.underline", "bool", "underlined, None when mixed"),
                 k("selection.color", "str", 'font colour "#RRGGBB", or "auto"; None when mixed'),
                 k("selection.align", "str", "paragraph alignment: left, center, right, justify"),
-                k("selection.list", "str", '"bullets" or "numbers" when the selection is in a list, else ""')]
+                k("selection.list", "str", '"bullets" or "numbers" when the selection is in a list, else ""'),
+                k("selection.strikethrough", "bool", "strikethrough, None when mixed"),
+                k("selection.highlight", "str", 'highlight colour: "none", "yellow", "bright green", ... '
+                  '(None when mixed)')]
+
+    def reads_help(self) -> list[str]:
+        return ['Any other Word property, by its object-model path from ActiveDocument, Selection or '
+                'ActiveWindow. Properties and collection lookups only, no methods. Examples: '
+                '{name: "p3_space_after", path: "ActiveDocument.Paragraphs(3).SpaceAfter"}, '
+                '{name: "orientation", path: "ActiveDocument.PageSetup.Orientation"}, '
+                '{name: "toc_count", path: "ActiveDocument.TablesOfContents.Count"}, '
+                '{name: "sel_caps", path: "Selection.Font.AllCaps"}. Values come back as Word returns '
+                'them: enums as numbers (the wd constants; True is -1 for many font properties), '
+                'sizes in points, True/False, numbers, text.']
+
+    def set_reads(self, reads: list) -> None:
+        gone = [f"read.{r.name}" for r in self._reads if r.name not in {n.name for n in reads}]
+        self._reads = list(reads)
+        self.read_failures = {}
+        if gone:
+            self.publish({}, "reads_changed", now(), removed=gone)
+        if reads and self._thread is not None:
+            self._jobs.put(("read_now", None, Future()))   # values at once, not at the next action
 
     def pointing(self) -> list[str]:
         return ['target {label: "<a few exact words from the document>", role: "text"}: those words '
@@ -320,7 +348,13 @@ class WordAdapter(BaseAdapter):
             try:
                 kind, arg, fut = self._jobs.get(timeout=0.005)
                 try:
-                    fut.set_result(self._locate(arg) if kind == "locate" else read_details(wd))
+                    if kind == "locate":
+                        fut.set_result(self._locate(arg))
+                    elif kind == "read_now":
+                        self._read("reads_set", now(), "selection")
+                        fut.set_result(None)
+                    else:
+                        fut.set_result(read_details(wd))
                 except (pywintypes.com_error, AttributeError, ValueError) as e:
                     fut.set_exception(e)
             except queue.Empty:
@@ -347,6 +381,8 @@ class WordAdapter(BaseAdapter):
         t0 = time.perf_counter()
         try:
             values = read_state(self.wd, level)
+            if self._reads:                           # the running plan's own facts (decision 79)
+                values.update(read_all(self.wd, self._reads, failed=self.read_failures))
         except (pywintypes.com_error, AttributeError):
             return                                    # Word busy (a dialog, typing): next tick
         if level != "selection":

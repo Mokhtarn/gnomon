@@ -35,6 +35,7 @@ class Context:
     controls: list[list[str]] = field(default_factory=list)  # [name, kind]
     recipes: list[dict] = field(default_factory=list)      # {id, title, params}
     details: dict[str, Any] = field(default_factory=dict)  # read once per request, not facts
+    reads_help: list[str] = field(default_factory=list)    # how a plan declares extra facts (reads)
     image: bytes | None = None                 # JPEG of the app window
     image_size: tuple[int, int] | None = None
     window_rect: tuple[int, int, int, int] | None = None
@@ -53,6 +54,9 @@ class Context:
                 continue
             mark = "" if spec.get("exact", True) else " [not well-defined]"
             lines.append(f"- {spec['key']} ({spec['type']}){mark}: {spec['meaning']}")
+        lines += ["", f"# Reads: extra facts a plan can declare in {name}"]
+        lines += ([f"- {r}" for r in self.reads_help] if self.reads_help else
+                  [f"- {name} has no object model to read: leave reads empty."])
         lines += ["", f"# Pointing in {name} (how to write a step's target)"] + [f"- {p}" for p in self.pointing]
         if self.recipes:
             lines += ["", f"# Hand-verified recipes for {name} (prefer one when it does exactly what's asked)"]
@@ -131,11 +135,13 @@ def gather(app_key: str, hwnd: int, title: str, adapters: list, facts: dict[str,
     if shot is _NOT_TAKEN:
         shot = capture(hwnd)
     ms["screenshot"] = round((time.perf_counter() - t0) * 1000, 1)
-    catalog, pointing, controls, details = [], [], [], {}
+    catalog, pointing, controls, details, reads_help = [], [], [], {}, []
     for a in adapters:
         for s in a.describe():
             catalog.append({"key": s.key, "type": s.type, "meaning": s.meaning, "exact": s.exact})
         pointing += a.pointing()
+        if hasattr(a, "reads_help"):
+            reads_help += a.reads_help()
         if hasattr(a, "digest"):
             t1 = time.perf_counter()
             controls = [list(c) for c in a.digest()]
@@ -150,6 +156,7 @@ def gather(app_key: str, hwnd: int, title: str, adapters: list, facts: dict[str,
     ctx = Context(app=app_key, title=title, request=request,
                   facts={k: v for k, v in facts.items() if not k.startswith("hover.")},
                   catalog=catalog, pointing=pointing, controls=controls, recipes=recipes or [], details=details,
+                  reads_help=reads_help,
                   image=shot.jpeg if shot else None, image_size=shot.size if shot else None,
                   window_rect=shot.window_rect if shot else None, image_scale=shot.scale if shot else 1.0)
     ms["total"] = round((time.perf_counter() - t0) * 1000, 1)

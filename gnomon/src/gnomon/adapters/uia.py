@@ -265,8 +265,10 @@ class UiaAdapter(BaseAdapter):
         if el.CachedProcessId != self.app.pid:
             return
         r = el.CachedBoundingRectangle
+        # hover.class is for the run log only (a crash after hovering Excel's Formula Bar, 2026-12-02)
         self.publish({"hover.label": el.CachedName or "", "hover.role": TYPES.get(el.CachedControlType, "other"),
-                      "hover.rect": (r.left, r.top, r.right, r.bottom)}, "hover", t)
+                      "hover.rect": (r.left, r.top, r.right, r.bottom), "hover.class": el.CachedClassName or ""},
+                     "hover", t)
 
     DIGEST_MAX = 400
     DIGEST_KINDS = {"button", "split_button", "tab", "menu_item", "list_item", "checkbox", "combobox",

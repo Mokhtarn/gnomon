@@ -10,9 +10,13 @@ Step rules (MILESTONE1.md, and the off-script decisions from 2026-11-03):
 - Step back when an earlier `hold` step stops holding for longer than GRACE_S
   (the menu closed without a choice, the mixer was closed).
 - Known mistakes show a short correction while their condition holds.
-- A change to a `watch` key that no step or mistake explains is a detour: amber,
-  and Resume. Nothing is pushed at the user.
+- A change to a `watch` key that no step or mistake explains is a detour: amber, with
+  Resume (back to this plan) and Reroute (the user asks for a new plan from here, via
+  on_continue("reroute")). Nothing is pushed at the user, and nothing is re-planned
+  unasked (decision 77).
 - When the user leaves the app, guidance pauses quietly and comes back by itself.
+- While a menu is open (menu.open), a screenshot-checked step is never assumed done and
+  the goal isn't checked: the user is still choosing (live run 2, decision 78).
 
 After the last step (decisions 71 and 72, mode "checking" while it's decided):
 - A look step hands back to the planner (on_continue("look")), which writes the rest.
@@ -40,6 +44,7 @@ DONE_LINGER_S = 8.0      # the recap stays this long
 ACTION_WINDOW_S = 5.0    # an action older than this is not "the action that did it"
 SETTLE_S = 0.8           # a screenshot-checked step is assumed done this long after the user's last action
 GOAL_GRACE_S = 0.6       # a fact goal that's false after the last step gets this long to come true
+MENU_WAIT_S = 20.0       # the longest a check waits for an open menu to close (menu.open can stick)
 
 
 class StageLike(Protocol):
@@ -87,11 +92,16 @@ class Engine:
         # after the last step; each returns True if it took the job (it answers later on the
         # queue: goal_result, or a new plan), False if it can't (then the task is just Done)
         self.on_goal_check: Callable[[int, str], bool] | None = None      # (check seq, goal source)
-        self.on_continue: Callable[[str, str], bool] | None = None        # ("goal" | "look", note)
+        self.on_continue: Callable[[str, str], bool] | None = None        # ("goal" | "look" | "reroute", note)
+        # the running plan's declared reads (name -> path), {} when none: the app passes them
+        # to the adapters, which publish read.<name> facts (decision 79)
+        self.on_reads: Callable[[dict], None] | None = None
+        self._reads_now: dict[str, str] = {}
         self.checking: str | None = None        # goal_wait | goal_model | continuing | looking
         self.check_note = ""
         self.check_seq = 0
         self._check_since = 0.0
+        self._goal_grace = GOAL_GRACE_S
         self._goal_base: dict[str, Any] = {}     # state when the task started (goal baselines)
         self._done_note: tuple[str, str] | None = None
         self._pending_timing: dict | None = None
@@ -186,6 +196,7 @@ class Engine:
         t = self.clock()
         waiting = self.pos >= len(self.recipe.steps)
         self.recipe = recipe
+        self._set_reads(recipe.reads)
         self.pos = min(self.pos, len(recipe.steps))
         self._params()
         if waiting and self.pos < len(recipe.steps):
@@ -262,6 +273,7 @@ class Engine:
     def on_start(self, recipe: Recipe) -> None:
         self._end_checking()
         self.recipe, self.mode, self.pos = recipe, "step", 0
+        self._set_reads(recipe.reads)
         self._goal_base = dict(self.state)
         self._done_note = None
         self.detour = self.mistake = None
@@ -302,11 +314,18 @@ class Engine:
     def tick(self, t: float) -> None:
         if self._settle_at is not None and t >= self._settle_at:
             if self.step is not None and self.step.check == "model":
-                self._assume_done(t)
-            self._settle_at = None
-        if self.mode == "checking" and self.checking == "goal_wait" and t - self._check_since >= GOAL_GRACE_S:
-            self._goal_by_screenshot(t)
-            self._push()
+                # a menu is open: the user is still choosing (picking closes it, and that
+                # click restarts the pause), unless the menu fact seems stuck
+                if not (self._menu_open() and t - self._settle_at < MENU_WAIT_S):
+                    self._assume_done(t)
+                    self._settle_at = None
+            else:
+                self._settle_at = None
+        if self.mode == "checking" and self.checking == "goal_wait":
+            waited = t - self._check_since
+            if waited >= self._goal_grace and (not self._menu_open() or waited >= MENU_WAIT_S):
+                self._goal_by_screenshot(t)
+                self._push()
         if self.mode == "step" and self._regress is not None:
             if self._resync(t):
                 self._push()
@@ -442,10 +461,38 @@ class Engine:
         g = self.recipe.goal_check
         if g == "none" or (g == "local" and self._goal_holds()):
             self._complete(t)
-        elif g == "local":
-            self._set_checking(t, "goal_wait")      # facts may still be settling: tick decides
+        elif g == "local" or self._menu_open():
+            # facts may still be settling, or a menu is still open: tick decides when to look
+            self._goal_grace = GOAL_GRACE_S if g == "local" else 0.0
+            self._set_checking(t, "goal_wait")
         else:
             self._goal_by_screenshot(t)
+
+    def _menu_open(self) -> bool:
+        return self.state.get("menu.open") is True
+
+    def _set_reads(self, reads: dict[str, str]) -> None:
+        if reads != self._reads_now:
+            self._reads_now = dict(reads)
+            self._rec("reads", reads=self._reads_now)
+            if self.on_reads:
+                self.on_reads(dict(reads))
+
+    def on_reroute(self) -> None:
+        """The card's Reroute after a detour: the planner writes a new route from here."""
+        if self.mode != "step" or self.recipe is None:
+            return
+        t = self.clock()
+        key = self.detour
+        note = f"{key} is now {self.state.get(key)!r}" if key else ""
+        self._rec("reroute", step=self.pos, note=note)
+        self._set_checking(t, "rerouting", note)
+        if not (self.on_continue and self.on_continue("reroute", note)):
+            # nothing to plan from (a hand-written task): carry on with this plan instead
+            self._end_checking()
+            self.mode = "step"
+            self._resync(t)
+        self._push()
 
     def _goal_by_screenshot(self, t: float) -> None:
         self._set_checking(t, "goal_model")
@@ -475,6 +522,7 @@ class Engine:
 
     def _complete(self, t: float, note: tuple[str, str] | None = None) -> None:
         self._end_checking()
+        self._set_reads({})
         self._done_note = note
         action = self._last_action(t)
         self._pending_timing = {"step": "done", "reason": "complete", "t_change": t, "t_engine": self.clock(),
@@ -490,6 +538,7 @@ class Engine:
 
     def _idle(self) -> None:
         self._end_checking()
+        self._set_reads({})
         self.mode, self.recipe = "idle", None
         self.ring = self.region = None
         if self.locator:
@@ -577,8 +626,8 @@ class Engine:
                 v.update(caption=r.done_caption, why=r.recap, step=len(r.steps))
             return v
         if self.mode == "checking":                 # the card's soft dots, like planning
-            caption = {"looking": "Looking at the result", "continuing": "Not quite: one more step"}.get(
-                self.checking, "Checking...")
+            caption = {"looking": "Looking at the result", "continuing": "Not quite: one more step",
+                       "rerouting": "Finding a new route"}.get(self.checking, "Checking...")
             v.update(mode="thinking", caption=caption, why=self.check_note if self.checking == "continuing" else "")
             return v
         s = self.step

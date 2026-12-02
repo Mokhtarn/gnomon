@@ -286,7 +286,8 @@ Item {
                 color: root.amber; font.family: root.face; font.pixelSize: 13.5 * k; font.weight: Font.Medium
                 wrapMode: Text.WordWrap
             }
-            // detour: quiet, never pushy
+            // detour: quiet, never pushy. Resume = back to this plan (you'll undo it yourself);
+            // Reroute = a new plan for the same request from the app as it is now (decision 77)
             Row {
                 visible: !card.picker && !!root.v.amber && root.mode === "step"
                 spacing: 10 * k
@@ -305,6 +306,17 @@ Item {
                         font.family: root.face; font.pixelSize: 13 * k; font.weight: Font.DemiBold
                     }
                     MouseArea { id: resumeArea; anchors.fill: parent; hoverEnabled: true; onClicked: stage.resume() }
+                }
+                Rectangle {
+                    width: rerouteText.implicitWidth + 24 * k; height: 28 * k; radius: 14 * k
+                    color: rerouteArea.containsMouse ? "#34343C" : "#2A2A31"
+                    border.width: 1; border.color: root.cardLine
+                    Text {
+                        id: rerouteText; anchors.centerIn: parent
+                        text: "Reroute"; color: root.ink
+                        font.family: root.face; font.pixelSize: 13 * k; font.weight: Font.Medium
+                    }
+                    MouseArea { id: rerouteArea; anchors.fill: parent; hoverEnabled: true; onClicked: stage.reroute() }
                 }
             }
 

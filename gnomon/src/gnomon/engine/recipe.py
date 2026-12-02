@@ -77,6 +77,9 @@ class Recipe:
     # how the finished task is proved: "none" (Done after the last step), "local" (goal on
     # facts; a screenshot check only if it's false), "model" (a screenshot check)
     goal_check: str = "none"
+    # extra facts this plan reads from the app's object model: name -> path (core/reads.py);
+    # the adapters publish them as read.<name> while the plan runs
+    reads: dict[str, str] = field(default_factory=dict)
 
     @property
     def keys(self) -> set[str]:
@@ -133,7 +136,8 @@ def parse(data: dict, origin: str = "<recipe>") -> Recipe:
                    params=params, watch=list(data.get("watch") or []),
                    mistakes=_mistakes(data.get("mistakes"), origin),
                    done_caption=str(data.get("done_caption", "Done")), recap=str(data.get("recap", "")),
-                   goal=goal, goal_check=goal_check)
+                   goal=goal, goal_check=goal_check,
+                   reads={str(k): str(v) for k, v in (data.get("reads") or {}).items()})
     except (KeyError, TypeError) as e:
         raise ValueError(f"{origin}: missing or malformed field {e}") from None
     except ConditionError as e:

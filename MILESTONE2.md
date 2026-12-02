@@ -16,7 +16,24 @@ Status: approved 2026-12-01. **Built except the live session** (2026-12-02); see
 | 7. Live session with you | **Started** (live run 1 below) |
 | 8. Fixes from live run 1 (decisions 69–76) | **Built, not yet tried live:** richer Excel facts (cell and last-edited cell contents, errors as text, more formatting, `excel.busy`); per-request sheet contents (cells with formulas, error cells, charts, tables, names); the same split for Word; the fact list as a second cached block; goal check ("Checking...", continue quietly when not met); look steps. Reads measured on hidden Office instances: `research/m2-fact-reads.md`. 67 tests |
 
+| 9. Fixes from live run 2 (decisions 77–84) | **Built, not yet tried live:** plan-declared reads (any Office property a plan needs, read only while it runs); wider Excel formatting facts (borders and more); menu steps split, and no screenshot check while a menu is open; Reroute instead of quiet re-plans; other sheets' contents per request; the crash logger fixed; `excel.busy` removed. 76 tests |
+
 Not yet: the Channel Rack highlight in FL (needs FL open once to read its window type).
+
+### Live run 2 (2026-12-02 evening, Excel; runs `gnomon/runs/20261202-220453`, `-220929`, `-221359`)
+
+| Request | What happened | Verdict |
+|---|---|---|
+| "i wanna sum these up as a function" | Click B8, type `=SUM(B2:B7)`, Enter. The step waited for B8 to hold a SUM worth 8350 (`last_edit.*`); clicking out didn't count. The fact goal held at once: Done, no screenshot check. Step 1 after 4.9 s (the first request wrote the new cache: 13 cents) | **Right** |
+| "...in a new sheet, ...look like a sum, design wise" | 7 steps: new sheet, label, formula (content-checked), select, bold, borders. A typed `=SUM(Sales)` showing `#NAME?` correctly didn't advance. Step 1 after 3.2 s. Gnomon then crashed (see below) | **Right** until the crash |
+| "sum the numbers in sales up as the total on here, ... look like a total" | A look step first, only to open Sales and see its numbers (the per-request read had covered only the active sheet). Then 7 steps; the `=SUM` typo got the local correction. Two quiet re-plans (15 cents) when the user flicked to Sheet1 and back. The last step, "Click Bottom Border's arrow, pick Top and Double Bottom Border", was checked by screenshot 0.8 s after the dropdown opened, while the user was still looking for the item: "Not quite", a continuation, then Done. The ring stayed on the arrow, never on the item | **Worked, with three fixes needed** |
+
+- **The user:** "wow, amazing stuff this run was". One complaint: the border step was checked before they could pick.
+- **Crashes:** twice, about a minute into a run. Not Excel and not the accessibility worker: the crash logger dumped every thread's stack for each of 1,000+ "Excel busy, retry" exceptions that COM handles itself, and walking running threads is unsafe. It now writes only the crashing thread (decision 81). The run before this build crashed the same way.
+- **`excel.busy` never changed:** Excel delays calls while a cell is edited instead of refusing them. Removed (decision 82).
+- **Fixes:** decisions 77–84: Reroute replaces quiet re-plans; one action per step with menus split, plus no screenshot checks while a menu is open; plans declare the extra facts they need (`reads`); other sheets' contents per request; poll-only formatting facts.
+- **Speed:** step 1 after 4.9 s (cache write), 3.2 s and 3.7 s; continuations 1.3–2.5 s to their first step.
+- **Cost:** about $0.60 for the three runs; $3.49 spent in all.
 
 ### Live run 1 (2026-12-02, Excel, run `gnomon/runs/20261202-173605`)
 

@@ -169,6 +169,15 @@ class BaseAdapter:
         """For the planner: how targets this adapter can locate are written (one line each)."""
         return []
 
+    def reads_help(self) -> list[str]:
+        """For the planner: how a plan declares extra facts from this app's object model
+        (core/reads.py). Empty when the app has none to read."""
+        return []
+
+    def set_reads(self, reads: list) -> None:
+        """The running plan's declared reads (core.reads.Read), published as read.<name>
+        facts on every read until replaced; [] when the plan ends."""
+
     def details(self) -> dict[str, Value]:
         """For the planner, read once per request (not polled, not usable in conditions): the
         larger things that help it plan, e.g. a sheet's cells or a document's outline.

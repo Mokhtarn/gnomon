@@ -14,6 +14,7 @@ and lean to "done" when the screenshot can't tell.
 from __future__ import annotations
 
 import json
+import re
 import time
 from dataclasses import dataclass
 
@@ -36,6 +37,15 @@ GOAL_SYSTEM = (
     "If you can't tell either way, answer done: true (a wrong 'not done' makes the user do "
     "extra steps for nothing). If it isn't achieved, 'say' tells the user in 14 words or fewer "
     "what is still missing or wrong; otherwise 'say' is empty.")
+
+
+def clean_say(say: str, limit: int = 120) -> str:
+    """One clean sentence for the card. Sonnet once appended junk after the sentence ("...
+    styling.sorry, not applied yet.", live run 2)."""
+    s = " ".join((say or "").split())
+    m = re.match(r"(.+?[.!?])(?=\s|[a-z]|$)", s)
+    s = m.group(1) if m else s
+    return s if len(s) <= limit else s[:limit - 1].rsplit(" ", 1)[0] + "..."
 
 
 def _facts(ctx: Context) -> str:
@@ -105,6 +115,6 @@ class StepChecker:
         text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
         try:
             d = json.loads(text)
-            return Verdict(bool(d["done"]), d.get("say", "") if not d["done"] else "", res.cost, ms)
+            return Verdict(bool(d["done"]), clean_say(d.get("say", "")) if not d["done"] else "", res.cost, ms)
         except (ValueError, KeyError):
             return Verdict(True, error="bad answer", cost=res.cost, ms=ms)

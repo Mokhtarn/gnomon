@@ -12,6 +12,7 @@ import re
 from dataclasses import dataclass, field
 
 from gnomon.brain.context import Context, _clean
+from gnomon.core.reads import MAX_READS, ReadError, parse as parse_read
 from gnomon.engine.conditions import Condition, ConditionError, Context as CondContext
 from gnomon.engine.recipe import Recipe, parse
 
@@ -41,11 +42,14 @@ class Checked:
         return "; ".join(f"{i.level} {i.where}: {i.what}" for i in self.issues) or "clean"
 
 
-def _known(key: str, ctx: Context) -> tuple[bool, bool]:
-    """(known, exact) for a fact key, including families like reverb.param.<name>.
-    hover.* is not usable in conditions (it changes on every mouse move)."""
+def _known(key: str, ctx: Context, reads: dict | None = None) -> tuple[bool, bool]:
+    """(known, exact) for a fact key, including families like reverb.param.<name> and the
+    plan's own read.<name> facts. hover.* is not usable in conditions (it changes on every
+    mouse move)."""
     if key.startswith("hover."):
         return False, False
+    if key.startswith("read."):
+        return (key[5:] in (reads or {})), True
     for spec in ctx.catalog:
         k = spec["key"]
         if k == key or ("<" in k and key.startswith(k.split("<")[0])):
@@ -72,6 +76,19 @@ def check(plan: dict, ctx: Context, recipe_id: str = "model_plan") -> Checked:
         add("error", "plan", "no steps")
         return Checked(None, issues)
 
+    # the plan's declared reads (decision 79): validated like conditions, before anything uses them
+    reads: dict[str, str] = {}
+    for r in plan.get("reads") or []:
+        try:
+            rd = parse_read(ctx.app, r.get("name", ""), r.get("path", ""))
+        except ReadError as e:
+            add("error", "reads", f"{r.get('name')!r}: {e}")
+            continue
+        reads[rd.name] = rd.path
+    if len(reads) > MAX_READS:
+        add("error", "reads", f"at most {MAX_READS} reads")
+        reads = dict(list(reads.items())[:MAX_READS])
+
     params = {}
     for p in plan.get("params") or []:
         try:
@@ -80,7 +97,7 @@ def check(plan: dict, ctx: Context, recipe_id: str = "model_plan") -> Checked:
             add("error", "params", f"{p['name']}: {e}")
             continue
         for k in c.keys:
-            if not _known(k, ctx)[0]:
+            if not _known(k, ctx, reads)[0]:
                 add("error", "params", f"{p['name']} uses unknown fact {k!r}")
         params[p["name"]] = p["expr"]
 
@@ -93,7 +110,7 @@ def check(plan: dict, ctx: Context, recipe_id: str = "model_plan") -> Checked:
             return False, False
         ok, exact = True, True
         for k in c.keys:
-            known, ex = _known(k, ctx)
+            known, ex = _known(k, ctx, reads)
             if not known:
                 add("error", where, f"unknown fact {k!r}")
                 ok = False
@@ -135,7 +152,7 @@ def check(plan: dict, ctx: Context, recipe_id: str = "model_plan") -> Checked:
                 good_mistakes.append(m)
         for text in (s.get("caption", ""), s.get("why", "")):
             for name in PLACEHOLDER.findall(text):
-                if name not in params and not _known(name, ctx)[0]:
+                if name not in params and not _known(name, ctx, reads)[0]:
                     add("error", where, f"caption uses unknown {{{name}}}")
         if len((s.get("caption") or "").split()) > 10:
             add("warning", where, "caption longer than 8 words")
@@ -169,7 +186,7 @@ def check(plan: dict, ctx: Context, recipe_id: str = "model_plan") -> Checked:
 
     watch = []
     for k in plan.get("watch") or []:
-        if _known(k, ctx)[0]:
+        if _known(k, ctx, reads)[0]:
             watch.append(k)
         else:
             add("warning", "watch", f"unknown fact {k!r} dropped")
@@ -183,7 +200,7 @@ def check(plan: dict, ctx: Context, recipe_id: str = "model_plan") -> Checked:
         recipe = parse({"id": recipe_id, "app": ctx.app, "title": plan.get("title") or ctx.request,
                         "params": params, "watch": watch, "mistakes": mistakes, "steps": steps,
                         "recap": plan.get("recap", ""), "goal_when": goal if goal_check == "local" else "",
-                        "goal_check": goal_check}, "model plan")
+                        "goal_check": goal_check, "reads": reads}, "model plan")
     except ValueError as e:
         add("error", "plan", str(e))
         recipe = None

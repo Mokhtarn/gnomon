@@ -51,21 +51,18 @@ A **general-purpose Windows desktop guide**. You type what you want. Gnomon over
 | 6: polish (hold-to-speak, voice, recap, setup) | Planned |
 | 7: evaluation and demo | Planned |
 
-### Where the conversation stopped (2026-12-02, evening)
+### Where the conversation stopped (2026-12-02, late evening)
 
-The user tested Milestone 2 live in Excel (run `gnomon/runs/20261202-173605`) and raised a design problem: **done conditions were too weak.** "Type =SUM(...) and press Enter" completed when the user just clicked out of the cell, because the Excel adapter only reported *that* a cell was committed, not *what's in it*.
+**Live run 1** (afternoon) showed weak done conditions: "type =SUM and press Enter" completed when the user just clicked out of the cell. **Fixed by decisions 69–76** (`75a1432`): richer Office facts (`cell.*`, `last_edit.*` with formulas and values, more formatting), per-request contents for the planner (sheet cells, errors, charts; a document's outline), the fact list as a second cached block, the goal check (`goal_when`, else a screenshot check; not met → continue quietly), and look steps.
 
-**The fix is built (decisions 69–76) but not yet tried live.** What it does:
-1. **Richer facts, in two kinds of reads.**
-   - *Facts* (continuous, usable in conditions): Excel's active cell and last edited cell (`cell.*`, `last_edit.*`: formula as typed, value with errors as text like `"#NAME?"`, displayed text), `excel.busy` (a cell being edited, or a menu or dialog open), more formatting, sheet list, chart types, `workbook.saved`. Word adds the selection's paragraph number, underline, colour, list, and `document.saved`, `images`, `track_changes`.
-   - *Details* (read once per request while the user types; for the planner only, never in conditions): a sheet's first 60 filled cells with formulas, every error cell, charts with their sources, tables, named ranges; a document's outline (60 paragraphs with styles), tables, header and footer, page setup, page count.
-   - Reads are split by cost inside each adapter (decision 74); measured on hidden Office instances in `research/m2-fact-reads.md`. Excel's event read is ~9–10 ms; Word's ~26–30 ms.
-2. **The fact list is a second cached system block** (instructions, then the app's fact list, pointing notes and recipe list); the request carries values only.
-3. **Goal check.** Plans have `goal_when` (after the steps in the answer). After the last step: a fact goal that holds → Done; otherwise a screenshot check on Sonnet ("Checking..."); not met → "Not quite: one more step" and the planner continues from the current state, with no Resume press. Caps: 2 continuations per request.
-4. **Look steps.** `look: true` on a plan's last step hands back to the planner with a fresh screenshot ("Looking at the result"). Caps: 3 per request.
-5. **Prompt pitfalls** added: prove typed content with content facts; in Excel, Enter moves the selection, so the typed cell is `last_edit.*`; check formulas with `matches()` plus the value worked out from the sheet's cells.
+**Live run 2** (evening, `MILESTONE2.md` "Live run 2") tried those: the sum cases worked, and the user's verdict was "amazing stuff". It found more, **fixed by decisions 77–84** (built and unit-tested, **not yet tried live**):
+1. **Plans declare the extra facts they need** (`reads`, decision 79): a name and a read-only object-model path, e.g. `ActiveSheet.Range("A8:B8").Borders(9).LineStyle`, used as `read.<name>`. Parsed and validated in `core/reads.py`; read by the Office adapters only while the plan runs. The user's view: reading a fixed list of facts is overfitted; "just have the model declare what to watch". The standard Excel set also grew (borders, underline, colours, wrap, merge, indent), read on polls only (decision 84).
+2. **One action per step**: a menu or dropdown opening is its own step, and the pick is the next (decision 78). Safety net: while `menu.open` is true, no screenshot-checked step is assumed done and the goal isn't checked. This came from the border step being checked by screenshot while the user was still choosing from the dropdown.
+3. **No quiet re-plans** (decision 77): a detour shows **Resume** (same plan) and **Reroute** (a new plan from here, only when pressed). Two unused quiet re-plans had cost 15 cents.
+4. **Other sheets' contents** are in the per-request read (decision 83): a look step had been spent just to see another sheet.
+5. **Fixes:** the crash logger now writes only the crashing thread (decision 81: dumping all threads for 1,000+ handled "Excel busy" exceptions crashed Gnomon twice); `excel.busy` removed (decision 82: it never changed); the screenshot check's reason is trimmed to one sentence; screenshot checks stay on Sonnet (decision 80).
 
-Details: `docs/adapter-interface.md` (rewritten for Milestone 2), `MILESTONE2.md` "Progress", step 8.
+Open from the user: whether thinking would make Sonnet's checks better (never measured; decision 80).
 
 Already fixed from that run (`add8ce7`):
 - A repaired plan restarts by state under a new id. Keeping the step number had put the user past the end of a shorter plan, so it "completed" instantly.
@@ -85,7 +82,9 @@ Already fixed from that run (`add8ce7`):
    - kind `recipe` → start that hand-written recipe
    - kind `question` → choice buttons on the card
 7. **Steps no fact can confirm** (`check: "model"`) are assumed done 0.8 s after the user's last action (`SETTLE_S`), or when they click **Done**. A background **step check** (`brain/verify.py`, Sonnet 5.5 with thinking off, about 1 cent) steps the user back with a hint if it fails.
-8. **A detour** (a change to a watched fact that no step or mistake explains) shows the amber state and starts a **quiet re-plan**. Resume uses it if it's ready.
+8. **A detour** (a change to a watched fact that no step or mistake explains) shows the amber state with **Resume** (same plan) and **Reroute** (a new plan from here; `on_continue("reroute")`). No quiet re-plans (decision 77).
+8b. **Plan-declared reads:** the plan's `reads` go from the engine (`on_reads`) through the app to the Office adapters, which publish `read.<name>` facts while the plan runs (decision 79, `core/reads.py`).
+8c. **Menus:** while `menu.open` is true, no screenshot-checked step is assumed done and the goal isn't checked (decision 78).
 9. **After the last step** (engine mode `checking`, soft dots on the card):
    - a **look step** hands back to the planner ("Looking at the result");
    - a fact `goal_when` that holds → Done;
@@ -144,11 +143,11 @@ Already fixed from that run (`add8ce7`):
 | `input/rawinput.py` | Raw Input (not hooks) plus `RegisterHotKey` |
 
 **Facts by app** (full lists in each adapter's docstring):
-- **Excel:** `selection.range`, `sheet.used_range`, `sheet.charts`, `sheet.chart_types`, `workbook.sheets`, `workbook.saved`, `cell.*` (the active cell: address, formula, value, text), `sheet.last_edit` (an address), `sheet.edits` (a counter), `last_edit.*` (sheet, formula, value, text), `excel.busy`, `selection.*` formatting (bold, italic, font, size, number format, fill, align); plus UIA's `tab.selected`, `menu.open`, `menu.name`. Details per request: cells, errors, charts, tables, names.
+- **Excel:** `selection.range`, `sheet.used_range`, `sheet.charts`, `sheet.chart_types`, `workbook.sheets`, `workbook.saved`, `cell.*` (the active cell: address, formula, value, text), `sheet.last_edit` (an address), `sheet.edits` (a counter), `last_edit.*` (sheet, formula, value, text), `selection.*` formatting (bold, italic, font, size, number format, fill, align; on polls also borders per edge, underline, strikethrough, font colour, vertical alignment, wrap, merged, indent); plus any `read.<name>` the plan declares; plus UIA's `tab.selected`, `menu.open`, `menu.name`. Details per request: cells, errors, charts, tables, names.
 - **Word:** `paragraph.styles`, `paragraph.texts` (first 20), `selection.*` (incl. paragraph number, underline, colour, list), `document.*` (body font, tables, images, page numbers, length, saved, Track Changes). Details per request: outline, tables, header and footer, page setup, pages.
 - **FL:** `view.visible`, `view.focused`, `view.shown`, `mixer.*`, `channel.*` (routes, names, selected), `reverb.param.*`, `plugin.focused`, `hover.label` (the hint bar).
 
-**Tests:** `gnomon/tests/`, 67 passing. They include replays of the Milestone 0 FL sessions, the Excel and FL engine, streaming plans, the session with a fake planner, the checks, the goal check and look steps (`test_goal.py`), and the new facts and cached block (`test_facts.py`).
+**Tests:** `gnomon/tests/`, 76 passing. They include replays of the Milestone 0 FL sessions, the Excel and FL engine, streaming plans, the session with a fake planner, the checks, the goal check and look steps (`test_goal.py`), the new facts and cached block (`test_facts.py`), and reads, Reroute and the menu rule (`test_reads.py`).
 
 ## 6. Model choice and evaluations
 
@@ -184,6 +183,7 @@ Already fixed from that run (`add8ce7`):
 - **MSI Center** leaks UDP sockets until localhost UDP fails (in memory). It no longer matters, since the link uses MIDI.
 - **Excel** can have a process with no window. `main_window_of` then returns None. The user's has been running since 2026-11-30; never stop it.
 - **Measuring Office reads:** `lab/measure_office.py` uses hidden instances of its own and closes them, even after an error. Stopping an Office process from the shell is blocked by the permission classifier: close a stray hidden instance through its open workbook (running object table) instead.
+- **The crash logger** (`crash.log` in each run folder) fills with `code 0x80010001` entries: Excel's "busy, retry", handled by COM. Harmless; only an `access violation` entry is a real crash.
 - **pywin32 early binding:** `Range.Resize` doesn't behave as in VBA (build ranges from corner cells); `Formula2` works.
 - **Test files:** `gnomon/fixtures/chart_data.xlsx` (Sales A1:B7), `gnomon/fixtures/report.docx` (6 paragraphs, title "Quarterly Sales Report", Aptos), and `Project_4.flp` in FL (both channels play into Master; the Mixer may be shrunk to a bar).
 - **Local, git-ignored data:**
@@ -194,14 +194,13 @@ Already fixed from that run (`add8ce7`):
 
 ## 8. Next steps, in order
 
-1. **Continue the live session** (section 3's fix is built, untried live):
+1. **Continue the live session** (decisions 77–84 are built, untried live). First re-run the user's border request ("...have the total look like a total"): the plan should split the Borders dropdown and the pick, ring the menu item, and prove the border with `selection.border_*` or a read. Then:
    - Excel: re-test the user's sum and `#NAME?` cases. Check the plans use `last_edit.*` and a `goal_when`, and that a wrong formula leads to "Not quite" and a continuation.
    - Word: the adapter's first live use.
    - FL: also read the Channel Rack's window class, then add a `channel_rack` region to `fl/panels.py` and a target for the recipe's `select_piano` step.
 2. **Watch in the live session:**
    - the cache: the run log's `plan_done` usage should show `cache_read_input_tokens` covering both system blocks from the second request on
    - the first-step delay (2.9–4.9 s in live run 1; the per-request details add input tokens), and the adapters' live `read_ms`
-   - whether `excel.busy` flips while typing in a cell, and back on Enter
    - whether the goal check's "Checking..." pause feels acceptable, and whether its verdicts are right
    - whether the bar gets keyboard focus reliably
    - whether the 0.8 s settle feels right

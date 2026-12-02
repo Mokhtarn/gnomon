@@ -27,7 +27,7 @@ _STEP = {"type": "object", "additionalProperties": False,
 # goal_when comes after the steps: it's only needed once the last step is done.
 PLAN_SCHEMA = {
     "type": "object", "additionalProperties": False,
-    "required": ["kind", "question", "choices", "recipe", "title", "params", "watch", "steps",
+    "required": ["kind", "question", "choices", "recipe", "title", "params", "watch", "reads", "steps",
                  "goal_when", "mistakes", "recap"],
     "properties": {
         "kind": {"type": "string", "enum": ["plan", "question", "recipe"]},
@@ -39,6 +39,9 @@ PLAN_SCHEMA = {
             "type": "object", "additionalProperties": False, "required": ["name", "expr"],
             "properties": {"name": {"type": "string"}, "expr": {"type": "string"}}}},
         "watch": {"type": "array", "items": {"type": "string"}},
+        "reads": {"type": "array", "items": {
+            "type": "object", "additionalProperties": False, "required": ["name", "path"],
+            "properties": {"name": {"type": "string"}, "path": {"type": "string"}}}},
         "steps": {"type": "array", "items": _STEP},
         "goal_when": {"type": "string"},
         "mistakes": {"type": "array", "items": _RULE},
@@ -63,7 +66,9 @@ def recipe_as_answer(path) -> dict:
                       "look": bool(s.get("look", False))})
     return {"kind": "plan", "question": "", "choices": [], "recipe": "", "title": r["title"],
             "params": [{"name": k, "expr": str(v)} for k, v in (r.get("params") or {}).items()],
-            "watch": r.get("watch", []), "steps": steps, "goal_when": r.get("goal_when", ""),
+            "watch": r.get("watch", []),
+            "reads": [{"name": k, "path": str(v)} for k, v in (r.get("reads") or {}).items()],
+            "steps": steps, "goal_when": r.get("goal_when", ""),
             "mistakes": r.get("mistakes", []), "recap": r.get("recap", "")}
 
 
@@ -96,7 +101,10 @@ Unused fields are empty strings or empty lists.
 # Steps
 
 Each step is one thing the user does: open, select, click, type, choose. 2-7 steps for most \
-tasks. Begin from where the app is now: if the screenshot or facts show a step is already \
+tasks. Opening a menu, dropdown or gallery is its own step (done_when menu.open == True, hold \
+false), and choosing from it is the next step (needs menu.open == True), so Gnomon can point \
+at the item itself and knows the user is still choosing. Never "Click X's arrow, pick Y" in \
+one step. Begin from where the app is now: if the screenshot or facts show a step is already \
 done, Gnomon will skip it, so it's fine to include it.
 - caption: what to do, 8 words at most, imperative, plain ("Open the Insert tab"). Name the \
 control as it appears on screen. Use {param} or {fact.key} to fill in values.
@@ -108,8 +116,8 @@ where to look; hover lists the names that confirm the mouse is on it (often just
 For a step with nothing to point at (pressing a key, typing), leave label empty.
 - done_when: the condition that is true exactly when this step is done (language below). \
 Use only fact keys listed in Facts. If no fact can tell that the step is done, use an empty \
-string: Gnomon then checks the step with a screenshot after the user acts, which is slower, so \
-prefer facts whenever one fits.
+string: Gnomon then checks the step with a screenshot after the user acts, which is slower and \
+less sure, so prefer facts whenever one fits, declaring a read when the fact list lacks it.
 - hold: true when the state should stay true once reached (data selected, Mixer open, a tab \
 selected). false for momentary states (a menu or dropdown is open) and for conditions using \
 changed() or grows(). If a hold step stops being true later, Gnomon steps back to it.
@@ -132,6 +140,15 @@ number looked up by name.
 - watch: fact keys whose change, if no step or mistake explains it, means the user went off \
 plan (e.g. sheet.last_edit while making a chart, channel.names in FL). Gnomon then waits \
 quietly for the user. Keep it short; never watch keys the steps themselves change.
+- reads: extra facts this plan needs that the fact list doesn't have, read from the app's own \
+object model while the plan runs (see "Reads" in the app's notes; at most 8). Each has a name \
+and a path; use it in conditions as read.<name>. Declare one whenever a step or the goal \
+depends on a property the facts don't cover, so it's checked exactly instead of by \
+screenshot: e.g. {name: "fill_c2", path: 'ActiveSheet.Range("C2").Interior.Color'} for a \
+fill on a cell that isn't selected. Compare with the value the object model returns (enums \
+as numbers); don't use changed() or grows() on reads, since their first value can arrive \
+after the step begins. Empty when the facts cover everything, and always for an app without \
+reads.
 - goal_when: a condition that is true when the user's request is achieved, judged on the \
 result in the app, not on the steps (a chart was added, the cell holds the right formula and \
 value, the heading has the style). Gnomon checks it once, after the last step; its changed() \

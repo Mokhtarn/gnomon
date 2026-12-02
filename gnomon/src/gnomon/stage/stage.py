@@ -104,6 +104,10 @@ class Stage(QObject):
         self._on_action("resume", ())
 
     @Slot()
+    def reroute(self):
+        self._on_action("reroute", ())
+
+    @Slot()
     def stop(self):
         self._on_action("stop", ())
 

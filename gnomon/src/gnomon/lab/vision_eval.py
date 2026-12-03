@@ -31,16 +31,27 @@ def run(model: str, targets: list[dict]) -> list[dict]:
     for i, t in enumerate(targets):
         img = imgs.setdefault(t["image"], Image.open(SET / t["image"]).convert("RGB"))
         h = v.find(img, t["label"], t["role"], zoom=True)
-        r = {"model": model, "app": t["app"], "label": t["label"], "role": t["role"], "true": t["rect"],
+        r = {"model": model, "app": t["app"], "label": t["label"], "role": t["role"], "true": t.get("rect") or t["point"],
              "first": h.first, "first_sure": h.first_sure, "first_ms": h.first_ms,
              "zoom": h.box, "zoom_sure": h.sure, "ms": h.ms, "cost": h.cost, "error": h.error}
-        r["first_hit"] = bool(h.first) and inside(t["rect"], centre(h.first))
-        r["zoom_hit"] = bool(h.box) and inside(t["rect"], centre(h.box))
+        r["first_hit"] = _right(t, h.first, img.size)
+        r["zoom_hit"] = _right(t, h.box, img.size)
         rows.append(r)
         print(f"{model} {i + 1}/{len(targets)} {t['label'][:30]:30} first {'Y' if r['first_hit'] else 'n'}"
               f"{'!' if h.first_sure else '?'} zoom {'Y' if r['zoom_hit'] else 'n'}{'!' if h.sure else '?'}"
               f" {h.ms:.0f} ms{'  ' + h.error if h.error else ''}", flush=True)
     return rows
+
+
+def _right(t: dict, box, size) -> bool:
+    """Office and accessibility labels have a true box: the answer's centre must be inside it.
+    FL labels are a point your mouse was on: the answer's box must contain it and be control-sized."""
+    if not box:
+        return False
+    if "rect" in t:
+        return inside(t["rect"], centre(box))
+    area = (box[2] - box[0]) * (box[3] - box[1])
+    return inside(box, t["point"]) and area <= 0.02 * size[0] * size[1]
 
 
 def summary(rows: list[dict]) -> list[str]:
@@ -63,8 +74,12 @@ def summary(rows: list[dict]) -> list[str]:
 
 
 def main() -> None:
-    models = sys.argv[1:] or ["haiku"]
+    args = sys.argv[1:]
+    apps = {a.split("=", 1)[1] for a in args if a.startswith("--app=")}
+    models = [a for a in args if not a.startswith("--")] or ["haiku"]
     targets = json.loads((SET / "set.json").read_text(encoding="utf-8"))
+    if apps:
+        targets = [t for t in targets if t["app"] in apps]
     before = spent()
     rows = []
     for m in models:

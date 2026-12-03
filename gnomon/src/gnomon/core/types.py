@@ -13,6 +13,9 @@ Rect = tuple[int, int, int, int]
 Value = Any
 
 
+STALL_S = 5.0                     # an adapter loop that hasn't turned for this long is stuck
+
+
 def now() -> float:
     return time.perf_counter()
 
@@ -133,6 +136,7 @@ class BaseAdapter:
         self._subs: list[Callable[[Change], None]] = []
         self._state: dict[str, Value] = {}
         self._lock = threading.RLock()
+        self._tick = 0.0          # adapters with a reading loop set this every turn (see stalled)
 
     def matches(self, app: AppInfo) -> bool:
         return False
@@ -187,6 +191,12 @@ class BaseAdapter:
 
     def user_acted(self, kind: str, t: float) -> None:
         """Engine broadcast: the user just clicked or pressed a key (for triggered reads)."""
+
+    def stalled(self) -> bool:
+        """The adapter's reading loop hasn't turned for STALL_S: it's stuck inside a call, so
+        its facts are frozen. The app then replaces it with a fresh one (decision 96)."""
+        tick = getattr(self, "_tick", 0.0)
+        return tick > 0 and now() - tick > STALL_S
 
     # helper for subclasses: diff against the last state and publish
     def publish(self, values: dict[str, Value], cause: str, t: float | None = None,

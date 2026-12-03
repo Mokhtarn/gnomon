@@ -365,6 +365,7 @@ class ExcelAdapter(BaseAdapter):
 
     def stop(self) -> None:
         self._stop.set()
+        self._tick = 0.0                              # stopping is not stalling
         # wait for the COM thread to let go of Excel before a new adapter attaches
         if self._thread is not None and self._thread is not threading.current_thread():
             self._thread.join(timeout=2)
@@ -530,6 +531,7 @@ class ExcelAdapter(BaseAdapter):
         started.set_result(Health())
         last_poll, polls = 0.0, 0
         while not self._stop.is_set():
+            self._tick = now()                        # heartbeat: a stuck call freezes it (stalled())
             pythoncom.PumpWaitingMessages()
             try:
                 kind, arg, fut = self._jobs.get(timeout=0.005)

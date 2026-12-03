@@ -119,7 +119,8 @@ def test_hover_only_drops_a_vision_ring_on_clear_evidence(monkeypatch):
     loc = L.Locator(post=lambda *a: None, memory=None)
     loc.app = APP
     dropped = []
-    loc.seen = type("S", (), {"reject": lambda self, app, t, seq: dropped.append(t.label)})()
+    loc.seen = type("S", (), {"reject": lambda self, app, t, seq: dropped.append(t.label),
+                              "lookup": lambda self, *a: None, "want": lambda self, *a, **k: None})()
     loc._req = (5, T)
     loc._last["ring"] = Location((100, 100, 140, 120), "exact", 0.9, "vision")
     monkeypatch.setattr(L.win, "cursor", lambda: (120, 110))

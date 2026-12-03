@@ -12,7 +12,7 @@ Status: **approved 2026-12-03** ("go ahead and build"); building.
 | 4. Keeping it fast | **Built:** kept boxes with pixel fingerprints, look-ahead to the next step, remembered boxes (decision 90). Positions in the plan dropped |
 | 5. Local text reading | **Waiting** on your OK for the package; may not be needed (look-ahead hides vision's ~1.3 s) |
 | 6. Unknown apps | **Built:** any app connects (window adapter + accessibility + vision), with generic focus and value facts (decision 91). Tested on Paint and Settings by script; live test pending |
-| 7. Live sessions | Not started |
+| 7. Live sessions | **2026-12-04, Excel:** plans 3 and 5 ran (a formula; a total row with borders). Excel's facts then froze for ~14 min with Excel itself responsive, so a step never advanced; restarted. Fixed by a watchdog that replaces a stuck adapter (decision 96). Follow-up memory (decision 95) not yet tried live |
 
 ## What this milestone is for, exactly
 

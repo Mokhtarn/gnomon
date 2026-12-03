@@ -59,6 +59,7 @@ BUDGET = float(os.environ.get("GNOMON_BUDGET", "9.6"))       # ledger $3.80 + $5
 # Planner calls after the last step, per request: so a goal that can't be met, or a model that
 # keeps looking, can't loop (each is a full planner call, ~$0.05)
 MAX_CONTINUES = {"goal": 2, "look": 3}
+STALL_RETRY_S = 20.0           # after replacing a stuck adapter (or failing to), wait before trying again
 
 
 class Gnomon:
@@ -88,6 +89,8 @@ class Gnomon:
         self.locator = Locator(self.engine.post, self.memory)
         self.engine.locator = self.locator
         threading.Thread(target=self.engine.run_forever, args=(self.stop_event,), name="engine", daemon=True).start()
+        threading.Thread(target=self._watchdog, name="watchdog", daemon=True).start()
+        self._reads_parsed: list = []                 # the running plan's reads, for a replaced adapter
         self.adapters: list = []
         self.app: AppInfo | None = None
         self.uia: UiaAdapter | None = None
@@ -350,6 +353,7 @@ class Gnomon:
                 parsed.append(parse_read(app.key if app else "", name, path))
             except ReadError as e:
                 self._record("read_error", name=name, error=str(e))
+        self._reads_parsed = parsed
         for a in self.adapters:
             a.set_reads(parsed)
 
@@ -448,6 +452,46 @@ class Gnomon:
                     self.engine.post("change", Change(t=now(), changed=snap, cause="snapshot", source=a.name))
             self.locator.set_app(app, adapters)
             return True
+
+    def _watchdog(self) -> None:
+        """Once a second: an adapter whose reading loop stopped turning is stuck inside a call
+        and its facts are frozen (live, 2026-12-04: Excel's facts froze for 14 minutes while Excel
+        itself answered a fresh connection at once). Replace it with a fresh one (decision 96)."""
+        tried: dict[str, float] = {}
+        while not self.stop_event.wait(1.0):
+            for a in list(self.adapters):
+                try:
+                    if a.stalled() and time.monotonic() - tried.get(a.name, -1e9) > STALL_RETRY_S:
+                        tried[a.name] = time.monotonic()
+                        self._replace(a)
+                except Exception:
+                    self._record("watchdog_error", error=traceback.format_exc())
+
+    def _replace(self, old) -> None:
+        """Start a fresh adapter of the same kind on the same app; only once it's up, drop the
+        stuck one (it lets go of the app by itself if its call ever returns). The running task
+        stays: the fresh snapshot brings the facts up to date and the engine re-syncs."""
+        with self._connecting:
+            app = self.app
+            if app is None or old not in self.adapters:
+                return
+            self._record("adapter_stalled", name=old.name, for_s=round(now() - getattr(old, "_tick", now()), 1))
+            new = type(old)()
+            h = new.start(app)
+            self._record("adapter", name=new.name, status=h.status, reason=h.reason, replaced=True)
+            if h.status == "down":
+                new.stop()
+                return                                # keep the old one; try again after STALL_RETRY_S
+            old.unsubscribe_all()
+            threading.Thread(target=old.stop, name="stop-stalled", daemon=True).start()
+            self.adapters = [new if a is old else a for a in self.adapters]
+            new.subscribe(lambda ch: self.engine.post("change", ch))
+            if self._reads_parsed:
+                new.set_reads(self._reads_parsed)
+            snap = new.snapshot()
+            if snap:
+                self.engine.post("change", Change(t=now(), changed=snap, cause="snapshot", source=new.name))
+            self.locator.set_app(app, self.adapters)
 
     def _stop_adapters(self) -> None:
         for a in self.adapters:

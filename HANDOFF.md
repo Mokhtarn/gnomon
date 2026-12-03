@@ -53,6 +53,12 @@ A **general-purpose Windows desktop guide**. You type what you want. Gnomon over
 
 ### Latest (2026-12-03, night)
 
+- **2026-12-04, live Excel session:**
+  - Excel's facts froze for ~14 minutes while Excel answered a fresh connection at once; Gnomon was restarted.
+  - Fixed by decision 96: a watchdog replaces a stuck Office adapter after 5 s.
+  - Root cause unknown. Next time, get a py-spy stack dump before restarting (it needs the user's OK to install).
+  - Gnomon was not restarted afterwards, because League's client was in front.
+
 - **Follow-up memory built** (decision 95, `brain/memory.py`, `research/followup-memory.md`):
   - The planner now sees this window's last 3 requests from the past 15 minutes: how each ended, its steps, and the facts it changed (before → after).
   - Covers "same for B1", "undo that", "make it bigger" and a mid-task "no, blue".

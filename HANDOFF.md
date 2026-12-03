@@ -45,13 +45,23 @@ A **general-purpose Windows desktop guide**. You type what you want. Gnomon over
 | 0: measurements (Excel, Word, FL) | Done. `research/m0-findings.md`, `docs/adapter-interface.md` |
 | 1: overlay, engine, two hand-written recipes, no model | Done. Live run 2026-11-30. `MILESTONE1.md` |
 | 2: the model writes the plan | **Built; live testing started 2026-12-02.** `MILESTONE2.md` |
-| 3: vision (unknown apps, precise pointing inside FL) | **Plan proposed 2026-12-03, awaiting approval:** `MILESTONE3.md` |
+| 3: vision (unknown apps, precise pointing inside FL) | **Approved and mostly built 2026-12-03** (`MILESTONE3.md` "Progress"); live tests pending |
 | 4: app packs (more recipes, richer facts) | Planned |
 | 5: diagnosis ("the piano sounds robotic") | Planned |
 | 6: polish (hold-to-speak, voice, recap, setup) | Planned |
 | 7: evaluation and demo | Planned |
 
 ### Latest (2026-12-03, night)
+
+- **Milestone 3 built the same night** (`27627e6`, `52010bf`; 89 tests), decisions 87–92:
+  - **Vision pointing:** Haiku first, Sonnet if unsure (`research/m3-vision-pointing.md`).
+  - **The vision rung** (`locator/seen.py`): kept boxes with pixel fingerprints, look-ahead, remembered boxes.
+  - **Any app** can be asked about, with generic focus and value facts.
+  - **Budget:** $5.87 credit at the start of Milestone 3, plus $5 later. Spent $0.23 so far. `GNOMON_BUDGET` default is now 9.6 (ledger total).
+  - **Still open:**
+    - the FL labelled set (needs the user's hover session);
+    - the OCR rung (needs the user's OK for `winrt-Windows.Media.Ocr`);
+    - live tests in FL, Paint and Settings.
 
 - **Live run 3** (`MILESTONE2.md`): Word's first live use was right; plan-declared reads worked live; no crash. Found: no ring on Word's Title style (hidden in the Styles gallery). **Fixed by decision 85** (`0a69d94`): a hidden target rings its way in (the Styles button) with a hint; checked on the user's Word, not yet in a live run.
 - **The user's call (decision 86):** a first step in ~3 s is fine; speed between steps is what matters.

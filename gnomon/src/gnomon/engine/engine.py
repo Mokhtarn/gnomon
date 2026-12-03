@@ -391,9 +391,23 @@ class Engine:
             return False
         if t - self._regress[1] >= GRACE_S:
             self._regress = None
+            if j == self.pos - 1 and cur.needs is not None and self._acted_on(cur):
+                # The menu closed after the user changed exactly what this step checks: they most
+                # likely did it and the condition is wrong (live, 2026-12-03: "Thick Box Border"
+                # draws a medium line, the plan waited for "thick", and stepping back looped).
+                # Look instead: the screenshot check steps back with a hint only if it isn't done.
+                self._rec("needs_broke_after_change", step=cur.id)
+                self._assume_done(t)
+                return True
             self._enter(j, t, "back")
             return True
         return False
+
+    def _acted_on(self, step) -> bool:
+        """Did any fact this step's condition reads change since the step began?"""
+        base = self.baselines.get(self.pos, {})
+        keys = getattr(step.done_when, "keys", set()) or set()
+        return any(self.state.get(k) != base.get(k) for k in keys)
 
     def _note_breaks(self, t: float) -> None:
         """Remember when each `hold` step stopped holding (cleared when it holds again)."""

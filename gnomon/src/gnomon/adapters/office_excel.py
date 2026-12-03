@@ -420,7 +420,10 @@ class ExcelAdapter(BaseAdapter):
                 k("selection.border_<edge>", "str", 'the selection\'s outer border on each edge: '
                   'selection.border_top, selection.border_bottom, selection.border_left, '
                   'selection.border_right; "none", "hairline", "thin", "medium", "thick", "double", '
-                  '"dashed", "dotted", "medium dashed", ... (None when the cells differ)')]
+                  '"dashed", "dotted", "medium dashed", ... (None when the cells differ). These are the '
+                  "line's real weight, not the ribbon item's name: \"Thick Box Border\", \"Thick Outside "
+                  "Borders\" and \"Thick Bottom Border\" draw \"medium\" (Weight -4138); \"thick\" (Weight 4) only "
+                  "comes from Format Cells' heaviest line. \"All Borders\" and \"Outside Borders\" draw \"thin\"")]
 
     def reads_help(self) -> list[str]:
         return ['Any other Excel property, by its object-model path from ActiveSheet, ActiveWorkbook, '

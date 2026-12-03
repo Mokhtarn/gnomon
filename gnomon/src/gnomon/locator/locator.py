@@ -23,6 +23,10 @@ from gnomon.locator.seen import GRACE_S, SeenBoxes, eligible
 from gnomon.platform import win
 
 TRACK_EVERY_S = 0.12
+# A ring found by an exact adapter survives a single miss this long: Word's accessibility lookup
+# sometimes misses for one tick, which made the ring flicker and asked vision for nothing (live,
+# 2026-12-03).
+MISS_HOLD_S = 0.4
 
 # Remembered positions are off for now. In FL the hint bar says *what* is under the cursor
 # but not where the control's edges are, so a remembered ring was centred on wherever the
@@ -42,6 +46,7 @@ class Locator:
         self._lock = threading.Lock()
         self._last: dict[str, Location | None] = {}
         self._req_t = 0.0
+        self._ring_t = 0.0                             # when an exact adapter last found the ring
         self._ahead: Target | None = None              # the next step's target, looked for early
         self._ahead_done = False
         self.seen: SeenBoxes | None = None
@@ -136,6 +141,11 @@ class Locator:
                     region = loc
                 elif loc.precision == "exact" and ring is None:
                     ring = loc
+            last = self._last.get("ring")
+            if ring is not None:
+                self._ring_t = time.perf_counter()
+            elif last is not None and last.source not in ("vision", "memory")                     and time.perf_counter() - self._ring_t < MISS_HOLD_S:
+                ring = last                                 # one missed lookup: keep it, don't ask vision
             if ring is None and USE_MEMORY:
                 ring = self.memory.recall(app, target.label)
             if ring is None and seen is not None and eligible(target):

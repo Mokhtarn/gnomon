@@ -146,3 +146,42 @@ def test_stop_and_a_failed_earlier_step_check_end_the_goal_check():
     assert eng.mode == "step"
     eng.on_stop()
     assert eng.mode == "idle"
+
+
+OPEN = {"id": "open", "caption": "Open the Borders menu", "done_when": "menu.open == True", "hold": False}
+PICK = {"id": "pick", "caption": "Pick Thick Box Border",
+        "done_when": 'selection.border_top == "thick" and selection.border_bottom == "thick"',
+        "hold": False, "needs": "menu.open == True"}
+NEXT = {"id": "next", "caption": "Select A1", "done_when": 'selection.range == "A1:A1"', "hold": False}
+
+
+def test_menu_closing_after_the_checked_facts_changed_looks_instead_of_looping():
+    """Live, 2026-12-03: Thick Box Border draws a *medium* line; the plan waited for "thick", so
+    each time the menu closed the step went back to "open the menu", forever."""
+    from gnomon.engine.engine import GRACE_S
+    eng, stage, clock, c = setup()
+    assumed = []
+    eng.on_assumed = lambda i, s: assumed.append(s.id)
+    eng.on_change(Change(t=clock.t, changed={"menu.open": False, "selection.border_top": "none",
+                                             "selection.border_bottom": "none"}))
+    eng.on_start(plan([OPEN, PICK, NEXT]))
+    change(eng, clock, menu__open=True)
+    assert eng.step.id == "pick"
+    change(eng, clock, selection__border_top="medium", selection__border_bottom="medium")
+    change(eng, clock, menu__open=False)
+    clock.t += GRACE_S + 0.05
+    change(eng, clock, hover__label="x")
+    assert assumed == ["pick"] and eng.step.id == "next"
+
+
+def test_menu_closing_with_nothing_changed_still_steps_back():
+    from gnomon.engine.engine import GRACE_S
+    eng, stage, clock, c = setup()
+    eng.on_change(Change(t=clock.t, changed={"menu.open": False, "selection.border_top": "none",
+                                             "selection.border_bottom": "none"}))
+    eng.on_start(plan([OPEN, PICK, NEXT]))
+    change(eng, clock, menu__open=True)
+    change(eng, clock, menu__open=False)                  # closed it without picking
+    clock.t += GRACE_S + 0.05
+    change(eng, clock, hover__label="x")
+    assert eng.step.id == "open"

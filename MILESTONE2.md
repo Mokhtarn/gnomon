@@ -20,6 +20,22 @@ Status: approved 2026-12-01. **Built except the live session** (2026-12-02); see
 
 Not yet: the Channel Rack highlight in FL (needs FL open once to read its window type).
 
+### Live run 4 (2026-12-03 afternoon, Excel then Word, with Milestone 3's vision on; run `gnomon/runs/20261203-132358`)
+
+| Request | What happened | Verdict |
+|---|---|---|
+| "add the mode as a function, and make it really look like a hefty cell with borders" | 7 steps.
+- **The mode formula worked:** a typo got "Function name misspelled. Retype =MODE(B2:B7)".
+- **The menu split worked:** opening Borders was its own step, and the next step was the pick (decision 78).
+- **Then it looped:** "Thick Box Border" draws a **medium** line (Excel's weight −4138). The plan waited for `"thick"`, and its goal read weight 4. Every time the menu closed with the step undone, the step's `needs: menu.open` sent the user back to "open Borders", 4 times. | **Loop: fixed** (decision 93) |
+| The user switched to Sheet1 mid-plan and pressed **Reroute** | A new plan from where they were: back to Sales, then the remaining steps, first step after 3.8 s. Then the same border loop | **Reroute works** |
+| Word: "make this a big fancy title" | The repair round fixed an already-true first step.
+- **The Title step's way in worked:** the ring was on Styles, with "Title is hidden: open Styles here first" (decision 85). Then the ring was on Title in the open gallery, and the step finished from `selection.style`.
+- **But the ring flickered** between Styles and nothing about every 0.3 s. One miss asked vision for Title for nothing (Haiku unsure, then Sonnet: 3 s, 0.4 cents). | **Right; flicker fixed** (decision 94) |
+
+- **Vision:** only that Title call and one look-ahead (Haiku, correctly "not found" while the Home tab was closed). No vision on Excel steps: accessibility found everything.
+- **Cost:** $0.19 for the first Excel plan (step 1 after 5.4 s; a large plan with 4 reads), $0.09 for the reroute, $0.06 plus the repair for Word.
+
 ### Live run 3 (2026-12-03 night, Word then Excel; run `gnomon/runs/20261203-012430`)
 
 | Request | What happened | Verdict |

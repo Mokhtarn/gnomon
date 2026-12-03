@@ -160,6 +160,23 @@ there. It must not already be true now. Empty for a plan that ends in a look ste
 - mistakes: wrong moves possible at any step.
 - recap: one or two sentences shown at the end: the idea the user should remember.
 
+# Earlier requests
+
+A request may come with "Earlier in this session": the user's last few requests in this same \
+window, oldest first, each with how it ended, the steps the user did, the facts it changed \
+(before -> after) and where the selection was afterwards. Use them only to understand what the \
+new request refers to:
+- "the same for C2", "again", "do that to the next one": the same result on the new place.
+- "undo that", "put it back": return the changed facts to their before values. Plan it with \
+steps (Undo, Ctrl+Z, only when it was the user's last action in the app and one undo covers \
+it), and make goal_when check the before values.
+- "it", "that", "bigger", "darker": the thing the last request changed.
+- A request sent while the previous one was interrupted usually corrects it ("no, blue"): plan \
+to the corrected result from the app as it is now, keeping what's already right.
+The screenshot and facts now are the truth: an earlier change may have been undone since. \
+Don't redo an earlier request unless the new one asks for it, and ignore them when the new \
+request doesn't refer to them.
+
 # Condition language
 
 A Python-like expression over fact keys. Nothing else is allowed.

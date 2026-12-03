@@ -53,6 +53,14 @@ A **general-purpose Windows desktop guide**. You type what you want. Gnomon over
 
 ### Latest (2026-12-03, night)
 
+- **Follow-up memory built** (decision 95, `brain/memory.py`, `research/followup-memory.md`):
+  - The planner now sees this window's last 3 requests from the past 15 minutes: how each ended, its steps, and the facts it changed (before → after).
+  - Covers "same for B1", "undo that", "make it bigger" and a mid-task "no, blue".
+  - Live check: 5 of 5 plans right, $0.255 in total. 12 new offline tests; 103 pass on Windows and without Windows.
+  - Not yet tried in a live run.
+  - Longer-term history (across restarts, a history screen) is future work, alongside the tutorial mode (the user's call).
+  - The comparison without memory (`followups_check --no-memory`, ~$0.15) hasn't been run.
+
 - **Milestone 3 built the same night** (`27627e6`, `52010bf`; 89 tests), decisions 87–92:
   - **Vision pointing:** Haiku first, Sonnet if unsure (`research/m3-vision-pointing.md`).
   - **The vision rung** (`locator/seen.py`): kept boxes with pixel fingerprints, look-ahead, remembered boxes.
@@ -153,8 +161,8 @@ Already fixed from that run (`add8ce7`):
 | `adapters/` | `winwin.py` (foreground app), `uia.py` (accessibility: ribbon tab, menus via popup-window polling, hover, locate by name, `digest()`), `office_excel.py` and `office_word.py` (each: `read_state` in levels by cost, `read_details` per request, pure helpers tested without Office; Word untested live), `fl/script.py` (MIDI link; listens on both ports; registry diagnosis of FL MIDI settings), `fl/mapping.py`, `fl/panels.py` (regions, `menu.open`, `view.shown`) |
 | `locator/` | Ladder: exact adapters → region adapters. **Remembered positions are off** (`USE_MEMORY = False`): in FL they centred on the cursor and looked broken |
 | `stage/` | `overlay.qml` (ring, region glow that turns green on hover, card: step, done, notice, thinking, question, Done button), `bar.qml`, `stage.py` (`Stage`, `Bar`) |
-| `brain/` | `capture.py` (app area with popups when in front, PrintWindow otherwise), `context.py`, `prompt.py`, `planner.py` (`MODELS`, `PRICES`, ledger, budget, streaming, repair turn, fast→standard fallback on rate limit), `checks.py`, `session.py`, `verify.py` |
-| `lab/` | `recorder.py` (run logs), `replay.py` (Milestone 0 FL replays), `record.py` (record a context), `compare.py` (model comparison; `--requests`), `blind.py` (blind bundle with the key outside the repo; un-blind scores), `measure_office.py` (times the Office reads on hidden instances of its own), `requests.yaml`, `requests_codex.yaml` |
+| `brain/` | `capture.py` (app area with popups when in front, PrintWindow otherwise), `context.py`, `memory.py` (follow-up memory: episodes per window, decision 95), `vision.py` (Haiku → Sonnet pointing), `prompt.py`, `planner.py` (`MODELS`, `PRICES`, ledger, budget, streaming, repair turn, fast→standard fallback on rate limit), `checks.py`, `session.py`, `verify.py` |
+| `lab/` | `recorder.py` (run logs), `replay.py` (Milestone 0 FL replays), `record.py` (record a context), `compare.py` (model comparison; `--requests`), `blind.py` (blind bundle with the key outside the repo; un-blind scores), `measure_office.py` (times the Office reads on hidden instances of its own), `requests.yaml`, `requests_codex.yaml`, `vision_set.py`/`vision_eval.py`/`fl_hover.py` (vision labels and scoring), `followups_check.py` (live follow-up check; `--rescore` needs no key) |
 | `platform/` | `win.py` (Win32 via ctypes; `bring_to_front`), `winevents.py` |
 | `input/rawinput.py` | Raw Input (not hooks) plus `RegisterHotKey` |
 
@@ -163,7 +171,7 @@ Already fixed from that run (`add8ce7`):
 - **Word:** `paragraph.styles`, `paragraph.texts` (first 20), `selection.*` (incl. paragraph number, underline, colour, list), `document.*` (body font, tables, images, page numbers, length, saved, Track Changes). Details per request: outline, tables, header and footer, page setup, pages.
 - **FL:** `view.visible`, `view.focused`, `view.shown`, `mixer.*`, `channel.*` (routes, names, selected), `reverb.param.*`, `plugin.focused`, `hover.label` (the hint bar).
 
-**Tests:** `gnomon/tests/`, 76 passing. They include replays of the Milestone 0 FL sessions, the Excel and FL engine, streaming plans, the session with a fake planner, the checks, the goal check and look steps (`test_goal.py`), the new facts and cached block (`test_facts.py`), and reads, Reroute and the menu rule (`test_reads.py`).
+**Tests:** `gnomon/tests/`, 103 passing (also with the Windows libraries blocked). They include replays of the Milestone 0 FL sessions, the Excel and FL engine, streaming plans, the session with a fake planner, the checks, the goal check and look steps (`test_goal.py`), the new facts and cached block (`test_facts.py`), and reads, Reroute and the menu rule (`test_reads.py`).
 
 ## 6. Model choice and evaluations
 

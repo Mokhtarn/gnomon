@@ -35,6 +35,7 @@ from gnomon.adapters.uia import UiaAdapter  # noqa: E402
 from gnomon.adapters.winwin import WindowsAdapter  # noqa: E402
 from gnomon.brain.capture import capture  # noqa: E402
 from gnomon.brain.context import Context, gather  # noqa: E402
+from gnomon.brain.memory import SessionMemory  # noqa: E402
 from gnomon.core.types import AppInfo, Change, app_key, now  # noqa: E402
 from gnomon.engine.engine import Engine  # noqa: E402
 from gnomon.engine.recipe import load_all  # noqa: E402
@@ -103,6 +104,8 @@ class Gnomon:
         self._question: tuple[str, list[str]] | None = None
         self._model_plan = False
         self._continues = {k: 0 for k in MAX_CONTINUES}
+        self.followups = SessionMemory()              # this window's last few requests (decision 95)
+        self._earlier = ""
         self.input = Input(on_action=self._input_action, on_move=self._move, on_hotkey=self._hotkey,
                            hotkeys=HOTKEYS)
         if self.input.failed_hotkeys:
@@ -161,6 +164,9 @@ class Gnomon:
             self.engine.post("reroute")
         elif action == "stop":
             self._ask_seq += 1                        # drop any answer still on its way
+            cur = self.followups.current
+            if cur is not None and not cur.total:     # stopped before any step: no task_stop follows
+                self.followups.end("stopped by the user before the plan arrived", None)
             self.engine.post("stop")
         elif action in ("close_picker", "bar_cancel"):
             self.engine.post("refresh")
@@ -229,6 +235,11 @@ class Gnomon:
             ctx.request = text
             self._request = text
             self._model_plan = True
+            window = ctx.hwnd or (self.app.hwnd if self.app else 0)
+            self.followups.begin(ctx.app, window, text, ctx.facts)
+            ctx.earlier = self._earlier = self.followups.for_request(ctx.app, window)
+            if ctx.earlier:
+                self._record("earlier", text=ctx.earlier)
             self._continues = {k: 0 for k in MAX_CONTINUES}
             self._run_plan(ctx, seq, title)
 
@@ -255,6 +266,7 @@ class Gnomon:
         if seq != self._ask_seq:
             return                                    # stopped meanwhile
         if out.kind == "question":
+            self.followups.drop()                     # the answer comes back as a new request
             self._question = (out.question, out.choices)
             self.stage.show({"mode": "question", "seq": 0, "title": title, "caption": out.question,
                              "choices": out.choices})
@@ -264,6 +276,7 @@ class Gnomon:
             if continuing:                            # the engine waits on "Checking...": end it
                 self.engine.post("give_up", "Couldn't plan the rest", out.error[:200])
             else:
+                self.followups.end("Gnomon couldn't plan it", ctx.facts)
                 self.notice("Couldn't plan that", out.error[:200])
 
     def _to_engine(self, kind: str, obj) -> None:
@@ -361,6 +374,7 @@ class Gnomon:
             facts = dict(self.engine.state)
             ctx = gather(app.key, app.hwnd, win.title_of(app.hwnd), self.adapters, facts, self._recipes_for(app.key))
             ctx.request = text
+            ctx.earlier = self._earlier
             self._run_plan(ctx, seq, title, continuing=True)
 
         threading.Thread(target=work, name="continue", daemon=True).start()
@@ -391,6 +405,7 @@ class Gnomon:
                 self.notice(f"Open {label} first")
                 return
             self._model_plan = False
+            self.followups.end("interrupted by a hand-written task", dict(self.engine.state))
             if self._connect(recipe.app, found[0]):
                 self.engine.post("start", recipe)
         except Exception as e:
@@ -447,6 +462,11 @@ class Gnomon:
     # ── log ────────────────────────────────────────────────────────────────
     def _record(self, kind: str, **data) -> None:
         self.rec.record(kind, **data)
+        if kind in ("step", "task_done", "task_stop"):
+            try:
+                self.followups.follow(kind, data, self.engine)
+            except Exception:
+                self.rec.record("followups_error", error=traceback.format_exc())
         if kind == "task_done":
             self._summary()
         if kind in ("step", "mistake", "detour", "task_start", "task_stop", "adapter", "engine_error",

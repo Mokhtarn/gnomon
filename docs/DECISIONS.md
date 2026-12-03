@@ -146,14 +146,14 @@ Quotes are the user's own words.
 | 92 | **A vision ring is dropped on hover only on clear evidence:** a control-sized element whose name shares no word with the target. FL's hint bar never drops a ring, only confirms | The plan's hover names for FL and for unnamed controls are guesses; FL's hint bar also narrates actions. A strict rule would drop correct rings | A wrong FL ring stays until the step ends | Claude | **Holds** | this session |
 | 93 | **When a step's `needs` breaks (a menu closes) after the user changed exactly what the step checks, Gnomon looks instead of stepping back:** the step is assumed done and checked by screenshot, which steps back with a hint only if it isn't done. Also: Excel's border facts say what the ribbon's items draw ("Thick Box Border" is `medium`) | Live run 4 looped 4 times: Thick Box Border draws a medium line, the plan waited for "thick". A wrong condition shouldn't trap the user | One screenshot check (~0.4 cents, ~2.5 s in the background) when it happens | Claude (fix) | **Built** 2026-12-03 | this session |
 | 94 | **A ring found by an exact adapter survives one missed lookup** (up to 0.4 s), and vision isn't asked meanwhile | Live run 4: Word's ring flickered every ~0.3 s and a miss triggered a useless Sonnet call | A ring can linger 0.4 s after its control really disappears | Claude (fix) | **Holds** | this session |
+| 95 | **Follow-up memory: the planner sees this window's last few requests.** Each request becomes an episode (request, how it ended, steps done, facts changed before -> after, selection afterwards); up to 3 from the same app window in the last 15 minutes go in the per-request text, with a fixed instructions section on using them (an undo's goal_when checks the before values). In memory only. Longer-term history (across restarts, a history screen) is future work, with the tutorial mode | Every request was planned from scratch, so "do the same for B1", "undo that", "make it bigger" and a mid-task "no, blue" had nothing to refer to; an instructor trying a fresh case is likely to type one. Live check (`research/followup-memory.md`): 5 of 5 plans right, $0.02-0.04 a plan after the first, step 1 in 0.8-2.7 s | A renamed or Save-As'd document starts with no memory; ~100-300 more input tokens per follow-up | User (asked for it and approved the design; longer-term history deferred) | **Built** 2026-12-03; not yet in a live run | this session |
 
 ---
 
 ## Still open
 
 - **Does thinking make Sonnet's screenshot checks better?** Off for speed since #64; never measured (#80). A blind check if it matters.
-- **Mid-task change of mind and side questions** (deferred since #12).
-- **What the course grades** (the user will send it).
+- **Side questions** (deferred since #12). A mid-task change of mind is now a new request that sees the interrupted one (#95).
 - **Whether Gnomon may scroll** an app to bring a target into view (default no).
 - **Voice:** a local voice or a cloud voice, and the real-time voice front HeyClicky uses (#9, #19, #33).
 - **Is the 95% bar per pointer or per task?** (#15)

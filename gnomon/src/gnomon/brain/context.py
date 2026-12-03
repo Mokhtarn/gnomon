@@ -41,6 +41,8 @@ class Context:
     window_rect: tuple[int, int, int, int] | None = None
     image_scale: float = 1.0
     gather_ms: dict[str, float] = field(default_factory=dict)
+    hwnd: int = 0                              # the app window asked about (follow-up memory's scope)
+    earlier: str = ""                          # this window's last few requests (brain/memory.py)
 
     # ── what the model reads ───────────────────────────────────────────────
     def catalog_text(self) -> str:
@@ -84,6 +86,8 @@ class Context:
         if self.controls:
             lines += ["", "Controls on screen now (exact name [kind]), for targets and hover labels:",
                       "; ".join(f"{_clean(n)} [{k}]" for n, k in self.controls)]
+        if self.earlier:
+            lines += ["", self.earlier]
         return "\n".join(lines)
 
     # ── recordings ─────────────────────────────────────────────────────────
@@ -153,7 +157,7 @@ def gather(app_key: str, hwnd: int, title: str, adapters: list, facts: dict[str,
             ms["details"] = round((time.perf_counter() - t1) * 1000, 1)
     # one entry per key (two adapters may describe the same key)
     catalog = list({c["key"]: c for c in catalog}.values())
-    ctx = Context(app=app_key, title=title, request=request,
+    ctx = Context(app=app_key, title=title, request=request, hwnd=hwnd or 0,
                   facts={k: v for k, v in facts.items() if not k.startswith("hover.")},
                   catalog=catalog, pointing=pointing, controls=controls, recipes=recipes or [], details=details,
                   reads_help=reads_help,

@@ -100,8 +100,10 @@ class Locator:
         if not win.contains(ring.rect, x, y):
             return
         if self.seen and (ring.source == "vision" or not USE_MEMORY):     # a vision box, kept or remembered
-            # only a name for something control-sized counts: a big pane's name says nothing
-            if hover_rect and _area(hover_rect) > 6 * _area(ring.rect):
+            # Drop only on clear evidence. No rectangle means FL's hint bar: its expected text is the
+            # planner's guess and it also narrates actions, so it only confirms, never drops. A big
+            # pane's name says nothing; a name sharing a word with the target may be the same control.
+            if not hover_rect or _area(hover_rect) > 6 * _area(ring.rect) or _similar(label, target.label):
                 return
             with self._lock:
                 seq = self._req[0] if self._req else -1
@@ -181,3 +183,9 @@ def _area(r) -> int:
 
 def _grow(r, d: int):
     return (r[0] - d, r[1] - d, r[2] + d, r[3] + d)
+
+
+def _similar(a: str, b: str) -> bool:
+    wa = {w for w in a.lower().replace(",", " ").split() if len(w) > 2}
+    wb = {w for w in b.lower().replace(",", " ").split() if len(w) > 2}
+    return bool(wa & wb) or a.lower() in b.lower() or b.lower() in a.lower()

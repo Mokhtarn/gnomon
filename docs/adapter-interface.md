@@ -119,17 +119,34 @@ class Target:
     label: str              # "Effect slot 1", "Insert Column or Bar Chart", "B2:B7"
     role: str | None        # "button", "slot", "knob", "range", "text", "paragraph", ...
     within: str | None      # "ribbon", "menu", "mixer.slots", "plugin:Fruity Reeverb 2"
-    describe: str           # free text, for vision later
+    describe: str           # what vision is told besides the name (the step's caption if empty)
     hover_labels: list[str] # labels that confirm the pointer is on it
 
 @dataclass
 class Location:
     rect: Rect              # physical screen pixels (DPI-aware)
     precision: Literal["exact", "region"]
-    confidence: float
+    confidence: float       # the ring is drawn at 0.75 and above
+    note: str               # set when the ring is on the way in to a hidden target (decision 85)
 ```
 
-The locator ladder, cheapest first: exact adapters (accessibility by name, Office cells and text) → region adapters (FL panels; the region turns green on hover) → vision (Milestone 3). Remembered positions exist but are off (`USE_MEMORY = False`): in FL they looked broken. A region never draws the precise ring.
+The locator ladder, cheapest first (`locator/locator.py`, every 0.12 s):
+
+1. **Exact adapters**: accessibility by name (hidden items ring their way in), Office cells and text.
+2. **Region adapters**: FL panels. The soft glow turns green on hover.
+3. **Kept or remembered vision boxes** (`locator/seen.py`): valid while the window keeps its size and a 12×8 pixel fingerprint under the box still matches (checked every 0.5 s, not while the mouse is on it). Boxes you confirmed by hovering are saved to `%LOCALAPPDATA%\Gnomon\seen.json`.
+4. **Cloud vision** (`brain/vision.py`):
+   - Asked only after a 0.25 s grace for accessibility, and only while the app is in front.
+   - Cropped to the region when there is one.
+   - Haiku 5.5 answers first; Sonnet 5.5 only when Haiku isn't sure (decision 89).
+   - A sure answer is the ring; an unsure one only the soft region.
+   - At most 3 asks per step.
+   - Never asked for cells, text, paragraphs or windows.
+5. **Look-ahead:** while you do a step, the next step's target is looked for if nothing exact finds it, so its ring is ready when the step appears (decision 90).
+
+**When a vision ring is wrong:** your mouse is on it and the app names a control-sized element with no word in common with the target. The box is then dropped for that step. FL's hint bar only confirms (its expected text is the planner's guess), never drops.
+
+The old point-based memory (`locator/memory.py`, `USE_MEMORY = False`) stays off: it had no control bounds, so in FL it looked broken.
 
 ### Per-app stacks
 
@@ -138,7 +155,7 @@ The locator ladder, cheapest first: exact adapters (accessibility by name, Offic
 | Excel | `win.windows` → `office.excel` (facts, details, cells) → `uia` (ribbon, menus, hover, controls digest) |
 | Word | `win.windows` → `office.word` (facts, details, text and paragraphs) → `uia` |
 | FL Studio | `win.windows` → `fl.script` (facts, hover from the hint bar) → `fl.panels` (regions) |
-| Anything else (Milestone 3) | `uia` → vision |
+| Anything else (Milestone 3) | `win.windows` → `uia` with generic facts: `focus.name/role/value` and `changed.name/role/value` (the last control whose value, toggle or selection changed). Pointing by name, then vision. The app's name comes from its window title |
 
 ## What the planner sees
 

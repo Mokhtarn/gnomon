@@ -111,3 +111,21 @@ def test_box_scaling_and_zoom_crop():
     assert _scale_box((10, 10, 80, 80), 2.0, (100, 100)) == (20, 20, 100, 100)     # clipped to the image
     c = _around((500, 500, 520, 510), (2000, 1000))
     assert c[0] < 500 and c[2] > 520 and c[2] - c[0] >= 320
+
+
+def test_hover_only_drops_a_vision_ring_on_clear_evidence(monkeypatch):
+    from gnomon.locator import locator as L
+    from gnomon.core.types import Location
+    loc = L.Locator(post=lambda *a: None, memory=None)
+    loc.app = APP
+    dropped = []
+    loc.seen = type("S", (), {"reject": lambda self, app, t, seq: dropped.append(t.label)})()
+    loc._req = (5, T)
+    loc._last["ring"] = Location((100, 100, 140, 120), "exact", 0.9, "vision")
+    monkeypatch.setattr(L.win, "cursor", lambda: (120, 110))
+    loc.hovered(T, "Mixer slot 3 - empty", False, None)                 # FL hint bar: never drops
+    loc.hovered(T, "Track 2", False, (0, 0, 1000, 800))                 # a big pane: says nothing
+    loc.hovered(T, "Slot 3 options", False, (100, 100, 140, 120))       # shares a word
+    assert dropped == []
+    loc.hovered(T, "Undo", False, (100, 100, 140, 120))                 # a different control
+    assert dropped == ["Slot 3"]

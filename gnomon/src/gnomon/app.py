@@ -49,6 +49,9 @@ APPS = {"excel": ("Excel", ("EXCEL.EXE",)), "word": ("Word", ("WINWORD.EXE",)),
 STACKS = {"excel": [WindowsAdapter, ExcelAdapter, UiaAdapter],
           "word": [WindowsAdapter, WordAdapter, UiaAdapter],
           "fl": [WindowsAdapter, FlScriptAdapter, FlPanelsAdapter]}
+GENERIC_STACK = [WindowsAdapter, UiaAdapter]     # any other app: accessibility + vision (Milestone 3)
+NOT_APPS = {"explorer", "code", "windowsterminal", "cmd", "powershell", "searchhost", "shellexperiencehost",
+            "startmenuexperiencehost", "lockapp", "textinputhost"}   # the desktop, shells, Gnomon's own editor
 HOTKEYS = {"ask": "ctrl+alt+g", "picker": "ctrl+alt+t", "resume": "ctrl+alt+r", "quit": "ctrl+alt+q"}
 # Stop planning once total recorded API spend reaches this (the prepaid credit); raise it after a top-up.
 BUDGET = float(os.environ.get("GNOMON_BUDGET", "9.6"))       # ledger $3.80 + $5.87 left (2026-12-03)
@@ -174,11 +177,11 @@ class Gnomon:
         if not fg or win.pid_of(fg) == win.OWN_PID:
             fg = self.app.hwnd if self.app else 0
         key = app_key(win.exe_of(fg)) if fg else ""
-        if key not in APPS:
-            self.notice("Click into Excel, Word or FL Studio first",
+        if not key or key in NOT_APPS or key == "gnomon":
+            self.notice("Click into the app you want help with first",
                         "Then press Ctrl+Alt+G and type what you want to do.")
             return
-        label = APPS[key][0]
+        label = self._app_label(key, fg)
         self._ask_seq += 1
         fut: Future = Future()
         self._ctx = fut
@@ -232,7 +235,19 @@ class Gnomon:
         threading.Thread(target=work, name="plan", daemon=True).start()
 
     def _title(self) -> str:
-        return APPS.get(self.app.key, (self.app.key,))[0] if self.app else "Gnomon"
+        return self._app_label(self.app.key, self.app.hwnd) if self.app else "Gnomon"
+
+    def _app_label(self, key: str, hwnd: int) -> str:
+        """Excel, Word, FL by their names; any other app by its window title's last part
+        ("Untitled - Paint" -> "Paint"), else its program name."""
+        if key in APPS:
+            return APPS[key][0]
+        title = win.title_of(hwnd) or ""
+        part = title.rsplit(" - ", 1)[-1].strip() if title else ""
+        label = part if 0 < len(part) <= 40 else key.capitalize()
+        from gnomon.brain.context import APP_NAMES
+        APP_NAMES.setdefault(key, label)               # what the planner calls it
+        return label
 
     def _run_plan(self, ctx: Context, seq: int, title: str, continuing: bool = False) -> None:
         """Plan ctx.request; the steps stream into the engine. Questions and errors go to the card."""
@@ -388,14 +403,15 @@ class Gnomon:
             pid = win.pid_of(hwnd)
             if self.app and self.app.pid == pid and self.adapters:
                 return True
-            label = APPS[key][0]
+            label = self._app_label(key, hwnd)
             app = AppInfo(exe=win.exe_of_pid(pid), pid=pid, hwnd=hwnd, title=win.title_of(hwnd))
             self._stop_adapters()
             adapters = []
-            for cls in STACKS[key]:
+            for cls in STACKS.get(key, GENERIC_STACK):
                 if cls is UiaAdapter:                 # one UIA worker for the whole session
                     self._uia_shared = self._uia_shared or UiaAdapter()
                     a = self._uia_shared
+                    a.generic = key not in STACKS     # focus and value facts only where no adapter knows more
                 else:
                     a = cls()
                 h = a.start(app)

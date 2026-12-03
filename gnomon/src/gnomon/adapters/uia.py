@@ -7,6 +7,11 @@ Keys (exact):
   hover.label, hover.role, hover.rect   the element under the mouse (inside the app)
   tab.selected                          name of the most recently selected tab (Office: ribbon tab)
   menu.open, menu.name                  a menu or dropdown gallery is open, and its name
+Generic keys, only for apps without their own adapter (Milestone 3, step 6):
+  focus.name, focus.role, focus.value   the control with keyboard focus; value is its text, "on"/"off"
+                                        for a toggle, True/False for a selectable item
+  changed.name, changed.role,           the last control in the app whose value, toggle or selection
+  changed.value                         changed (typing in a box, flipping a switch, picking an item)
 """
 from __future__ import annotations
 
@@ -20,13 +25,18 @@ from gnomon.platform import win
 
 P_NAME, P_TYPE, P_RECT, P_OFFSCREEN, P_PID, P_CLASS = 30005, 30003, 30001, 30022, 30002, 30012
 P_SEL_ISSELECTED = 30079
+P_VALUE, P_RANGE_VALUE, P_TOGGLE = 30045, 30047, 30086
+# "is the pattern there": a control without it still returns a default (a toggle reads "mixed")
+HAS = {P_TOGGLE: 30041, P_SEL_ISSELECTED: 30036, P_VALUE: 30043, P_RANGE_VALUE: 30033}
+TOGGLE = {0: "off", 1: "on", 2: "mixed"}
 T_TABITEM = 50019
 EV_MENU_OPENED, EV_MENU_CLOSED, EV_SELECTED = 20003, 20007, 20012
 ROLE_TYPES = {"tab": {50019}, "button": {50000, 50031, 50011}, "list_item": {50007, 50011, 50000},
               "menu_item": {50011}}
 TYPES = {50000: "button", 50002: "checkbox", 50003: "combobox", 50004: "edit", 50007: "list_item",
          50008: "list", 50009: "menu", 50011: "menu_item", 50019: "tab", 50020: "text",
-         50025: "custom", 50026: "group", 50029: "cell", 50031: "split_button", 50033: "pane"}
+         50025: "custom", 50026: "group", 50029: "cell", 50031: "split_button", 50033: "pane",
+         50013: "radio", 50015: "slider", 50005: "link"}
 
 
 MENU_POLL_S = 0.08
@@ -46,6 +56,8 @@ class UiaAdapter(BaseAdapter):
     def __init__(self) -> None:
         super().__init__()
         self.app: AppInfo | None = None
+        self.generic = False                          # set by the app: no adapter of its own
+        self._pids: set[int] = set()
         self._jobs: queue.Queue = queue.Queue()
         self._hover_pt: tuple[int, int] | None = None
         self._hover_lock = threading.Lock()
@@ -73,12 +85,22 @@ class UiaAdapter(BaseAdapter):
         self.app = None
 
     def describe(self) -> list[KeySpec]:
-        return [KeySpec("hover.label", "str", "name of the control under the mouse"),
+        keys = [KeySpec("hover.label", "str", "name of the control under the mouse"),
                 KeySpec("hover.role", "str", "its type: button, tab, cell, ..."),
                 KeySpec("hover.rect", "rect", "its screen rectangle"),
                 KeySpec("tab.selected", "str", "the selected tab (in Office: the ribbon tab)"),
                 KeySpec("menu.open", "bool", "a menu or dropdown is open"),
                 KeySpec("menu.name", "str", "the open menu's name")]
+        if self.generic:
+            keys += [KeySpec("focus.name", "str", "name of the control with keyboard focus"),
+                     KeySpec("focus.role", "str", "its type: edit, button, checkbox, list_item, ..."),
+                     KeySpec("focus.value", "str", 'its value: the text in a box, "on"/"off" for a toggle '
+                             'or switch, True/False for a selectable item'),
+                     KeySpec("changed.name", "str", "name of the last control whose value, toggle or "
+                             "selection changed (typing, flipping a switch, picking an item)"),
+                     KeySpec("changed.role", "str", "its type"),
+                     KeySpec("changed.value", "str", 'its new value (text, "on"/"off", True/False)')]
+        return keys
 
     def pointing(self) -> list[str]:
         return ['target {label: "<exact name from the Controls list>", within: "ribbon"}: a ribbon tab or '
@@ -171,6 +193,7 @@ class UiaAdapter(BaseAdapter):
             self._state.clear()                       # shared across tasks: drop the last app's values
         root = self.uia.ElementFromHandle(app.hwnd)
         self.root = root
+        self._pids = win.window_pids(app.hwnd)
         # initial ribbon tab: the selected TabItem
         try:
             cond = self.uia.CreatePropertyCondition(P_TYPE, T_TABITEM)
@@ -187,6 +210,11 @@ class UiaAdapter(BaseAdapter):
             pass
         self.publish({"menu.open": False}, "start")
         self._subscribe(root)
+        if self.generic:
+            try:
+                self._subscribe_generic(root)
+            except Exception as e:                    # facts are a bonus: pointing still works
+                return Health("degraded", f"focus and value events unavailable: {e!r}")
         return Health()
 
     def _subscribe(self, root) -> None:
@@ -212,7 +240,7 @@ class UiaAdapter(BaseAdapter):
                     # So don't trust the event either way; re-check the popup we're tracking.
                     adapter._jobs.put(("menu_check", "closed_event", None))
                     return 0
-                if pid != adapter.app.pid:
+                if pid not in adapter._pids:
                     return 0                          # another app's menu
                 if event_id == EV_MENU_OPENED:
                     try:
@@ -253,6 +281,66 @@ class UiaAdapter(BaseAdapter):
         if not self._menu_hwnds:
             self.publish({"menu.open": False}, "menu_gone", now())
 
+    def _subscribe_generic(self, root) -> None:
+        """Focus and value changes, for apps with no adapter of their own (MILESTONE3.md, step 6)."""
+        import ctypes
+        from comtypes import COMObject
+        U, adapter = self.U, self
+        cr = self.uia.CreateCacheRequest()
+        for p in (P_NAME, P_TYPE, P_PID, P_VALUE, P_RANGE_VALUE, P_TOGGLE, P_SEL_ISSELECTED, *HAS.values()):
+            cr.AddProperty(p)
+        self._gcr = cr
+
+        class Focus(COMObject):
+            _com_interfaces_ = [U.IUIAutomationFocusChangedEventHandler]
+
+            def HandleFocusChangedEvent(self, sender):
+                t = now()
+                d = adapter._describe_el(sender)
+                if d is not None:
+                    adapter.publish({"focus.name": d[0], "focus.role": d[1], "focus.value": d[2]}, "event:focus", t)
+                return 0
+
+        class Changed(COMObject):
+            _com_interfaces_ = [U.IUIAutomationPropertyChangedEventHandler]
+
+            def HandlePropertyChangedEvent(self, sender, prop, value):
+                t = now()
+                d = adapter._describe_el(sender, prop, value)
+                if d is not None:
+                    adapter.publish({"changed.name": d[0], "changed.role": d[1], "changed.value": d[2]},
+                                    "event:value", t)
+                return 0
+
+        self._focus_handler, self._changed_handler = Focus(), Changed()
+        self.uia.AddFocusChangedEventHandler(cr, self._focus_handler)
+        props = (ctypes.c_int * 4)(P_VALUE, P_RANGE_VALUE, P_TOGGLE, P_SEL_ISSELECTED)
+        self.uia.AddPropertyChangedEventHandlerNativeArray(root, U.TreeScope_Subtree, cr, self._changed_handler,
+                                                          props, 4)
+
+    def _describe_el(self, el, prop: int | None = None, value=None):
+        """(name, role, value) of an element in this app, or None."""
+        try:
+            if self.app is None or el.CachedProcessId not in self._pids:
+                return None
+            name, role = el.CachedName or "", TYPES.get(el.CachedControlType, "other")
+        except Exception:
+            return None
+        if prop is not None and _plain(value) is not None:
+            v = _plain(value)
+            return name, role, TOGGLE.get(v, v) if prop == P_TOGGLE else v
+        for p in (P_TOGGLE, P_SEL_ISSELECTED, P_VALUE, P_RANGE_VALUE):
+            try:
+                v = _plain(el.GetCachedPropertyValue(p)) if el.GetCachedPropertyValue(HAS[p]) else None
+            except Exception:
+                v = None
+            if v is None or (p == P_VALUE and v == "" and role not in ("edit", "combobox")):
+                continue
+            if p == P_SEL_ISSELECTED and role not in ("list_item", "tab", "radio", "other", "custom"):
+                continue
+            return name, role, TOGGLE.get(v, v) if p == P_TOGGLE else v
+        return name, role, None
+
     def _unsubscribe(self) -> None:
         if self._handler is not None:
             try:
@@ -268,7 +356,7 @@ class UiaAdapter(BaseAdapter):
             return
         t = now()
         el = self.uia.ElementFromPointBuildCache(self.U.tagPOINT(*pt), self.cr)
-        if el.CachedProcessId != self.app.pid:
+        if el.CachedProcessId not in self._pids:
             return
         r = el.CachedBoundingRectangle
         # hover.class is for the run log only (a crash after hovering Excel's Formula Bar, 2026-12-02)
@@ -278,7 +366,7 @@ class UiaAdapter(BaseAdapter):
 
     DIGEST_MAX = 400
     DIGEST_KINDS = {"button", "split_button", "tab", "menu_item", "list_item", "checkbox", "combobox",
-                    "edit", "cell", "menu", "list", "group", "text"}
+                    "edit", "cell", "menu", "list", "group", "text", "radio", "slider", "link"}
 
     def _digest(self) -> list[tuple[str, str]]:
         app = self.app
@@ -408,3 +496,10 @@ class UiaAdapter(BaseAdapter):
         if off or rect[2] - rect[0] < 2 or rect[3] - rect[1] < 2 or not win.on_screen(rect):
             return None
         return Location(rect=rect, precision="exact", confidence=0.95, source=self.name)
+
+
+def _plain(v):
+    """A UIA property value as plain Python; None for "not supported" (a COM object) and the like."""
+    if isinstance(v, bool) or isinstance(v, (int, float, str)):
+        return v
+    return None

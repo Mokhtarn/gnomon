@@ -143,6 +143,21 @@ def all_windows(pid: int, visible_only: bool = True) -> list[Win]:
     return [w for w in ws if w.visible] if visible_only else ws
 
 
+def window_pids(hwnd: int) -> set[int]:
+    """The process of a window and of every window inside it. A store app's frame
+    (ApplicationFrameHost) shows content that belongs to another process."""
+    pids = {pid_of(hwnd)}
+
+    @EnumProc
+    def child(h, _):
+        pids.add(pid_of(h))
+        return True
+
+    user32.EnumChildWindows(hwnd, child, 0)
+    pids.discard(0)
+    return pids
+
+
 def foreground() -> int:
     return user32.GetForegroundWindow() or 0
 

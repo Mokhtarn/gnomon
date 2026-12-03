@@ -11,7 +11,7 @@ Status: **approved 2026-12-03** ("go ahead and build"); building.
 | 3. Cloud vision rung | **Built:** `locator/seen.py`. Vision after a 0.25 s grace, cropped to the panel when one is known; sure → ring, unsure → soft region; at most 3 asks per step; a hover that names something else drops the box |
 | 4. Keeping it fast | **Built:** kept boxes with pixel fingerprints, look-ahead to the next step, remembered boxes (decision 90). Positions in the plan dropped |
 | 5. Local text reading | **Waiting** on your OK for the package; may not be needed (look-ahead hides vision's ~1.3 s) |
-| 6. Unknown apps | Next |
+| 6. Unknown apps | **Built:** any app connects (window adapter + accessibility + vision), with generic focus and value facts (decision 91). Tested on Paint and Settings by script; live test pending |
 | 7. Live sessions | Not started |
 
 ## What this milestone is for, exactly

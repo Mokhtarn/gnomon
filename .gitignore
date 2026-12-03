@@ -12,3 +12,5 @@ gnomon/src/gnomon/lab/compare_runs/
 gnomon/src/gnomon/lab/blind/
 __pycache__/
 ~$*
+# vision labelled set (screenshots of your apps): local only
+gnomon/src/gnomon/lab/vision_set/

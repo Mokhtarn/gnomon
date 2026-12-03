@@ -100,8 +100,9 @@ def _app_area(hwnd: int) -> tuple[int, int, int, int]:
             min(vs[2], max(r[2] for r in rects)), min(vs[3], max(r[3] for r in rects)))
 
 
-def capture(hwnd: int, in_front: bool | None = None) -> Shot | None:
-    """In front (the normal case: you just pressed the hotkey in the app): grab the screen area of
+def grab(hwnd: int, in_front: bool | None = None) -> tuple[Image.Image, tuple[int, int, int, int], str] | None:
+    """The app's pixels at full resolution: (image, its screen rect, method).
+    In front (the normal case: you just pressed the hotkey in the app): grab the screen area of
     the app, including its open menus and dialogs. Gnomon's overlay is excluded from screen
     capture, so it never shows. Behind something: ask the window to draw itself (PrintWindow),
     which can't include its separate popup windows."""
@@ -122,10 +123,24 @@ def capture(hwnd: int, in_front: bool | None = None) -> Shot | None:
         img, method = _printwindow(hwnd, rect[2] - rect[0], rect[3] - rect[1]), "printwindow"
     if img is None or _blank(img):
         return None
+    return img, rect, method
+
+
+def encode(img: Image.Image, max_side: int = MAX_SIDE) -> tuple[bytes, tuple[int, int], float]:
+    """Downscale so the longest side is at most max_side, as JPEG: (bytes, size, scale)."""
     w, h = img.size
-    scale = min(1.0, MAX_SIDE / max(w, h))
+    scale = min(1.0, max_side / max(w, h))
     if scale < 1.0:
         img = img.resize((round(w * scale), round(h * scale)), Image.LANCZOS)
     out = io.BytesIO()
     img.save(out, "JPEG", quality=JPEG_QUALITY)
-    return Shot(out.getvalue(), img.size, rect, scale, method)
+    return out.getvalue(), img.size, scale
+
+
+def capture(hwnd: int, in_front: bool | None = None) -> Shot | None:
+    g = grab(hwnd, in_front)
+    if g is None:
+        return None
+    img, rect, method = g
+    jpeg, size, scale = encode(img)
+    return Shot(jpeg, size, rect, scale, method)

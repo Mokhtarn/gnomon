@@ -72,8 +72,11 @@ class FlPanelsAdapter(BaseAdapter):
                 KeySpec("view.shown", "list[str]", "FL panels open out on screen and usable (mixer)")]
 
     def pointing(self) -> list[str]:
-        return ["FL controls can't be pointed at individually; the target's `within` picks a panel to "
-                "highlight, and the caption must say where in it to click. Panels:",
+        return ["FL controls are found on screen by vision inside the panel `within` names: the panel "
+                "glows at once and a precise ring follows (about 1 s; at once on later runs). So label is "
+                "the control as it reads on screen or in FL's hint bar (\"Slot 3\", \"Fruity Reeverb 2\", "
+                "\"Wet\", \"Insert 2\"), role says what it is (slot, knob, strip, button, menu_item), and the "
+                "caption says where it is, which vision also uses. Panels:",
                 'within "toolbar": the top toolbars (Mixer, Channel Rack, Piano Roll, Playlist buttons, '
                 'tempo, transport)',
                 'within "mixer": the whole Mixer window',

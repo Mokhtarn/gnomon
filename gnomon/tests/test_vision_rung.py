@@ -1,0 +1,113 @@
+"""The vision rung's bookkeeping (locator/seen.py), with the screen and the model faked."""
+from PIL import Image
+
+from gnomon.brain.vision import Hit, _around, _scale_box
+from gnomon.core.types import AppInfo, Target
+from gnomon.locator import seen as seen_mod
+from gnomon.locator.seen import MAX_PER_STEP, Seen, SeenBoxes, key_of, sig_diff, signature
+
+APP = AppInfo(exe="FL64.exe", pid=42, hwnd=7)
+T = Target(label="Slot 3", role="slot", within="mixer.slots", describe="empty slot 3")
+
+
+def boxes(monkeypatch, win_rect=(100, 100, 900, 700), cursor=(0, 0), screen_sig=None):
+    monkeypatch.setattr(seen_mod.win, "rect_of", lambda h: win_rect)
+    monkeypatch.setattr(seen_mod.win, "on_screen", lambda r: True)
+    monkeypatch.setattr(seen_mod.win, "cursor", lambda: cursor)
+    sb = SeenBoxes(find=None, wake=lambda: None, path=None)
+    monkeypatch.setattr(sb, "_grab_sig", lambda rect: screen_sig)
+    return sb
+
+
+def test_signature_matches_itself_and_not_a_different_image():
+    a = Image.new("RGB", (40, 20), (200, 200, 200))
+    b = Image.new("RGB", (40, 20), (20, 20, 20))
+    assert sig_diff(signature(a), signature(a)) == 0
+    assert sig_diff(signature(a), signature(b)) > 100
+
+
+def test_kept_box_is_a_ring_while_its_pixels_match(monkeypatch):
+    sig = [100] * 96
+    sb = boxes(monkeypatch, screen_sig=sig)
+    sb.seen[key_of(APP, T)] = Seen(rel=(10, 20, 60, 40), win_size=(800, 600), sig=sig, sure=True)
+    loc = sb.lookup(APP, T, seq=1)
+    assert loc.rect == (110, 120, 160, 140) and loc.confidence >= 0.75 and loc.source == "vision"
+
+
+def test_unsure_answer_is_not_a_ring(monkeypatch):
+    sig = [100] * 96
+    sb = boxes(monkeypatch, screen_sig=sig)
+    sb.seen[key_of(APP, T)] = Seen(rel=(10, 20, 60, 40), win_size=(800, 600), sig=sig, sure=False)
+    assert sb.lookup(APP, T, seq=1).confidence < 0.75
+
+
+def test_changed_pixels_drop_a_kept_box(monkeypatch):
+    sb = boxes(monkeypatch, screen_sig=[250] * 96)
+    sb.seen[key_of(APP, T)] = Seen(rel=(10, 20, 60, 40), win_size=(800, 600), sig=[10] * 96, sure=True)
+    assert sb.lookup(APP, T, seq=1) is None
+    assert key_of(APP, T) not in sb.seen
+
+
+def test_a_resized_window_drops_it(monkeypatch):
+    sb = boxes(monkeypatch, win_rect=(100, 100, 1000, 700), screen_sig=[10] * 96)
+    sb.seen[key_of(APP, T)] = Seen(rel=(10, 20, 60, 40), win_size=(800, 600), sig=[10] * 96, sure=True)
+    assert sb.lookup(APP, T, seq=1) is None
+
+
+def test_hovering_skips_the_pixel_check(monkeypatch):
+    """The button's own hover glow changes its pixels: that mustn't drop the ring."""
+    sb = boxes(monkeypatch, cursor=(130, 130), screen_sig=[250] * 96)
+    sb.seen[key_of(APP, T)] = Seen(rel=(10, 20, 60, 40), win_size=(800, 600), sig=[10] * 96, sure=True)
+    assert sb.lookup(APP, T, seq=1) is not None
+
+
+def test_a_remembered_box_survives_a_temporary_change(monkeypatch):
+    sb = boxes(monkeypatch, screen_sig=[250] * 96)
+    k = key_of(APP, T)
+    sb.seen[k] = Seen(rel=(10, 20, 60, 40), win_size=(800, 600), sig=[10] * 96, sure=True, confirmed=True)
+    assert sb.lookup(APP, T, seq=1) is None
+    assert k in sb.seen and k in sb._stale
+
+
+def test_asks_are_limited_per_step_and_not_repeated_while_one_runs(monkeypatch):
+    sb = boxes(monkeypatch)
+    sb.find = lambda *a, **k: Hit(None)
+    put = []
+    monkeypatch.setattr(sb._jobs, "put", put.append)
+    sb.want(APP, 1, T, None, current=True)
+    sb.want(APP, 1, T, None, current=True)                 # still in flight
+    assert len(put) == 1
+    for _ in range(MAX_PER_STEP + 2):
+        sb._inflight.clear()
+        sb.want(APP, 1, T, None, current=True)
+    assert len(put) == MAX_PER_STEP
+
+
+def test_a_rejected_box_is_not_asked_again_in_that_step(monkeypatch):
+    sb = boxes(monkeypatch)
+    sb.find = lambda *a, **k: Hit(None)
+    put = []
+    monkeypatch.setattr(sb._jobs, "put", put.append)
+    sb.seen[key_of(APP, T)] = Seen(rel=(10, 20, 60, 40), win_size=(800, 600), sig=[10] * 96, sure=True)
+    sb.reject(APP, T, seq=3)
+    assert key_of(APP, T) not in sb.seen
+    sb.want(APP, 3, T, None, current=True)
+    assert put == []
+    sb.want(APP, 4, T, None, current=True)                 # the next step may ask
+    assert len(put) == 1
+
+
+def test_cells_and_text_are_never_sent_to_vision(monkeypatch):
+    sb = boxes(monkeypatch)
+    sb.find = lambda *a, **k: Hit(None)
+    put = []
+    monkeypatch.setattr(sb._jobs, "put", put.append)
+    sb.want(APP, 1, Target(label="A1:B7", role="range"), None, current=True)
+    assert put == []
+
+
+def test_box_scaling_and_zoom_crop():
+    assert _scale_box((10, 10, 20, 20), 2.0, (100, 100)) == (20, 20, 40, 40)
+    assert _scale_box((10, 10, 80, 80), 2.0, (100, 100)) == (20, 20, 100, 100)     # clipped to the image
+    c = _around((500, 500, 520, 510), (2000, 1000))
+    assert c[0] < 500 and c[2] > 520 and c[2] - c[0] >= 320

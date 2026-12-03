@@ -3,8 +3,8 @@
 For the current target, cheapest first:
   1. region adapters        -> the soft glow at once ("it's in the slot column")
   2. exact adapters         -> the precise ring (accessibility by name, Excel cells)
-  3. remembered position    -> the precise ring, if the panel is unchanged
-  4. vision                 -> Milestone 3 (not here)
+  3. kept or remembered box -> the precise ring, while the pixels under it still match (seen.py)
+  4. cloud vision           -> after GRACE_S, when nothing above answered (seen.py, MILESTONE3.md)
 Then it keeps tracking the target (~8 Hz) so the ring follows windows that move,
 and posts only changes back to the engine.
 
@@ -14,10 +14,12 @@ something else while the cursor is on the ring, the memory is dropped (`reject`)
 from __future__ import annotations
 
 import threading
+import time
 from typing import Callable
 
 from gnomon.core.types import AppInfo, Location, Target
 from gnomon.locator.memory import Memory
+from gnomon.locator.seen import GRACE_S, SeenBoxes, eligible
 from gnomon.platform import win
 
 TRACK_EVERY_S = 0.12
@@ -39,7 +41,15 @@ class Locator:
         self._wake = threading.Event()
         self._lock = threading.Lock()
         self._last: dict[str, Location | None] = {}
+        self._req_t = 0.0
+        self._ahead: Target | None = None              # the next step's target, looked for early
+        self._ahead_done = False
+        self.seen: SeenBoxes | None = None
         threading.Thread(target=self._run, name="locator", daemon=True).start()
+
+    def set_vision(self, find: Callable, log: Callable[..., None] | None = None) -> None:
+        """Turn on the vision rung (once the brain has loaded). find = Vision.find."""
+        self.seen = SeenBoxes(find, self._wake.set, log=log)
 
     def set_app(self, app: AppInfo | None, adapters: list) -> None:
         with self._lock:
@@ -52,6 +62,14 @@ class Locator:
         with self._lock:
             self._req = (seq, target)
             self._last = {}
+            self._req_t = time.perf_counter()
+        self._wake.set()
+
+    def prefetch(self, target: Target | None) -> None:
+        """The next step's target: if nothing exact can find it now, vision looks for it while
+        the user does this step, so its ring is ready when the step appears."""
+        with self._lock:
+            self._ahead, self._ahead_done = target, False
         self._wake.set()
 
     def cancel(self) -> None:
@@ -61,6 +79,10 @@ class Locator:
 
     def confirm(self, target: Target, app: str, hover_rect) -> None:
         """The hover check matched: remember where, if no exact source knows it already."""
+        ring = self._last.get("ring")
+        if self.seen and self.app and ring is not None and ring.source == "vision":
+            self.seen.confirm(self.app, target)
+            return
         if not USE_MEMORY or hover_rect or self.app is None:
             return
         if self._last.get("ring") is not None and self._last["ring"].source != "memory":
@@ -68,16 +90,26 @@ class Locator:
         if self.memory.remember(self.app, target.label, target.role, win.cursor()):
             self._wake.set()
 
-    def hovered(self, target: Target, label: str | None, matches: bool) -> None:
-        """Every hover change: if the cursor sits on a remembered ring and the app names
-        something else there, the memory is wrong. Drop it; the region stays."""
+    def hovered(self, target: Target, label: str | None, matches: bool, hover_rect=None) -> None:
+        """Every hover change: if the cursor sits on a remembered or vision ring and the app names
+        something else there, that box is wrong. Drop it; the region stays."""
         ring = self._last.get("ring")
-        if matches or not label or ring is None or ring.source != "memory" or self.app is None:
+        if matches or not label or ring is None or ring.source not in ("memory", "vision") or self.app is None:
             return
         x, y = win.cursor()
-        if win.contains(ring.rect, x, y):
-            self.memory.forget(self.app, target.label)
+        if not win.contains(ring.rect, x, y):
+            return
+        if self.seen and (ring.source == "vision" or not USE_MEMORY):     # a vision box, kept or remembered
+            # only a name for something control-sized counts: a big pane's name says nothing
+            if hover_rect and _area(hover_rect) > 6 * _area(ring.rect):
+                return
+            with self._lock:
+                seq = self._req[0] if self._req else -1
+            self.seen.reject(self.app, target, seq)
             self._wake.set()
+            return
+        self.memory.forget(self.app, target.label)
+        self._wake.set()
 
     # ── worker ─────────────────────────────────────────────────────────────
     def _run(self) -> None:
@@ -90,6 +122,7 @@ class Locator:
                 continue
             seq, target = req
             region = ring = None
+            seen = self.seen
             for a in adapters:
                 try:
                     loc = a.locate(target)
@@ -103,6 +136,17 @@ class Locator:
                     ring = loc
             if ring is None and USE_MEMORY:
                 ring = self.memory.recall(app, target.label)
+            if ring is None and seen is not None and eligible(target):
+                loc = seen.lookup(app, target, seq)
+                if loc is None:
+                    if time.perf_counter() - self._req_t >= GRACE_S:     # else the next tick (0.12 s) asks
+                        seen.want(app, seq, target, region.rect if region else None, current=True)
+                elif loc.confidence >= 0.75:
+                    ring = loc
+                elif region is None:                        # unsure: only the soft region
+                    region = Location(rect=_grow(loc.rect, 12), precision="region", confidence=0.6, source="vision")
+            if seen is not None:
+                self._look_ahead(app, adapters, seen, seq)
             with self._lock:
                 if self._req != req:                  # the step changed while we looked
                     continue
@@ -110,3 +154,30 @@ class Locator:
                     if kind not in self._last or self._last[kind] != loc:
                         self._last[kind] = loc
                         self.post("located", seq, loc, kind)
+
+    def _look_ahead(self, app: AppInfo, adapters: list, seen: SeenBoxes, seq: int) -> None:
+        with self._lock:
+            ahead, done = self._ahead, self._ahead_done
+            self._ahead_done = True
+        if ahead is None or done or not eligible(ahead) or ahead.within == "menu":   # menus aren't open yet
+            return
+        region = None
+        for a in adapters:
+            try:
+                loc = a.locate(ahead)
+            except Exception:
+                loc = None
+            if loc is not None and loc.precision == "exact":
+                return                                      # found without vision: nothing to do
+            if loc is not None and region is None:
+                region = loc.rect
+        if seen.lookup(app, ahead, seq + 1) is None:
+            seen.want(app, seq + 1, ahead, region, current=False)
+
+
+def _area(r) -> int:
+    return max(0, r[2] - r[0]) * max(0, r[3] - r[1])
+
+
+def _grow(r, d: int):
+    return (r[0] - d, r[1] - d, r[2] + d, r[3] + d)

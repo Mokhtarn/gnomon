@@ -86,6 +86,9 @@ class UiaAdapter(BaseAdapter):
                 'target {label: "<exact name>", within: "menu"}: an item in an open menu, dropdown or gallery. '
                 'Only findable once that menu is open, so open it in the step before.',
                 'target {label: "<exact name>"} with no within: any other named control in the window or a dialog.',
+                'A control with no name in the Controls list (an icon, a canvas tool, a drawn item): give label as '
+                'its tooltip or the text it shows, a role, and a caption that says where it is. Gnomon finds it on '
+                'screen by vision (about 1 s), so prefer a named control when one fits.',
                 'hover: the same exact names; the ring turns green when the control under the mouse has that name.']
 
     def digest(self, timeout: float = 3.0) -> list[tuple[str, str]]:

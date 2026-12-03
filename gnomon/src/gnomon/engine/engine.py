@@ -55,7 +55,7 @@ class LocatorLike(Protocol):
     def request(self, seq: int, target: Target, app: str) -> None: ...
     def cancel(self) -> None: ...
     def confirm(self, target: Target, app: str, hover_rect) -> None: ...
-    def hovered(self, target: Target, label: str | None, matches: bool) -> None: ...
+    def hovered(self, target: Target, label: str | None, matches: bool, hover_rect=None) -> None: ...
 
 
 _FIELD = re.compile(r"\{([A-Za-z_][\w.]*)\}")
@@ -560,12 +560,15 @@ class Engine:
         return _FIELD.sub(sub, text)
 
     def target(self) -> Target | None:
-        s = self.step
+        return self._target_of(self.step)
+
+    def _target_of(self, s) -> Target | None:
         if s is None or s.target is None:
             return None
         t = s.target
+        # describe: what vision is told besides the name; the caption when the plan gave nothing
         return Target(label=self.fmt(t.label), role=t.role, within=self.fmt(t.within) if t.within else None,
-                      describe=self.fmt(t.describe), hover_labels=[self.fmt(h) for h in t.hover_labels])
+                      describe=self.fmt(t.describe or s.caption), hover_labels=[self.fmt(h) for h in t.hover_labels])
 
     def _locate(self) -> None:
         if not self.locator:
@@ -575,6 +578,10 @@ class Engine:
             self.locator.cancel()
         else:
             self.locator.request(self.step_seq, tgt, self.recipe.app)
+        if hasattr(self.locator, "prefetch"):               # the next step's target, looked for early
+            nxt = self.pos + 1
+            steps = self.recipe.steps if self.recipe else []
+            self.locator.prefetch(self._target_of(steps[nxt]) if nxt < len(steps) else None)
 
     def _mistakes(self) -> bool:
         msg, keys = None, set()
@@ -605,7 +612,7 @@ class Engine:
         label = self.state.get("hover.label")
         on = bool(tgt and tgt.hover_matches(label))
         if tgt and self.locator:
-            self.locator.hovered(tgt, label, on)
+            self.locator.hovered(tgt, label, on, self.state.get("hover.rect"))
         if on != self.on_target:
             self.on_target = on
             if on and self.locator:

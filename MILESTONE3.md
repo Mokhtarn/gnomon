@@ -1,6 +1,18 @@
 # Milestone 3: vision
 
-Status: **proposed 2026-12-03, not yet approved.** Nothing is built until you approve it.
+Status: **approved 2026-12-03** ("go ahead and build"); building.
+
+## Progress
+
+| Step | State |
+|---|---|
+| 1. Labelled set | **Done for Office** (42 targets, from accessibility). FL waits for your hover session; unknown apps for step 6 |
+| 2. Model comparison | **Done:** Haiku first, Sonnet if unsure; zoom off (decision 89, `research/m3-vision-pointing.md`). $0.23 |
+| 3. Cloud vision rung | **Built:** `locator/seen.py`. Vision after a 0.25 s grace, cropped to the panel when one is known; sure → ring, unsure → soft region; at most 3 asks per step; a hover that names something else drops the box |
+| 4. Keeping it fast | **Built:** kept boxes with pixel fingerprints, look-ahead to the next step, remembered boxes (decision 90). Positions in the plan dropped |
+| 5. Local text reading | **Waiting** on your OK for the package; may not be needed (look-ahead hides vision's ~1.3 s) |
+| 6. Unknown apps | Next |
+| 7. Live sessions | Not started |
 
 ## What this milestone is for, exactly
 

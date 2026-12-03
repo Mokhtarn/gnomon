@@ -51,7 +51,7 @@ STACKS = {"excel": [WindowsAdapter, ExcelAdapter, UiaAdapter],
           "fl": [WindowsAdapter, FlScriptAdapter, FlPanelsAdapter]}
 HOTKEYS = {"ask": "ctrl+alt+g", "picker": "ctrl+alt+t", "resume": "ctrl+alt+r", "quit": "ctrl+alt+q"}
 # Stop planning once total recorded API spend reaches this (the prepaid credit); raise it after a top-up.
-BUDGET = float(os.environ.get("GNOMON_BUDGET", "4.9"))
+BUDGET = float(os.environ.get("GNOMON_BUDGET", "9.6"))       # ledger $3.80 + $5.87 left (2026-12-03)
 # Planner calls after the last step, per request: so a goal that can't be met, or a model that
 # keeps looking, can't loop (each is a full planner call, ~$0.05)
 MAX_CONTINUES = {"goal": 2, "look": 3}
@@ -115,6 +115,8 @@ class Gnomon:
             self.planner = Planner("opus_fast", budget=BUDGET)
             self.checker = StepChecker(budget=BUDGET)
             self.session = PlanSession(self.planner, self.recipes, self._to_engine, self._record)
+            from gnomon.brain.vision import Cascade
+            self.locator.set_vision(Cascade(budget=BUDGET).find, log=self._record)
         except Exception as e:
             self._brain_error = str(e)
             self._record("brain_error", error=repr(e))

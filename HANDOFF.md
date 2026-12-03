@@ -45,11 +45,17 @@ A **general-purpose Windows desktop guide**. You type what you want. Gnomon over
 | 0: measurements (Excel, Word, FL) | Done. `research/m0-findings.md`, `docs/adapter-interface.md` |
 | 1: overlay, engine, two hand-written recipes, no model | Done. Live run 2026-11-30. `MILESTONE1.md` |
 | 2: the model writes the plan | **Built; live testing started 2026-12-02.** `MILESTONE2.md` |
-| 3: vision (unknown apps, precise pointing inside FL) | Planned (`PLAN.md`) |
+| 3: vision (unknown apps, precise pointing inside FL) | **Plan proposed 2026-12-03, awaiting approval:** `MILESTONE3.md` |
 | 4: app packs (more recipes, richer facts) | Planned |
 | 5: diagnosis ("the piano sounds robotic") | Planned |
 | 6: polish (hold-to-speak, voice, recap, setup) | Planned |
 | 7: evaluation and demo | Planned |
+
+### Latest (2026-12-03, night)
+
+- **Live run 3** (`MILESTONE2.md`): Word's first live use was right; plan-declared reads worked live; no crash. Found: no ring on Word's Title style (hidden in the Styles gallery). **Fixed by decision 85** (`0a69d94`): a hidden target rings its way in (the Styles button) with a hint; checked on the user's Word, not yet in a live run.
+- **The user's call (decision 86):** a first step in ~3 s is fine; speed between steps is what matters.
+- **Next:** the user does one more live run tomorrow (Reroute, border menu ring, line chart, Title's way in, FL); fix what it finds. Meanwhile **`MILESTONE3.md` (vision) is proposed** with four questions for the user (budget top-up ~$10, which two unknown apps, the OCR package, an FL hover session). Build only after approval.
 
 ### Where the conversation stopped (2026-12-02, late evening)
 

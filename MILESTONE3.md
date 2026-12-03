@@ -2,6 +2,30 @@
 
 Status: **proposed 2026-12-03, not yet approved.** Nothing is built until you approve it.
 
+## What this milestone is for, exactly
+
+Gnomon needs to know two things about an app:
+
+1. **When a step is done.** This needs the app's state: what's selected and what changed.
+2. **Where to point.** This needs where a control is on screen, right now.
+
+They come from different places:
+
+- **An app's scripting API** (Excel's and Word's object models, FL's script, Blender's Python, AutoCAD's automation) is excellent at the first.
+  - It reports state exactly, and it's how steps advance locally today.
+  - It mostly can't do the second. Excel can say where a cell is, but no API says "the reverb slot is at these pixels".
+  - FL's script knows which mixer track is selected and which plugins are loaded, but not where slot 3 is drawn. Blender's Python gives editor areas, not buttons.
+- **Windows accessibility** does the second, but only for controls the app names: Office's ribbon and dialogs, most standard apps. FL names nothing inside its window, and canvas-style apps name little.
+
+**So Milestone 3 fills the "where" gap.** Vision finds what neither an API nor accessibility can place:
+- FL's slots, knobs and browser items. Today FL gets a soft glow over a whole panel, which is what the reverb recipe had in Milestone 1's live run (2026-11-30).
+- Things drawn on a canvas, like chart parts.
+- Everything in an app with no adapter at all.
+
+For apps with no API, it also gives a fallback for "when is it done": the screenshot check that already exists.
+
+**What it doesn't replace:** adapters stay first wherever they exist. Your finding that big apps (Blender, AutoCAD and others) have rich scripting APIs makes the adapter path stronger. Each such app can get a pack for its state, in Milestone 4 or later, and vision only covers the pointing that the pack and accessibility can't. In apps like that, vision does less, so it costs less and is faster.
+
 ## Goal
 
 Gnomon points precisely where no adapter can name the target, and works in apps it has never seen.
@@ -65,19 +89,17 @@ This uses what Milestone 2 already built: screenshot-checked steps. The next ste
 
 ## Choosing the model (measured, not guessed)
 
-A **labelled set** of about 150 targets, each a screenshot plus the true box of a named control:
+**Kept small on purpose** (the budget is about $5.87 now plus $5 later, and your own live tests come first). A **labelled set** of about 40 targets for the comparison, each a screenshot plus the true box of a named control. The 150-target set for the "under 5% wrong" goal is scored on the chosen setup only:
 
 - **Office and the unknown apps: labelled automatically** from accessibility rectangles, which are free and exact. This tests vision on controls whose answer we know.
 - **FL: labelled from your hovers.** You hover over controls, FL's hint bar names each, and Gnomon records where. About 40 targets, about 15 minutes of your time.
 - **Canvas items in Office** (chart parts): labelled from Office's own object positions.
 
 The comparison:
-- **Models:** Haiku 5.5, Sonnet 5.5 and Opus 5.5.
-- **Prompt formats:**
-  - "return the box as JSON";
-  - Claude's computer-use pointing format, which these models are trained on.
-- **Image sizes:** the whole window at about 1080p, or the region crop plus a zoomed second look.
+- **Models:** Haiku 5.5 and Sonnet 5.5. Opus 5.5 gets a 10-target spot check, only if neither is good enough.
+- **Setup:** one prompt format, "return the box as JSON". Two image setups: the whole window, or the region crop with a zoomed second look.
 - **Measured:** whether the point lands inside the true box, the time, and the cost.
+- **Estimated cost:** about $1.
 
 The grading is geometric (inside the box or not), so no one grades the models by judgement. Your rule about blind checks is still met.
 
@@ -86,7 +108,7 @@ The grading is geometric (inside the box or not), so no one grades the models by
 | Step | What | Days |
 |---|---|---|
 | 1 | Labelled set and its scoring script. Office and unknown apps automatic; FL from one hover session with you | 1 |
-| 2 | Model comparison on the set: pick model, format and image size. Written up in `research/` | 0.5–1 |
+| 2 | Small model comparison (about 40 targets): pick the model and image setup. Written up in `research/` | 0.5 |
 | 3 | Cloud vision rung: crop, call, zoomed look, confidence, ring or region | 1 |
 | 4 | Keeping it fast: positions in the plan, look-ahead, the pixel re-check, memory back on with hover confirmation | 1–1.5 |
 | 5 | Local text reading rung, plus menu isolation by screen difference | 0.5–1 |
@@ -108,7 +130,12 @@ About 5–7 working days.
 ## Needed from you
 
 1. **Approve this plan, or change it.**
-2. **Budget.** About $1.20 is left of the $5 credit. Step 2's comparison is about 150 targets × 3 models × 2–3 setups; I estimate **$3–6** at about 0.5–1 cent per Haiku or Sonnet call, more on Opus. Development and the live sessions add about $2–3. A top-up of about **$10** would cover the milestone.
+2. **Budget: settled.** $5.87 now, plus $5 you'll add later. The plan spends about:
+   - $1 on the model comparison;
+   - $1–1.5 on scoring the full set once;
+   - $0.5–1 on development calls.
+
+   That keeps about $2.5–3 of the current credit for your live tests. I'll report spend after each step and stop before running out.
 3. **Which two unknown apps.** I'd suggest **Paint** and **Windows Settings**: both are installed with Windows, one is a canvas app and one is form-like. Any app you actually use is better if you have one in mind.
 4. **Local text reading.** Windows has it built in. Using it from Python needs a small package from PyPI (`winrt-Windows.Media.Ocr` and its few siblings) added to Gnomon's environment. Is that OK?
 5. **One FL hover session** (about 15 minutes) for the labelled set, plus the live sessions at the end.

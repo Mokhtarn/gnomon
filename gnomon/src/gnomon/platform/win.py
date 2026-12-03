@@ -4,13 +4,41 @@ from __future__ import annotations
 import ctypes
 import ctypes.wintypes as wt
 import os
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-user32 = ctypes.WinDLL("user32", use_last_error=True)
-kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+WINDOWS = sys.platform == "win32"
 
-EnumProc = ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
+
+class _Missing:
+    """Stands in for a Windows DLL elsewhere, so modules import (and their pure logic can be
+    tested) on any OS. Setting argtypes works; calling anything raises."""
+
+    def __init__(self, name: str) -> None:
+        object.__setattr__(self, "_name", name)
+
+    def __getattr__(self, attr: str) -> "_Missing":
+        return _Missing(f"{self._name}.{attr}")
+
+    def __setattr__(self, attr, value) -> None:
+        pass
+
+    def __call__(self, *a, **k):
+        raise OSError(f"{self._name} needs Windows")
+
+
+def dll(name: str):
+    try:
+        return ctypes.WinDLL(name, use_last_error=True)
+    except (AttributeError, OSError):
+        return _Missing(name)
+
+
+user32 = dll("user32")
+kernel32 = dll("kernel32")
+
+EnumProc = (ctypes.WINFUNCTYPE if hasattr(ctypes, "WINFUNCTYPE") else ctypes.CFUNCTYPE)(wt.BOOL, wt.HWND, wt.LPARAM)
 user32.GetWindowThreadProcessId.argtypes = [wt.HWND, ctypes.POINTER(wt.DWORD)]
 user32.EnumWindows.argtypes = [EnumProc, wt.LPARAM]
 user32.EnumChildWindows.argtypes = [wt.HWND, EnumProc, wt.LPARAM]
@@ -218,7 +246,6 @@ def on_screen(rect: Rect, min_px: int = 4) -> bool:
             min(rect[3], v[3]) - max(rect[1], v[1]) >= min_px)
 
 
-kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
 user32.SetForegroundWindow.argtypes = [wt.HWND]
 user32.BringWindowToTop.argtypes = [wt.HWND]
 user32.AttachThreadInput.argtypes = [wt.DWORD, wt.DWORD, wt.BOOL]

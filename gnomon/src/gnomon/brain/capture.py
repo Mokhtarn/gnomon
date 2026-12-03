@@ -22,7 +22,7 @@ from gnomon.platform import win
 MAX_SIDE = 1280
 JPEG_QUALITY = 80
 
-gdi32 = ctypes.WinDLL("gdi32", use_last_error=True)
+gdi32 = win.dll("gdi32")
 user32 = win.user32
 PW_RENDERFULLCONTENT = 2
 DIB_RGB_COLORS, BI_RGB, SRCCOPY = 0, 0, 0x00CC0020

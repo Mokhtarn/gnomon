@@ -15,9 +15,10 @@ import threading
 from typing import Callable
 
 from gnomon.core.types import now
+from gnomon.platform import win
 from gnomon.platform.win import cursor, user32
 
-kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+kernel32 = win.dll("kernel32")
 LRESULT = ctypes.c_ssize_t
 WNDPROC = ctypes.WINFUNCTYPE(LRESULT, wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM)
 

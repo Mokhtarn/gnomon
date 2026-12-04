@@ -222,7 +222,7 @@ Item {
 
             // header: step dots + title + close
             Item {
-                width: parent.width; height: 16 * k
+                width: parent.width; height: 22 * k
                 Row {
                     id: dots
                     visible: root.mode === "step" || root.mode === "done"
@@ -248,13 +248,47 @@ Item {
                     color: root.inkDim; font.family: root.face; font.pixelSize: 12 * k
                     elide: Text.ElideRight
                 }
-                Text {
+                // Stop while something is running (a task, or the planner thinking or asking);
+                // a plain ✕ on cards that are only shown (done, notice, answer, picker).
+                // Ctrl+Alt+X stops from anywhere; hovering the pill says so.
+                Rectangle {
                     id: closeBtn
+                    property bool stops: root.mode === "step" || root.mode === "thinking" || root.mode === "question"
+                    property bool hot: closeArea.containsMouse
                     anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                    text: "✕"; color: closeArea.containsMouse ? root.ink : root.inkDim
-                    font.pixelSize: 12 * k
+                    width: stops ? stopRow.implicitWidth + 16 * k : 22 * k
+                    height: 22 * k; radius: 11 * k
+                    color: stops ? (hot ? "#4D2A2E" : "#2A2A31") : (hot ? "#3F3F46" : "transparent")
+                    border.width: stops ? 1 : 0
+                    border.color: hot ? "#7F3B42" : root.cardLine
+                    Behavior on color { ColorAnimation { duration: 120 } }
+                    Behavior on width { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                    clip: true
+                    Row {
+                        id: stopRow
+                        visible: closeBtn.stops
+                        anchors.centerIn: parent
+                        spacing: 6 * k
+                        Rectangle {                    // a small stop square
+                            width: 7 * k; height: 7 * k; radius: 1.5 * k
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: closeBtn.hot ? "#FCA5A5" : root.inkDim
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: closeBtn.hot ? "Stop  ·  Ctrl+Alt+X" : "Stop"
+                            color: closeBtn.hot ? root.ink : root.inkDim
+                            font.family: root.face; font.pixelSize: 12 * k; font.weight: Font.Medium
+                        }
+                    }
+                    Text {
+                        visible: !closeBtn.stops
+                        anchors.centerIn: parent
+                        text: "✕"; color: closeBtn.hot ? root.ink : root.inkDim
+                        font.pixelSize: 12 * k
+                    }
                     MouseArea {
-                        id: closeArea; anchors.fill: parent; anchors.margins: -8 * k
+                        id: closeArea; anchors.fill: parent; anchors.margins: -4 * k
                         hoverEnabled: true
                         onClicked: root.mode === "answer" ? stage.dismissAnswer()
                                    : (card.picker || root.mode === "notice") ? stage.closePicker() : stage.stop()

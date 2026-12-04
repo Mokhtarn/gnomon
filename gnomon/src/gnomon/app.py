@@ -53,7 +53,9 @@ STACKS = {"excel": [WindowsAdapter, ExcelAdapter, UiaAdapter],
 GENERIC_STACK = [WindowsAdapter, UiaAdapter]     # any other app: accessibility + vision (Milestone 3)
 NOT_APPS = {"explorer", "code", "windowsterminal", "cmd", "powershell", "searchhost", "shellexperiencehost",
             "startmenuexperiencehost", "lockapp", "textinputhost"}   # the desktop, shells, Gnomon's own editor
-HOTKEYS = {"ask": "ctrl+alt+g", "picker": "ctrl+alt+t", "resume": "ctrl+alt+r", "quit": "ctrl+alt+q"}
+HOTKEYS = {"ask": "ctrl+alt+g", "stop": "ctrl+alt+x", "picker": "ctrl+alt+t", "resume": "ctrl+alt+r",
+           "quit": "ctrl+alt+q"}
+BAR_ESC = "esc"                # registered only while the command bar is open, so it works without focus
 # Stop planning once total recorded API spend reaches this (the prepaid credit); raise it after a top-up.
 BUDGET = float(os.environ.get("GNOMON_BUDGET", "9.6"))       # ledger $3.80 + $5.87 left (2026-12-03)
 # Planner calls after the last step, per request: so a goal that can't be met, or a model that
@@ -111,10 +113,11 @@ class Gnomon:
         self._earlier = ""
         self.input = Input(on_action=self._input_action, on_move=self._move, on_hotkey=self._hotkey,
                            hotkeys=HOTKEYS)
+        self.bar.on_shown = lambda shown: self.input.set_temporary("bar_esc", BAR_ESC, shown)
         if self.input.failed_hotkeys:
             print("could not register hotkeys:", self.input.failed_hotkeys)
-        print(f"Gnomon ready. {HOTKEYS['ask']}: ask, {HOTKEYS['picker']}: hand-written tasks. "
-              f"Run log: {self.rec.dir}")
+        print(f"Gnomon ready. {HOTKEYS['ask']}: ask, {HOTKEYS['stop']}: stop the task, "
+              f"{HOTKEYS['picker']}: hand-written tasks. Run log: {self.rec.dir}")
 
     def _load_brain(self) -> None:
         try:
@@ -132,8 +135,12 @@ class Gnomon:
 
     # ── input ──────────────────────────────────────────────────────────────
     def _input_action(self, kind: str, t: float) -> None:
-        if self.bar.is_open or self.stage.owns_cursor():
-            return                                    # typing in the bar, clicking the card: not the app
+        if self.bar.is_open:
+            if not (kind.startswith("mouse:") and kind.endswith("_down")) or self.bar.contains(*win.cursor()):
+                return                                # typing in the bar, clicking it: not the app
+            self.bar.dismiss(refocus=False)           # a click outside closes it; the click is the app's
+        if self.stage.owns_cursor():
+            return                                    # clicking the card: not the app
         self.engine.post("input", kind, t)
         for a in self.adapters:
             a.user_acted(kind, t)
@@ -144,7 +151,16 @@ class Gnomon:
 
     def _hotkey(self, name: str) -> None:
         if name == "ask":
-            self.ask()
+            if self.bar.is_open:
+                self.bar.dismiss()                    # Ctrl+Alt+G again closes the bar
+            else:
+                self.ask()
+        elif name == "bar_esc":
+            self.bar.dismiss()
+        elif name == "stop":                          # stop the task (or the planning) from anywhere
+            if self.bar.is_open:
+                self.bar.dismiss()
+            self.stage.call(lambda: self._stage_action("stop", ()))
         elif name == "picker":
             self.show_picker()
         elif name == "resume":

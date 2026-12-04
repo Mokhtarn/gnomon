@@ -1,7 +1,8 @@
 import QtQuick
 
 // The command bar: the only part of Gnomon that takes keyboard focus. Enter sends the
-// request, Esc closes; either way focus goes straight back to the app.
+// request; Esc, the ✕ or Enter with nothing typed close it; either way focus goes straight
+// back to the app. (Esc also works without focus: the app registers it while the bar is open.)
 Item {
     id: root
     readonly property real k: bar.scale
@@ -43,7 +44,7 @@ Item {
             selectionColor: root.accent
             clip: true
             focus: true
-            onAccepted: if (text.trim().length > 0) bar.submit(text.trim())
+            onAccepted: text.trim().length > 0 ? bar.submit(text.trim()) : bar.cancel()
             Keys.onEscapePressed: bar.cancel()
             Text {
                 anchors.fill: parent
@@ -54,12 +55,38 @@ Item {
                 elide: Text.ElideRight
             }
         }
-        Text {
+        Row {                                     // key hints: what Enter and Esc do
             id: hint
-            anchors.right: parent.right; anchors.rightMargin: 18 * k
+            anchors.right: closeBtn.left; anchors.rightMargin: 12 * k
             anchors.verticalCenter: parent.verticalCenter
-            text: "Enter"
-            color: "#71717A"; font.family: root.face; font.pixelSize: 12 * k
+            spacing: 6 * k
+            Repeater {
+                model: [["Enter", "ask"], ["Esc", "close"]]
+                Row {
+                    spacing: 5 * k
+                    visible: index === 1 || input.text.trim().length > 0
+                    Rectangle {
+                        width: keyText.implicitWidth + 10 * k; height: 18 * k; radius: 5 * k
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: "#27272A"; border.width: 1; border.color: "#3F3F46"
+                        Text { id: keyText; anchors.centerIn: parent; text: modelData[0]
+                               color: root.inkDim; font.family: root.face; font.pixelSize: 11 * k }
+                    }
+                    Text { anchors.verticalCenter: parent.verticalCenter; text: modelData[1]
+                           color: "#71717A"; font.family: root.face; font.pixelSize: 12 * k }
+                }
+            }
+        }
+        Rectangle {                               // close without asking
+            id: closeBtn
+            width: 26 * k; height: 26 * k; radius: 13 * k
+            anchors.right: parent.right; anchors.rightMargin: 14 * k
+            anchors.verticalCenter: parent.verticalCenter
+            color: closeArea.containsMouse ? "#3F3F46" : "transparent"
+            Behavior on color { ColorAnimation { duration: 120 } }
+            Text { anchors.centerIn: parent; text: "✕"; font.pixelSize: 12 * k
+                   color: closeArea.containsMouse ? root.ink : root.inkDim }
+            MouseArea { id: closeArea; anchors.fill: parent; hoverEnabled: true; onClicked: bar.cancel() }
         }
     }
 

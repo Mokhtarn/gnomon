@@ -203,19 +203,27 @@ BAR_QML = Path(__file__).with_name("bar.qml")
 class Bar(QObject):
     """The command bar: a small window of its own, the only part of Gnomon that takes keyboard
     focus. It opens over the app you're in; Enter or Esc hands focus straight back to that app.
-    Thread-safe: open() and close() may be called from any thread."""
+    It also closes (as a cancel) on its ✕, on Enter with nothing typed, on Ctrl+Alt+G again, on a
+    click outside it, and when it loses focus (the app wires the hotkey and click cases to dismiss()).
+    Thread-safe: open(), close() and dismiss() may be called from any thread.
+    on_shown(bool) is called on the GUI thread whenever it opens or closes."""
     opened = Signal()
     shownChanged = Signal()
     placeholderChanged = Signal()
     _open_sig = Signal(str, int)
     _close_sig = Signal()
+    _dismiss_sig = Signal(bool)
 
     def __init__(self, on_action: Callable[[str, tuple], None], scale: float):
         super().__init__()
         self._on_action, self._scale = on_action, scale
         self._shown, self._placeholder, self._app_hwnd = False, "", 0
+        self._rect = (0, 0, 0, 0)                     # where it is on screen (physical px), while shown
+        self._was_active = False                      # it got focus since it opened
+        self.on_shown: Callable[[bool], None] | None = None
         self._open_sig.connect(self._open, Qt.QueuedConnection)
         self._close_sig.connect(lambda: self._close(refocus=True), Qt.QueuedConnection)
+        self._dismiss_sig.connect(self._dismiss, Qt.QueuedConnection)
         self.view = QQuickView()
         self.view.setColor(QColor(0, 0, 0, 0))
         self.view.setFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool | Qt.NoDropShadowWindowHint)
@@ -225,6 +233,7 @@ class Bar(QObject):
         if self.view.status() == QQuickView.Error:
             raise RuntimeError("bar.qml: " + "; ".join(e.toString() for e in self.view.errors()))
         self.view.resize(int(700 * scale), int(84 * scale))
+        self.view.activeChanged.connect(self._active_changed)
 
     def _get_shown(self):
         return self._shown
@@ -251,6 +260,15 @@ class Bar(QObject):
     def close(self) -> None:
         self._close_sig.emit()
 
+    def dismiss(self, refocus: bool = True) -> None:
+        """Close as a cancel (Esc, Ctrl+Alt+G again, a click outside). refocus=False when the
+        user's own click already put focus where they want it."""
+        self._dismiss_sig.emit(bool(refocus))
+
+    def contains(self, x: int, y: int) -> bool:
+        l, t, r, b = self._rect
+        return self._shown and l <= x < r and t <= y < b
+
     @Slot(str)
     def submit(self, text):
         self._close(refocus=True)
@@ -258,7 +276,12 @@ class Bar(QObject):
 
     @Slot()
     def cancel(self):
-        self._close(refocus=True)
+        self._dismiss(True)
+
+    def _dismiss(self, refocus: bool) -> None:
+        if not self._shown:
+            return
+        self._close(refocus=refocus)
         self._on_action("bar_cancel", ())
 
     # ── GUI thread ─────────────────────────────────────────────────────────
@@ -268,7 +291,10 @@ class Bar(QObject):
         self.placeholderChanged.emit()
         l, t, r, b = win.rect_of(app_hwnd) if app_hwnd else win.virtual_screen()
         w, h = self.view.width(), self.view.height()
-        self.view.setPosition(int((l + r) / 2 - w / 2), int(t + (b - t) * 0.22))
+        x, y = int((l + r) / 2 - w / 2), int(t + (b - t) * 0.22)
+        self.view.setPosition(x, y)
+        self._rect = (x, y, x + w, y + h)
+        self._was_active = False
         self.view.show()
         hwnd = int(self.view.winId())
         if os.environ.get("GNOMON_CAPTURE") != "1":
@@ -279,6 +305,7 @@ class Bar(QObject):
         self._shown = True
         self.shownChanged.emit()
         self.opened.emit()
+        self._tell(True)
 
     def _close(self, refocus: bool) -> None:
         if not self._shown:
@@ -286,5 +313,21 @@ class Bar(QObject):
         self._shown = False
         self.shownChanged.emit()
         self.view.hide()
+        self._tell(False)
         if refocus and self._app_hwnd:
             win.bring_to_front(self._app_hwnd)
+
+    def _active_changed(self) -> None:
+        """Lost focus after having had it (Alt+Tab, a click on another window): close as a cancel,
+        without pulling focus back to the app the user just moved away from."""
+        if self.view.isActive():
+            self._was_active = True
+        elif self._shown and self._was_active:
+            self._dismiss(refocus=False)
+
+    def _tell(self, shown: bool) -> None:
+        if self.on_shown:
+            try:
+                self.on_shown(shown)
+            except Exception:
+                pass

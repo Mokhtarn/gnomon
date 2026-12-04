@@ -13,9 +13,11 @@ uv run python -m gnomon
 
 | Keys | What |
 |---|---|
-| Ctrl+Alt+G | Command bar: click into Excel, Word or FL Studio first, then type what you want |
+| Ctrl+Alt+G | Command bar: click into the app first, then type what you want. Press it again to close the bar |
+| Esc | Close the command bar (also its ✕, Enter with nothing typed, or a click outside it) |
+| Ctrl+Alt+X | Stop the current task, or the planning (also Stop on the card) |
 | Ctrl+Alt+T | The two hand-written tasks |
-| Ctrl+Alt+R | Resume after a detour (or click Resume on the card); uses the quiet re-plan if it's ready |
+| Ctrl+Alt+R | Resume after a detour (or click Resume on the card) |
 | Ctrl+Alt+Q | Quit |
 
 Each run is logged to `gnomon/runs/<time>/events.jsonl`: every state change, step, view and timing. Step timings are also printed when a task finishes.

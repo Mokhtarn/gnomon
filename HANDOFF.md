@@ -404,6 +404,11 @@ The user: "we need ui clean ups. for example when i press ctrl alt g, i cant exi
 
 ## 10. What's left, in order (as of 12-04 afternoon)
 
+**Update, 12-04 evening session:**
+- **Parts 1 and 2 of §9 are built** (decision 98): Esc, ✕, empty Enter, Ctrl+Alt+G again, a click outside, or losing focus close the bar; Ctrl+Alt+X and a Stop pill on the card stop a task. Part 3 (the looks) waits for "polish", after the FL tests. 117 tests pass.
+- **The user's plan:** FL tests next, then polish the product, then testers. All of that in about 2 hours. Then about 3 hours to prepare and rehearse the presentation.
+- **The written submission is due 2026-12-05 at midnight, after the demo.** The evidence documents (item 5) can be finished after the presentation; the demo and the tester data can't.
+
 1. **The UI clean-up (§9)**, kept small and safe: stop and dismiss first, looks second. Test with `QT_QPA_PLATFORM=offscreen`, then live with the user.
 2. **The user's FL testing today**, "the strongest selling point". Before it:
    - **Check that no game is in front.** Then start loopMIDI, then FL, then Gnomon.

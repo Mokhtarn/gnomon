@@ -23,6 +23,8 @@ LRESULT = ctypes.c_ssize_t
 WNDPROC = ctypes.WINFUNCTYPE(LRESULT, wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM)
 
 WM_INPUT, WM_HOTKEY, WM_CLOSE, WM_DESTROY, WM_TIMER = 0x00FF, 0x0312, 0x0010, 0x0002, 0x0113
+WM_APP_HOTKEY = 0x8000 + 1          # WM_APP + 1: (un)register a temporary hotkey on the input thread
+TEMP_ID0 = 100                      # ids of temporary hotkeys start here
 RID_INPUT, RIM_TYPEMOUSE, RIM_TYPEKEYBOARD = 0x10000003, 0, 1
 RIDEV_INPUTSINK = 0x00000100
 HWND_MESSAGE = wt.HWND(-3)
@@ -76,6 +78,7 @@ user32.CreateWindowExW.argtypes = [wt.DWORD, wt.LPCWSTR, wt.LPCWSTR, wt.DWORD, c
 user32.GetRawInputData.argtypes = [wt.HANDLE, wt.UINT, wt.LPVOID, ctypes.POINTER(wt.UINT), wt.UINT]
 user32.RegisterRawInputDevices.argtypes = [ctypes.POINTER(RAWINPUTDEVICE), wt.UINT, wt.UINT]
 user32.RegisterHotKey.argtypes = [wt.HWND, ctypes.c_int, wt.UINT, wt.UINT]
+user32.UnregisterHotKey.argtypes = [wt.HWND, ctypes.c_int]
 user32.PostMessageW.argtypes = [wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM]
 user32.SetTimer.argtypes = [wt.HWND, ctypes.c_size_t, wt.UINT, wt.LPVOID]
 kernel32.GetModuleHandleW.restype = wt.HMODULE
@@ -96,6 +99,8 @@ def parse_hotkey(spec: str) -> tuple[int, int]:
             vk = ord(part.upper())
         elif part == "space":
             vk = 0x20
+        elif part in ("esc", "escape"):
+            vk = 0x1B
         elif part.startswith("f") and part[1:].isdigit():
             vk = 0x70 + int(part[1:]) - 1
         else:
@@ -109,6 +114,7 @@ class Input:
         self._on_action, self._on_move, self._on_hotkey = on_action, on_move, on_hotkey
         self._hotkeys = hotkeys
         self._ids: dict[int, str] = {}
+        self._temp: dict[str, tuple[int, str]] = {}          # name -> (id, spec)
         self.failed_hotkeys: list[str] = []
         self.hwnd = None
         self._last_move = 0.0
@@ -120,6 +126,15 @@ class Input:
     def stop(self) -> None:
         if self.hwnd:
             user32.PostMessageW(self.hwnd, WM_CLOSE, 0, 0)
+
+    def set_temporary(self, name: str, spec: str, on: bool) -> None:
+        """Register (or drop) a hotkey only for a while, e.g. Esc while the command bar is open:
+        a registered hotkey reaches us even when the bar didn't get keyboard focus, and the app
+        never sees the key. Any thread; Windows needs the window's own thread to do it."""
+        if name not in self._temp:
+            self._temp[name] = (TEMP_ID0 + len(self._temp), spec)
+        if self.hwnd:
+            user32.PostMessageW(self.hwnd, WM_APP_HOTKEY, self._temp[name][0], 1 if on else 0)
 
     def _run(self, ready: threading.Event) -> None:
         hinst = kernel32.GetModuleHandleW(None)
@@ -156,6 +171,9 @@ class Input:
                 if name:
                     self._on_hotkey(name)
                 return 0
+            elif msg == WM_APP_HOTKEY:
+                self._toggle_temporary(int(wparam), bool(lparam))
+                return 0
             elif msg == WM_CLOSE:
                 user32.DestroyWindow(hwnd)
                 return 0
@@ -165,6 +183,18 @@ class Input:
         except Exception:
             pass
         return user32.DefWindowProcW(hwnd, msg, wparam, lparam)
+
+    def _toggle_temporary(self, hid: int, on: bool) -> None:
+        name, spec = next(((n, s) for n, (i, s) in self._temp.items() if i == hid), (None, ""))
+        if name is None:
+            return
+        if on and hid not in self._ids:
+            mods, vk = parse_hotkey(spec)
+            if user32.RegisterHotKey(self.hwnd, hid, mods, vk):
+                self._ids[hid] = name
+        elif not on and hid in self._ids:
+            user32.UnregisterHotKey(self.hwnd, hid)
+            del self._ids[hid]
 
     def _raw(self, lparam) -> None:
         t = now()

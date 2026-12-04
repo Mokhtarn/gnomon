@@ -29,6 +29,7 @@ win.dpi_aware()                                              # before Qt touches
 from PySide6.QtCore import QTimer  # noqa: E402
 from PySide6.QtGui import QGuiApplication  # noqa: E402
 
+from gnomon.adapters.fl.content import FlContentAdapter  # noqa: E402
 from gnomon.adapters.fl.panels import FlPanelsAdapter  # noqa: E402
 from gnomon.adapters.fl.script import FlScriptAdapter  # noqa: E402
 from gnomon.adapters.office_excel import ExcelAdapter  # noqa: E402
@@ -37,7 +38,7 @@ from gnomon.adapters.uia import UiaAdapter  # noqa: E402
 from gnomon.adapters.winwin import WindowsAdapter  # noqa: E402
 from gnomon.brain.ask import Turn  # noqa: E402
 from gnomon.brain.capture import capture  # noqa: E402
-from gnomon.brain.context import Context, gather  # noqa: E402
+from gnomon.brain.context import Context, add_knowledge, gather  # noqa: E402
 from gnomon.brain.memory import SessionMemory  # noqa: E402
 from gnomon.core.types import AppInfo, Change, Target, app_key, now  # noqa: E402
 from gnomon.engine.engine import Engine  # noqa: E402
@@ -53,7 +54,7 @@ APPS = {"excel": ("Excel", ("EXCEL.EXE",)), "word": ("Word", ("WINWORD.EXE",)),
         "fl": ("FL Studio", ("FL64.exe", "FL64 (scaled).exe"))}
 STACKS = {"excel": [WindowsAdapter, ExcelAdapter, UiaAdapter],
           "word": [WindowsAdapter, WordAdapter, UiaAdapter],
-          "fl": [WindowsAdapter, FlScriptAdapter, FlPanelsAdapter]}
+          "fl": [WindowsAdapter, FlScriptAdapter, FlPanelsAdapter, FlContentAdapter]}
 GENERIC_STACK = [WindowsAdapter, UiaAdapter]     # any other app: accessibility + vision (Milestone 3)
 NOT_APPS = {"explorer", "code", "windowsterminal", "cmd", "powershell", "searchhost", "shellexperiencehost",
             "startmenuexperiencehost", "lockapp", "textinputhost"}   # the desktop, shells, Gnomon's own editor
@@ -316,7 +317,11 @@ class Gnomon:
             steps = [(e.fmt(s.caption), e.fmt(s.why or "")) for s in r.steps]
         except Exception:
             return None
-        return {"request": self._request or r.title, "steps": steps, "at": e.pos, "state": e.mode}
+        snap = {"request": self._request or r.title, "steps": steps, "at": e.pos, "state": e.mode}
+        s = e.step
+        if s is not None and s.explore:                # "which of these is warmest?"
+            snap["explore"] = {"options": [e.fmt(o) for o in s.options], "now": e._track_value(s)}
+        return snap
 
     def _ask_question(self, text: str, more: bool = False, shot: bool = False) -> None:
         """shot: the popup's Screen setting is on (the default), so a fresh screenshot goes with
@@ -339,13 +344,16 @@ class Gnomon:
                 ctx = gather(key, hwnd, win.title_of(hwnd), self.adapters, dict(self.engine.state),
                              self._recipes_for(key), shot=img)
                 ctx.earlier = self.followups.for_request(key, hwnd)
+                plan = self._plan_snapshot()
+                # what's installed that the question (or the task it's about) mentions
+                add_knowledge(ctx, self.adapters, text + " " + ((plan or {}).get("request") or ""))
 
                 def on_text(piece: str) -> None:
                     live["a"] += piece
                     if seq == self._q_seq:
                         self.popup.set_live(dict(live))
 
-                ans = self.asker.ask(ctx, text, self._plan_snapshot(), list(self._turns), more,
+                ans = self.asker.ask(ctx, text, plan, list(self._turns), more,
                                      on_text=on_text, cancelled=lambda: seq != self._q_seq)
                 self._record("answer", q=text, more=more, shot=shot, chars=len(ans.text), show=ans.show, guide=ans.guide,
                              cost=ans.cost, usage=ans.usage, timings=ans.timings_ms, error=ans.error,
@@ -438,6 +446,9 @@ class Gnomon:
                 self.notice("The planner isn't available", self._brain_error or "Still starting; try again.")
                 return
             ctx.request = text
+            add_knowledge(ctx, self.adapters, text)
+            if ctx.knowledge:
+                self._record("knowledge", lines=len(ctx.knowledge), ms=ctx.gather_ms.get("knowledge"))
             self._request = text
             self._model_plan = True
             window = ctx.hwnd or (self.app.hwnd if self.app else 0)
@@ -580,6 +591,7 @@ class Gnomon:
             facts = dict(self.engine.state)
             ctx = gather(app.key, app.hwnd, win.title_of(app.hwnd), self.adapters, facts, self._recipes_for(app.key))
             ctx.request = text
+            add_knowledge(ctx, self.adapters, self._request)
             ctx.earlier = self._earlier
             self._run_plan(ctx, seq, title, continuing=True)
 

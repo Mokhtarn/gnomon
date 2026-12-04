@@ -48,6 +48,8 @@ the plan chose this route over the one they suggest.
 - Keep it to 1-3 sentences and never more than {SHORT_WORDS} words, unless told the user asked for \
 more: the popup is small and they are in the middle of their work. They can ask for more.
 - Plain text only: no markdown, no headings, no bullet lists, no code fences.
+- When you name a preset, sample or plugin, use one from the installed content you were given \
+or one on screen: never make up a name. If none fits, say what kind to look for.
 - If you can't tell from what you were given, say so briefly and say what would tell you.
 - A screenshot normally comes with each question; the user can turn that off (the Screen \
 setting in the popup). Without one, answer from the facts, the plan and the controls list; if \
@@ -150,6 +152,11 @@ def plan_text(plan: dict | None) -> str:
         lines.append(f"{i + 1}. {cap}" + (f" (why: {why})" if why else "") + mark)
     if plan.get("state") == "done":
         lines.append("They finished it.")
+    ex = plan.get("explore")
+    if ex:
+        lines.append("This step is a choice of taste: they try things and keep the one they like. "
+                     f"Suggested on the card: {', '.join(ex.get('options') or []) or 'none'}"
+                     + (f"; picked now: {ex['now']}" if ex.get("now") else "") + ".")
     return "\n".join(lines)
 
 

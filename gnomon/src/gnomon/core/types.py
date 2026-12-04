@@ -183,6 +183,22 @@ class BaseAdapter:
         """The running plan's declared reads (core.reads.Read), published as read.<name>
         facts on every read until replaced; [] when the plan ends."""
 
+    # ── knowledge (decision 105): what the app has on this machine, and how it works ──
+    def content(self) -> list[str]:
+        """For the planner: a short, stable summary of what's installed for this app (plugins,
+        preset packs, sample folders). Same on every request, so it's in the cached block."""
+        return []
+
+    def primer(self) -> str:
+        """For the planner: hand-written know-how about the app (where things are, its terms).
+        Stable, in the cached block. Empty unless the adapter has one (and it's switched on)."""
+        return ""
+
+    def knowledge(self, text: str) -> list[str]:
+        """For the planner and the question popup: installed items that match a request or
+        question, with where the app shows them. Local, fast (a few ms), [] when none."""
+        return []
+
     def details(self) -> dict[str, Value]:
         """For the planner, read once per request (not polled, not usable in conditions): the
         larger things that help it plan, e.g. a sheet's cells or a document's outline.

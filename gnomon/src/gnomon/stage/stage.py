@@ -142,7 +142,7 @@ class Stage(QObject):
 
     @Slot()
     def done(self):
-        """Done on a step that is checked by screenshot."""
+        """Done on a step checked by screenshot; "Use this one" on an explore step."""
         self._on_action("done", ())
 
     def owns_cursor(self) -> bool:

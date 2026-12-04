@@ -17,6 +17,11 @@ Step rules (MILESTONE1.md, and the off-script decisions from 2026-11-03):
 - When the user leaves the app, guidance pauses quietly and comes back by itself.
 - While a menu is open (menu.open), a screenshot-checked step is never assumed done and
   the goal isn't checked: the user is still choosing (live run 2, decision 78).
+- An explore step (decision 106) is a choice of taste: the user tries options for as long as
+  they like. Nothing they change is a detour, it's never assumed done after a pause or checked
+  by screenshot, and only the card's "Use this one" (done_clicked) finishes it. The state
+  never skips past an explore step not chosen yet; while on one, a later step counts as done
+  only if it became true during the choice (the user moved on), not if it already was.
 
 After the last step (decisions 71 and 72, mode "checking" while it's decided):
 - A look step hands back to the planner (on_continue("look")), which writes the rest.
@@ -86,6 +91,7 @@ class Engine:
         self._broke: dict[int, float] = {}       # hold step -> when it stopped holding
         self._was_held: dict[int, bool] = {}
         self._done_at = 0.0
+        self._chosen: set[int] = set()          # explore steps the user pressed "Use this one" on
         self._actions: list[tuple[float, str]] = []
         self._settle_at: float | None = None
         self.on_assumed: Callable[[int, Step], None] | None = None   # -> background screenshot check
@@ -148,7 +154,9 @@ class Engine:
         dirty |= self._away()
         if "hover.label" in ch.changed:
             dirty |= self._hover()
-        if not moved and self.mode == "step" and self.detour is None:
+        if self._exploring() and self.step.track in ch.changed:
+            dirty = True                            # the card's "Now: ..." follows the choice
+        if not moved and self.mode == "step" and self.detour is None and not self._exploring():
             explained = self._mistake_keys
             hits = [k for k in ch.changed if k in self.recipe.watch and k not in explained]
             if hits:
@@ -167,9 +175,29 @@ class Engine:
             self._settle_at = t + SETTLE_S
 
     def on_done_clicked(self) -> None:
-        """The card's Done button on a screenshot-checked step."""
-        if self.step is not None and self.step.check == "model":
+        """The card's button: Done on a screenshot-checked step, Use this one on an explore step."""
+        s = self.step
+        if s is None:
+            return
+        if s.explore:
+            self._choose(self.clock())
+        elif s.check == "model":
             self._assume_done(self.clock())
+
+    def _choose(self, t: float) -> None:
+        """The user keeps what they picked on an explore step: on to the next step."""
+        i, s = self.pos, self.step
+        self._chosen.add(i)
+        self._rec("chosen", step=s.id, index=i, value=self._track_value(s))
+        if i == len(self.recipe.steps) - 1:
+            if self.recipe.partial:
+                self._wait_for_steps(t)
+            else:
+                self._finish(t)
+        else:
+            self._enter(i + 1, t, "chosen")
+            self._resync(t)
+        self._push()
 
     def on_verify(self, index: int, ok: bool, reason: str = "") -> None:
         """Result of the background screenshot check of step `index`."""
@@ -279,6 +307,7 @@ class Engine:
         self.detour = self.mistake = None
         self.history.clear()
         self.baselines.clear()
+        self._chosen.clear()
         self._broke.clear()
         self._was_held.clear()
         self._regress = None
@@ -364,8 +393,8 @@ class Engine:
             ctx = self._ctx()
             # A later step counts as done only if every `hold` step before it still holds:
             # otherwise skipping there would bounce straight back.
-            k = next((i for i in range(len(steps) - 1, self.pos - 1, -1)
-                      if steps[i].done_when(ctx) and self._held_before(i, t)), None)
+            k = next((i for i in range(self._skip_limit(), self.pos - 1, -1)
+                      if self._counts_done(i, ctx) and self._held_before(i, t)), None)
             if k is None:
                 break
             if k == len(steps) - 1:
@@ -402,6 +431,35 @@ class Engine:
             self._enter(j, t, "back")
             return True
         return False
+
+    def _exploring(self) -> bool:
+        s = self.step
+        return bool(s and s.explore)
+
+    def _skip_limit(self) -> int:
+        """The furthest step the state may skip to: never past an explore step not chosen yet
+        (a later step that's already true, like an open Mixer, would skip the choice)."""
+        steps = self.recipe.steps
+        for i in range(self.pos + (1 if self._exploring() else 0), len(steps)):
+            if steps[i].explore and i not in self._chosen:
+                return i - 1
+        return len(steps) - 1
+
+    def _counts_done(self, i: int, ctx: Context) -> bool:
+        s = self.recipe.steps[i]
+        if s.explore:
+            return i in self._chosen                # only the user's "Use this one"
+        if not s.done_when(ctx):
+            return False
+        if self._exploring() and i > self.pos:
+            # while choosing, a later step counts only if the user did it during the choice
+            base = self.baselines.get(self.pos, {})
+            return not s.done_when(Context(base, base, self.params))
+        return True
+
+    def _track_value(self, s) -> str:
+        v = self.state.get(s.track) if s is not None and s.track else None
+        return "" if v is None or isinstance(v, (list, dict)) else str(v)
 
     def _acted_on(self, step) -> bool:
         """Did any fact this step's condition reads change since the step began?"""
@@ -663,6 +721,8 @@ class Engine:
                  region=list(self.region.rect) if self.region and not self.away else None,
                  on_target=self.on_target, message=self.mistake, amber=self.detour is not None,
                  check=s.check)
+        if s.explore:
+            v.update(explore=True, options=[self.fmt(o) for o in s.options], now=self._track_value(s))
         return v
 
     def _push(self) -> None:

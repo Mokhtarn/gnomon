@@ -18,11 +18,13 @@ _TARGET = {"type": "object", "additionalProperties": False, "required": ["label"
            "properties": {"label": {"type": "string"}, "role": {"type": "string"},
                           "within": {"type": "string"}, "hover": {"type": "array", "items": {"type": "string"}}}}
 _STEP = {"type": "object", "additionalProperties": False,
-         "required": ["id", "caption", "why", "target", "done_when", "hold", "needs", "mistakes", "look"],
+         "required": ["id", "caption", "why", "target", "done_when", "hold", "needs", "mistakes", "look",
+                      "explore", "options", "track"],
          "properties": {"id": {"type": "string"}, "caption": {"type": "string"}, "why": {"type": "string"},
                         "target": _TARGET, "done_when": {"type": "string"}, "hold": {"type": "boolean"},
                         "needs": {"type": "string"}, "mistakes": {"type": "array", "items": _RULE},
-                        "look": {"type": "boolean"}}}
+                        "look": {"type": "boolean"}, "explore": {"type": "boolean"},
+                        "options": {"type": "array", "items": {"type": "string"}}, "track": {"type": "string"}}}
 # Property order matters: steps stream in after the short header, so step 1 can be shown early.
 # goal_when comes after the steps: it's only needed once the last step is done.
 PLAN_SCHEMA = {
@@ -63,7 +65,8 @@ def recipe_as_answer(path) -> dict:
         steps.append({"id": s["id"], "caption": s["caption"], "why": s.get("why", ""), "target": tgt(s.get("target")),
                       "done_when": done, "hold": bool(s.get("hold", not ("changed(" in done or "grows(" in done))),
                       "needs": s.get("needs", ""), "mistakes": s.get("mistakes", []),
-                      "look": bool(s.get("look", False))})
+                      "look": bool(s.get("look", False)), "explore": bool(s.get("explore", False)),
+                      "options": list(s.get("options", [])), "track": s.get("track", "")})
     return {"kind": "plan", "question": "", "choices": [], "recipe": "", "title": r["title"],
             "params": [{"name": k, "expr": str(v)} for k, v in (r.get("params") or {}).items()],
             "watch": r.get("watch", []),
@@ -94,8 +97,8 @@ Answer with one JSON object in the given shape.
 leave steps empty. Only when it truly fits.
 - kind "question": the request is ambiguous in a way that changes the steps (which data, which \
 track). Put one short question in "question" and 2-4 short answers in "choices". Don't ask \
-about things the screenshot or facts already answer, and don't ask about taste: pick a \
-sensible default instead.
+about things the screenshot or facts already answer, and don't ask about taste (which sound, \
+which colour): plan an explore step and let the user choose there.
 Unused fields are empty strings or empty lists.
 
 # Steps
@@ -108,7 +111,9 @@ one step. Begin from where the app is now: if the screenshot or facts show a ste
 done, Gnomon will skip it, so it's fine to include it.
 - caption: what to do, 8 words at most, imperative, plain ("Open the Insert tab"). Name the \
 control as it appears on screen. Use {param} or {fact.key} to fill in values.
-- why: one short line teaching the idea behind the step, not repeating the caption.
+- why: one short line teaching the idea behind the step, not repeating the caption. When the \
+step uses a term a beginner may not know (preset, insert, pivot, style), say what it is in \
+plain words.
 - target: where to point. Follow the Pointing notes for this app exactly. label is the \
 control's exact name from the Controls list when it's there; role is optional (button, tab, \
 range, slot, knob, strip, menu_item, list_item, window, text, paragraph); within narrows \
@@ -132,6 +137,20 @@ When a look step is done, Gnomon sends you a fresh screenshot and the facts, and
 the rest of the plan from there. A look step is always the plan's last step. It costs the \
 user a pause of a few seconds, so use it rarely: never when the screenshot, facts or app \
 contents already tell you what you need. Almost always false.
+- explore: true for a step where the user tries options and picks one by ear or by eye (a \
+sound or preset, a colour, a font, a chart style): a choice of taste, with no right answer. \
+Gnomon then shows the options and a "Use this one" button, lets the user try as many as \
+they like (nothing they try counts as a mistake or a detour), and moves on only when they \
+press it. done_when "" and hold false. Its caption says what to try ("Try pads; keep one you \
+like") and its why says how to try them (step through presets while playing a note). Don't \
+use it when the request already names the thing, or for steps with a right answer.
+- options: for an explore step, 2-6 things to try, each an exact name from the installed \
+content (the summary and the matches sent with the request) or from the screen. Never invent \
+a name: if nothing listed fits, give the folder or category to look in instead. Empty for \
+other steps.
+- track: for an explore step, a fact key whose value shows what the user has picked now (e.g. \
+the selected channel's name, the selected style), shown on the card as "Now: ...". Empty when \
+no fact shows it, and for other steps.
 
 Plan-wide fields:
 - params: named values computed from facts, recomputed on every change; use them in \
@@ -151,7 +170,8 @@ after the step begins. Empty when the facts cover everything, and always for an 
 reads.
 - goal_when: a condition that is true when the user's request is achieved, judged on the \
 result in the app, not on the steps (a chart was added, the cell holds the right formula and \
-value, the heading has the style). Gnomon checks it once, after the last step; its changed() \
+value, the heading has the style), and the whole request, not one part of it: for "add a \
+pad and play a chord on it", a new channel alone isn't the goal. Gnomon checks it once, after the last step; its changed() \
 and grows() compare with the state when the plan began. Write it whenever facts can prove the \
 result; then nothing else is checked. If no fact can (a visual result, something the facts \
 don't cover), leave it empty: Gnomon then checks a screenshot against the request, which \
@@ -159,6 +179,14 @@ costs the user a short wait. If the goal isn't met, Gnomon asks you to plan the 
 there. It must not already be true now. Empty for a plan that ends in a look step.
 - mistakes: wrong moves possible at any step.
 - recap: one or two sentences shown at the end: the idea the user should remember.
+
+# Installed content
+
+For some apps you also get what's installed on this machine: a summary (after the fact list) \
+and, with each request, the installed items that match it, with where the app shows them. \
+Name presets, samples, plugins and templates only from these or from the screen: a name that \
+isn't installed sends the user looking for something that isn't there. Prefer what every \
+edition has (the summary says so), and the place the matches give.
 
 # Earlier requests
 

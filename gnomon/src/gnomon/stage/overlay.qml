@@ -386,6 +386,50 @@ Item {
                 color: root.amber; font.family: root.face; font.pixelSize: 13.5 * k; font.weight: Font.Medium
                 wrapMode: Text.WordWrap
             }
+            // explore (decision 106): a choice of taste. Try things as long as you like; the
+            // card moves on only when you keep one
+            Column {
+                id: explore
+                visible: !card.picker && root.mode === "step" && !!root.v.explore && !root.v.amber
+                width: parent.width
+                spacing: 8 * k
+                topPadding: 2 * k
+                Text {
+                    visible: (root.v.options || []).length > 0
+                    width: parent.width
+                    text: "Try: " + (root.v.options || []).join("  ·  ")
+                    color: root.ink; opacity: 0.88
+                    font.family: root.face; font.pixelSize: 13 * k
+                    wrapMode: Text.WordWrap
+                }
+                Row {
+                    spacing: 10 * k
+                    Rectangle {
+                        id: keepBtn
+                        width: keepText.implicitWidth + 26 * k; height: 30 * k; radius: 15 * k
+                        color: keepArea.containsMouse ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.32)
+                                                      : Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.18)
+                        border.width: 1
+                        border.color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.55)
+                        Behavior on color { ColorAnimation { duration: 120 } }
+                        Text {
+                            id: keepText; anchors.centerIn: parent
+                            text: "Use this one"; color: root.ink
+                            font.family: root.face; font.pixelSize: 13 * k; font.weight: Font.DemiBold
+                        }
+                        MouseArea { id: keepArea; anchors.fill: parent; hoverEnabled: true; onClicked: stage.done() }
+                    }
+                    Text {
+                        visible: !!root.v.now
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(implicitWidth, explore.width - keepBtn.width - 10 * k)
+                        text: "Now: " + (root.v.now || "")
+                        color: root.inkDim; font.family: root.face; font.pixelSize: 13 * k
+                        elide: Text.ElideRight
+                    }
+                }
+            }
+
             // detour: quiet, never pushy. Resume = back to this plan (you'll undo it yourself);
             // Reroute = a new plan for the same request from the app as it is now (decision 77)
             Row {

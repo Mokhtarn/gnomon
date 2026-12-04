@@ -27,6 +27,10 @@
         mistakes: [...]           # only while this step is current
         look: false               # true: when done, the planner sees the result and writes the
                                   # rest (model plans only; always the plan's last step)
+        explore: false            # true: a choice of taste (decision 106). The user tries
+        options: [Warm Pad, Halo Pad]   # these (or anything) and presses "Use this one";
+        track: channel.selected_name    # the card shows this fact as "Now: ...". done_when may
+                                  # be empty; it never finishes the step by itself.
 """
 from __future__ import annotations
 
@@ -59,6 +63,11 @@ class Step:
     mistakes: list[Mistake] = field(default_factory=list)
     check: str = "local"          # "local": done_when on well-defined facts; "model": a screenshot check
     look: bool = False            # when done, hand back to the planner with a fresh screenshot
+    # explore (decision 106): a choice of taste. The user tries options as long as they like;
+    # only the card's "Use this one" finishes it (never a condition, a pause or a screenshot)
+    explore: bool = False
+    options: list[str] = field(default_factory=list)    # things to try, shown on the card
+    track: str = ""               # a fact showing what's picked now ("Now: ..." on the card)
 
 
 @dataclass
@@ -88,6 +97,8 @@ class Recipe:
             ks |= self.goal.keys
         for s in self.steps:
             ks |= s.done_when.keys
+            if s.track:
+                ks.add(s.track)
             if s.needs:
                 ks |= s.needs.keys
             for m in s.mistakes:
@@ -119,14 +130,18 @@ def parse(data: dict, origin: str = "<recipe>") -> Recipe:
     try:
         steps = []
         for i, s in enumerate(data["steps"]):
-            done = Condition(s["done_when"])
+            explore = bool(s.get("explore", False))
+            done = Condition(str(s.get("done_when") or "False") if explore else s["done_when"])
             steps.append(Step(
                 id=str(s.get("id", f"step{i + 1}")), caption=str(s["caption"]), done_when=done,
                 why=str(s.get("why", "")), target=_target(s.get("target")),
-                hold=bool(s.get("hold", not done.uses_baseline)),
+                hold=False if explore else bool(s.get("hold", not done.uses_baseline)),
                 needs=Condition(s["needs"]) if s.get("needs") else None,
                 mistakes=_mistakes(s.get("mistakes"), f"{origin} step {i + 1}"),
-                check=str(s.get("check", "local")), look=bool(s.get("look", False))))
+                check="explore" if explore else str(s.get("check", "local")),
+                look=False if explore else bool(s.get("look", False)),
+                explore=explore, options=[str(o) for o in (s.get("options") or [])][:6],
+                track=str(s.get("track") or "")))
         params = {k: Condition(str(v)) for k, v in (data.get("params") or {}).items()}
         goal = Condition(str(data["goal_when"])) if str(data.get("goal_when") or "").strip() else None
         goal_check = str(data.get("goal_check") or ("local" if goal else "none"))

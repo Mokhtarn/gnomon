@@ -43,6 +43,11 @@ class Context:
     gather_ms: dict[str, float] = field(default_factory=dict)
     hwnd: int = 0                              # the app window asked about (follow-up memory's scope)
     earlier: str = ""                          # this window's last few requests (brain/memory.py)
+    # knowledge (decision 105): what's installed (stable: cached block), the app's know-how
+    # (stable: cached block) and the installed items matching this request (per request)
+    content: list[str] = field(default_factory=list)
+    primer: str = ""
+    knowledge: list[str] = field(default_factory=list)
 
     # ── what the model reads ───────────────────────────────────────────────
     def catalog_text(self) -> str:
@@ -63,6 +68,10 @@ class Context:
         if self.recipes:
             lines += ["", f"# Hand-verified recipes for {name} (prefer one when it does exactly what's asked)"]
             lines += [f"- {r['id']}: {r['title']}" for r in sorted(self.recipes, key=lambda r: r["id"])]
+        if self.content:
+            lines += ["", f"# Installed content in {name} on this machine"] + [f"- {c}" for c in self.content]
+        if self.primer:
+            lines += ["", f"# How {name} works (know-how for planning and explaining)", self.primer.strip()]
         return "\n".join(lines)
 
     def to_text(self) -> str:
@@ -86,6 +95,9 @@ class Context:
         if self.controls:
             lines += ["", "Controls on screen now (exact name [kind]), for targets and hover labels:",
                       "; ".join(f"{_clean(n)} [{k}]" for n, k in self.controls)]
+        if self.knowledge:
+            lines += ["", "Installed content matching this request (exact names on this machine, with where "
+                          "the app shows them; name only these, or what's on screen):"] + self.knowledge
         if self.earlier:
             lines += ["", self.earlier]
         return "\n".join(lines)
@@ -140,12 +152,18 @@ def gather(app_key: str, hwnd: int, title: str, adapters: list, facts: dict[str,
         shot = capture(hwnd)
     ms["screenshot"] = round((time.perf_counter() - t0) * 1000, 1)
     catalog, pointing, controls, details, reads_help = [], [], [], {}, []
+    content, primers = [], []
     for a in adapters:
         for s in a.describe():
             catalog.append({"key": s.key, "type": s.type, "meaning": s.meaning, "exact": s.exact})
         pointing += a.pointing()
         if hasattr(a, "reads_help"):
             reads_help += a.reads_help()
+        if hasattr(a, "content"):
+            content += a.content()
+            p = a.primer()
+            if p:
+                primers.append(p)
         if hasattr(a, "digest"):
             t1 = time.perf_counter()
             controls = [list(c) for c in a.digest()]
@@ -160,9 +178,25 @@ def gather(app_key: str, hwnd: int, title: str, adapters: list, facts: dict[str,
     ctx = Context(app=app_key, title=title, request=request, hwnd=hwnd or 0,
                   facts={k: v for k, v in facts.items() if not k.startswith("hover.")},
                   catalog=catalog, pointing=pointing, controls=controls, recipes=recipes or [], details=details,
-                  reads_help=reads_help,
+                  reads_help=reads_help, content=content, primer="\n\n".join(primers),
                   image=shot.jpeg if shot else None, image_size=shot.size if shot else None,
                   window_rect=shot.window_rect if shot else None, image_scale=shot.scale if shot else 1.0)
     ms["total"] = round((time.perf_counter() - t0) * 1000, 1)
     ctx.gather_ms = ms
+    return ctx
+
+
+def add_knowledge(ctx: Context, adapters: list, text: str) -> Context:
+    """The installed items matching `text` (a request, or a question plus the plan it's about),
+    from every adapter that knows its app's content (decision 105). Local and fast."""
+    t0 = time.perf_counter()
+    lines: list[str] = []
+    for a in adapters:
+        if hasattr(a, "knowledge"):
+            try:
+                lines += a.knowledge(text)
+            except Exception:                       # knowledge is a help, never a failure
+                pass
+    ctx.knowledge = lines
+    ctx.gather_ms["knowledge"] = round((time.perf_counter() - t0) * 1000, 1)
     return ctx

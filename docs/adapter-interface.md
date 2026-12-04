@@ -47,6 +47,13 @@ class Adapter(Protocol):
     def reads_help(self) -> list[str]: ...                 # for the planner: how to declare them
     def set_reads(self, reads: list[Read]) -> None: ...    # publish read.<name> until replaced
 
+    # knowledge (decision 105): what the app has on this machine, for the planner and the
+    # question popup. All optional; the defaults return nothing, so the core never asks
+    # which app it is
+    def content(self) -> list[str]: ...                    # stable summary: in the cached block
+    def primer(self) -> str: ...                           # hand-written know-how: cached block
+    def knowledge(self, text: str) -> list[str]: ...       # installed items matching a request
+
     # pointing
     def locate(self, target: Target) -> Location | None: ...
     def pointing(self) -> list[str]: ...                   # for the planner: how targets are written
@@ -154,7 +161,7 @@ The old point-based memory (`locator/memory.py`, `USE_MEMORY = False`) stays off
 |---|---|
 | Excel | `win.windows` → `office.excel` (facts, details, cells) → `uia` (ribbon, menus, hover, controls digest) |
 | Word | `win.windows` → `office.word` (facts, details, text and paragraphs) → `uia` |
-| FL Studio | `win.windows` → `fl.script` (facts, hover from the hint bar) → `fl.panels` (regions) |
+| FL Studio | `win.windows` → `fl.script` (facts, hover from the hint bar) → `fl.panels` (regions) → `fl.content` (installed FLEX packs, plugin presets, samples and plugins, read from FL's folders: decision 105) |
 | Anything else (Milestone 3) | `win.windows` → `uia` with generic facts: `focus.name/role/value` and `changed.name/role/value` (the last control whose value, toggle or selection changed). Pointing by name, then vision. The app's name comes from its window title |
 
 ## What the planner sees

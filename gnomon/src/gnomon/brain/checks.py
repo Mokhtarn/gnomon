@@ -133,7 +133,20 @@ def check(plan: dict, ctx: Context, recipe_id: str = "model_plan") -> Checked:
         where = f"step {i}"
         done = (s.get("done_when") or "").strip()
         check_mode = "local"
-        if not done:
+        explore = bool(s.get("explore"))
+        options, track = [], ""
+        if explore:
+            # a choice of taste: only the user's "Use this one" finishes it (decision 106)
+            done, check_mode = "", "explore"
+            options = [str(o).strip()[:60] for o in (s.get("options") or []) if str(o).strip()][:6]
+            track = (s.get("track") or "").strip()
+            if track and not _known(track, ctx, reads)[0]:
+                add("warning", where, f"track {track!r} isn't a known fact: dropped")
+                track = ""
+            missing = [o for o in options if not _installed(o, ctx)]
+            if missing:
+                add("warning", where, f"options not in the installed content or on screen: {missing}")
+        elif not done:
             check_mode = "model"
             add("info", where, "no fact shows it's done: screenshot check")
         else:
@@ -165,7 +178,8 @@ def check(plan: dict, ctx: Context, recipe_id: str = "model_plan") -> Checked:
                                   "hover": t.get("hover") or [], "describe": ""} if label else None),
                       "done_when": done or "False", "hold": bool(s.get("hold", True)) and check_mode == "local",
                       "needs": s.get("needs") or None, "mistakes": good_mistakes, "check": check_mode,
-                      "look": bool(s.get("look"))})
+                      "look": bool(s.get("look")) and not explore, "explore": explore,
+                      "options": options, "track": track})
 
     # the goal: proved by facts when it can be, else by a screenshot check after the last step
     goal = (plan.get("goal_when") or "").strip()
@@ -205,6 +219,19 @@ def check(plan: dict, ctx: Context, recipe_id: str = "model_plan") -> Checked:
         add("error", "plan", str(e))
         recipe = None
     return Checked(recipe, issues)
+
+
+def _installed(name: str, ctx: Context) -> bool:
+    """An explore option names something the app has: in the installed content (summary or this
+    request's matches), on screen, or in the facts (a channel's name). Lenient, a warning only;
+    apps with no content list aren't checked."""
+    if not (ctx.content or ctx.knowledge):
+        return True
+    n = name.strip().lower()
+    hay = "\n".join(ctx.content + ctx.knowledge).lower()
+    if n in hay or n in {_clean(c).lower() for c, _ in ctx.controls}:
+        return True
+    return n in str(ctx.facts).lower()
 
 
 def _already_true(steps: list[dict], params: dict, ctx: Context, add) -> None:

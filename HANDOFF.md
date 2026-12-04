@@ -1,250 +1,482 @@
-# Gnomon: handoff (2026-12-02)
+# Gnomon: handoff (2026-12-04, afternoon)
 
-For a new Claude Code session picking up this project. Read this file first, then `MILESTONE2.md` ("Progress"). The previous handoff (2026-11-03) is in `research/handoff-2026-11-03.md`. Its plan is out of date, but its clicky-windows verdict and HeyClicky research still stand.
+For a new Claude Code session picking up this project. **Read this whole file first.** It replaces the 2026-12-02 handoff, which is kept verbatim in `research/handoff-2026-12-02.md`. Everything in it that still holds is carried over here. The 2026-11-03 handoff (`research/handoff-2026-11-03.md`) is only history now, apart from its clicky-windows and HeyClicky research.
+
+**The situation in one paragraph:**
+- Gnomon is graded for EECE503P (application path). **The presentation is tomorrow, Saturday 2026-12-05**, 9:00–15:00 Beirut time, with 10 min per team plus 5 min of Q&A. The user is the only team member.
+- The product is feature-complete for the demo: Milestones 0–3 are built, plus follow-up memory, a watchdog and side questions. 97 decisions are recorded and 112 tests pass.
+- **What's left is mostly evidence for the grade, UI clean-up, and the user's FL testing today.** The user asked that the UI clean-up not be built in the old chat, because its context was full. It's listed in §9 and is the first build task here.
 
 ---
 
-## 1. Working rules (from the user, every turn)
+## 1. Working rules (from the user, standing)
 
-- **End every reply with "What happened"** (what was done, files touched) **and "Assumptions"** (anything assumed). This is a standing rule, also in memory.
-- **The user's taste:** "Steve Jobs pilled". Gnomon must feel responsive, ambient and premium. Slow or clunky is a failure. Speed is the top priority.
-- **Explanations:** technical terms are fine; define Windows- or project-specific ones. Don't go down to function and variable names unless asked. The user found one explanation too hand-wavy and a later one too detailed. Aim for mechanisms: what a thing is, what we get from it, how it's used.
+- **End every reply with "What happened"** (what was done, files touched) **and "Assumptions"** (anything assumed). This is in memory too.
+- **The user's taste is "Steve Jobs pilled".** Gnomon must feel responsive, ambient and premium; slow or clunky counts as a failure. **Speed between steps is the top priority. A first step in about 3 s is fine** (decision 86).
+- **Explanations:** technical terms are fine, but define Windows- or project-specific ones. Explain mechanisms (what a thing is, what we get from it, how it's used), not function names, unless asked.
 - **Ask before** writing outside `Gnomon\`, installing software, or anything outward-facing.
-- **Games:** the user plays League of Legends on this PC. **Never pop windows or overlays, or take screenshots, while a game is in front.** Check the foreground app first. App-window captures via PrintWindow don't capture what's in front.
-- **API key:** in `.env` at the **repo root** (`Gnomon\.env`, git-ignored). The planner reads it itself. **Never open, print or copy it.** An attempt to print its prefix was blocked.
-- **Budget:** prepaid Anthropic credit of about $5, and the user tops up $5 when asked. **Spent so far: $2.90** (ledger `%LOCALAPPDATA%\Gnomon\spend.jsonl`; `from gnomon.brain.planner import spent`). Tell the user before a run that would pass the remaining credit. The app stops planning at `GNOMON_BUDGET` (default 4.9). The user also has $5 of OpenAI credit; Gnomon's own LLM is Anthropic only.
-- **Don't grade your own model family unblinded.** Claude scored Opus highest, the user objected, and a blind Codex evaluation found the scoring biased (section 6). For model choices, offer a blind or independent check.
+  - Two installs are pending approval: **py-spy**, for a stack dump if Excel's adapter freezes again, and **`winrt-Windows.Media.Ocr`**, for the OCR rung.
+- **Games:** the user plays League of Legends on this PC, and **the League client was running on 12-04.** Never pop windows or overlays, start Gnomon, or take screenshots while a game is in front. Check the foreground app first.
+- **API key:** in `Gnomon\.env` (git-ignored). The planner reads it itself. **Never open, print or copy it.**
+- **The user's Excel** is a long-running process, which may have no window; on 12-03 it was PID 22500. **Never stop it.**
+- **Privacy:** never put the user's name or email in requests to outside services.
+- **Don't grade your own model family unblinded.** Claude once scored Opus highest and a blind Codex evaluation found that scoring biased (§7). For model choices, use a geometric or independent check.
+- **Write graded documents for an agent reader** (in memory). Each claim gets a number, the sample size, the conditions, the raw data path and a rerun command. The documents state gaps outright and use the rubric's own words. The report and poster are for the professor: plain, leading with usefulness.
 - **Keep the record current. The user expects it.**
-  - Every decision goes in `docs/DECISIONS.md` (oldest first; append at the bottom; mark replaced ones): what, why, trade-off, who decided, status, source.
-  - Progress, measurements and live-run results go in the milestone file (`MILESTONE2.md` "Progress", one "Live run" section per session).
+  - Decisions go in `docs/DECISIONS.md`: append at the bottom with what, why, trade-off, who decided, status and source.
+  - Progress and live runs go in the milestone files.
   - Experiments go in `research/`.
-  - Architecture changes go in `docs/adapter-interface.md`. **It is out of date:** it stops at Milestone 1 and has nothing on the planner, command bar or streaming. Update it.
+  - Architecture goes in `docs/adapter-interface.md`, which is still behind: it stops around Milestone 1.
   - Run logs and the spend ledger are local only, so summarise anything important into those files.
-- **Commits:** commit when a piece is done, on `main` (the user hasn't asked for branches or PRs). End commit messages with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- **Commits:** on `main`, when a piece is done. End commit messages with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- **Budget:** prepaid Anthropic credit; the user tops up when asked.
+  - **The ledger total is $5.64** (`%LOCALAPPDATA%\Gnomon\spend.jsonl`; `from gnomon.brain.planner import spent`).
+  - The user said on 12-04 that the latest top-up is in. `GNOMON_BUDGET` (the app's spend cap, in `app.py`) still defaults to **9.6**. Raise it by however much was added (probably $5, so 14.6) before long sessions; confirm the amount with the user if it matters.
+  - Tell the user before any run that could pass the remaining credit.
 
-## 2. What Gnomon is
+## 2. Grading: what decides the work now
 
-A **general-purpose Windows desktop guide**. You type what you want. Gnomon overlays the app, points at the next control, and moves on by itself when the app's state shows the step is done. **The user does every action.** It must be polished on **Excel, Word and FL Studio 2025** (Blender is dropped), and work more slowly elsewhere (vision, Milestone 3). Voice is off. Text only. The caption wording is still a placeholder.
+From the rubric PDF and slides the user shared on 12-03 (the full summary is in memory: `course-grading-and-deadline.md`):
 
-**Architecture,** agreed 2026-11-03, refined in `PLAN.md`:
-- **Adapters:** pluggable sources of app knowledge. The engine and the model never know which adapter answered.
-- **Local step engine:** advances on well-defined facts with no model call.
-- **Model as planner:** writes the plan; called again only for detours, re-plans and checks.
-- **Overlay:** never takes focus.
+| Part | Points | What |
+|---|---|---|
+| Agent review | 55 | 13 criteria, each scored 0–5. A 3 needs a systematic test under stated conditions. A 5 needs a verified check on fresh cases: a simpler design or a baseline run on the same tasks, final cases protected from tuning, an independent rerun that matches the report |
+| Instructor review | 35 | **Usefulness** (the baseline, and the consequence of a wrong answer), **depth** (one technical choice traced from a failure through a follow-up test), **trust** (the instructor tries a fresh case) |
+| Individual defense | 10 | The user's contribution; defend one technical decision with evidence; say what would change the conclusion |
 
-**Off-script rules (user decisions):**
-- skip ahead when a later step is already done
-- a known mistake gets a short local correction
-- an unexpected change is a quiet amber state with a **Resume** button; a re-plan starts quietly and is shown only on Resume (2026-11-29)
-- never nag
+- **The 13 criteria:**
+  1. user and workflow
+  2. success and user value
+  3. agentic design
+  4. baseline and test design
+  5. task completion
+  6. tools, state and interface
+  7. traces and diagnosis
+  8. cost and operating constraint
+  9. failure handling (a Failure Matrix)
+  10. security and human control
+  11. error analysis and regression
+  12. engineering quality
+  13. reproducibility and report
+- **Must submit:**
+  - the full GitHub repo, with setup instructions;
+  - an evaluation suite, plus tests and results;
+  - traces and metrics: latency, retries, usage, and cost per successful task;
+  - failure and security analysis;
+  - a path-specific report;
+  - architecture and API docs.
+- **The professor on the 55 agent points (12-04):** "really most should get in the 50s, like minimum 45. you have the rubric and you know an agent will grade it."
+  - So the agent's part is a floor, not where grades separate. Still produce its evidence, but keep it lean.
+  - **The difference will be his 35 points and the defense:** usefulness against the baseline, the fresh-case trust test, and demo reliability.
+- **The professor is real-world minded, smart and astute.** He will attack obvious gaps, or a product that's useless.
 
-## 3. Status
+**The proposal** (`Gnomon (1).pdf`, uploaded 12-03; same content as `Gnomon_proposal.pdf`, but with the email filled in) is the yardstick:
+
+| Promised | State |
+|---|---|
+| Highlight relevant controls; contextual suggestion bubbles | Done: ring or soft region, and the card |
+| Observe → Plan → Guide → Observe result → Replan | Done: facts, plan, local checks, goal check, Reroute, continuation |
+| Works across software types | Done: Excel, Word, FL, plus any app through accessibility and vision |
+| Arrows or annotations | Ring only |
+| **Ghost cursor; optionally perform approved actions** | **Cut by the user on 12-03** (see below) |
+| **Evaluated against the screenshot-and-chat workflow** (completion, time, overhead, errors, latency, cost) | **Not done yet. This is the most important evidence** |
+
+**Why the ghost cursor and approved actions were cut** (keep these three reasons for the report and the defense):
+1. **It's a learning tool.** Clicking yourself teaches where the control is; watching Gnomon click doesn't.
+2. **Control by construction.** Gnomon has no way to click or type, which is a stronger guarantee than approval prompts.
+3. **The ghost cursor would be redundant.** The ring already shows the target, and it turns green when your mouse is on it.
+
+The pitch is **"Gnomon points, you act."** A user story, "Lina", was written on 12-03: a first-year student finds a mean, adds a clean result row with a Thick Box Border, then a chart. Gnomon: under 2 minutes in one window. Screenshot-and-chat: ~10 minutes and 4 app switches. It's illustrative only: **the timings are estimates until the tester comparison measures them.**
+
+## 3. What Gnomon is
+
+A **general-purpose Windows desktop guide.**
+- You press Ctrl+Alt+G in any app and type what you want.
+- Gnomon overlays the app, points at the next control, and moves on by itself when the app's state shows the step is done.
+- **The user does every action.**
+- It's polished on **Excel, Word and FL Studio 2025** (Blender was dropped), and works more slowly in any other app through accessibility, vision and screenshot checks.
+- Voice is off; text only.
+
+**Architecture:**
+- **Adapters** are pluggable sources of app knowledge. The engine and the model never know which adapter answered.
+- **The local step engine** advances on exact facts with no model call between steps, ~30 ms from action to next step.
+- **The model plans:** Opus 5.5 fast, streamed. It is called again only for continuations, looks, Reroute and checks.
+- **The overlay** never takes focus. The command bar is the only window that does.
+
+**Off-script rules (the user's decisions):**
+- skip ahead when a later step is already done;
+- a known mistake gets a one-line local correction;
+- an unexpected change is a quiet amber state with **Resume** (same plan) and **Reroute** (a new plan from here, only when pressed); there are no quiet re-plans (decision 77);
+- never nag.
+
+### Where Gnomon stands against competitors (researched 12-04)
+
+- **Microsoft Copilot Vision with Highlights:** the closest competitor; it also points while you click.
+  - **What it does:**
+    - You share an app window (two apps at once since 2025) or the desktop, then ask "show me how". It highlights where to click inside the app.
+    - It never clicks, types or scrolls.
+  - **Its limits:**
+    - It's voice-led: it runs during a voice conversation and needs a microphone.
+    - It sees what you share as images, with no stated use of app internals.
+    - Sessions don't carry over, and "switching windows quickly can confuse it".
+    - It needs Microsoft 365 Personal, Family or Premium, or a Copilot licence.
+    - **Nothing published says it detects that you finished a step and moves on by itself.** There are no latency or accuracy figures, and no independent tests were found.
+  - **Sources:**
+    - [Windows blog, 2025-06-12](https://blogs.windows.com/windowsexperience/2025/06/12/copilot-vision-on-windows-with-highlights-now-available-in-us/)
+    - [Microsoft learning center](https://www.microsoft.com/en-us/windows/learning-center/two-must-try-ai-tools-that-simplify-tasks)
+    - [Vorec, 2026](https://vorec.ai/blog/copilot-vision)
+    - [HTMD](https://www.anoopcnair.com/copilot-vision-get-dual-app-support-highlights/)
+  - These come from Microsoft's 2025 posts plus third-party pages. Microsoft's own 2026 support pages weren't read directly.
+- **HeyClicky:** a macOS voice assistant that draws guidance over apps. The Windows version has a waitlist.
+  - The user's verdict on the community Windows port ([clicky-windows](https://github.com/Bitshank-2338/clicky-windows)), from 11-02: slow, with ~3–5 s of dead air, and uncoordinated.
+  - After Milestone 1, the user called Gnomon "far ahead of heyclicky".
+- **Guidy:** desktop-level screen reading, with no per-app integrations ([AlternativeTo](https://alternativeto.net/software/guidy/about/), [BetaList](https://betalist.com/startups/guidy)).
+- **The user's framing:** speed at the cost of generality. Gnomon needs app adapters (an ecosystem) and works inside one app at a time. The others work across the whole screen from screenshots and carry tasks between apps.
+  - **Sharpened version: "They look at pixels; Gnomon reads the app."** Gnomon is instant and certain where adapters exist, and still works elsewhere, through accessibility and vision.
+  - In the report, say "they work from screenshots", not "screenshot every step": how they track progress isn't documented.
+- **A strong demo move, if the user has M365 Personal or Family:** Copilot Vision and Gnomon side by side on the same Excel task, timed.
+- **The usefulness story:** strongest for pro apps with no AI built in (FL Studio, Blender, AutoCAD, which have rich scripting APIs). Excel is our best-tested app but our weakest differentiator, because Copilot lives there. The cost is 5–20 cents a task on Opus: fine for a demo, high for daily use. A cheaper model is future work.
+
+## 4. Status
 
 | Milestone | State |
 |---|---|
-| 0: measurements (Excel, Word, FL) | Done. `research/m0-findings.md`, `docs/adapter-interface.md` |
-| 1: overlay, engine, two hand-written recipes, no model | Done. Live run 2026-11-30. `MILESTONE1.md` |
-| 2: the model writes the plan | **Built; live testing started 2026-12-02.** `MILESTONE2.md` |
-| 3: vision (unknown apps, precise pointing inside FL) | **Approved and mostly built 2026-12-03** (`MILESTONE3.md` "Progress"); live tests pending |
-| 4: app packs (more recipes, richer facts) | Planned |
-| 5: diagnosis ("the piano sounds robotic") | Planned |
-| 6: polish (hold-to-speak, voice, recap, setup) | Planned |
-| 7: evaluation and demo | Planned |
+| 0: measurements | Done. `research/m0-findings.md` |
+| 1: overlay, engine, hand-written recipes | Done (live 2026-11-30). `MILESTONE1.md` |
+| 2: the model writes the plan | Built. Live runs 1–4 are in `MILESTONE2.md` |
+| 3: vision (unknown apps, pointing in FL) | Built 2026-12-03. `MILESTONE3.md` "Progress". **Not yet tried live in FL**; the FL labelled set and the OCR rung are still open |
+| After Milestone 3 | Follow-up memory (#95), watchdog (#96), side questions (#97): all built and checked live by script; **none tried in a live run by the user yet** |
+| 4–6: app packs, diagnosis, polish | **Future work** (12-03): 9–13 days of work, versus 1.5 days available. Say so openly in the report as a scoping decision |
+| 7: evaluation and demo | **This is what's left.** See §10 |
 
-### Latest (2026-12-03, night)
+### Chronology of the last two days (what was done and said)
 
-- **2026-12-04: side questions built** (decision 97, `research/side-questions.md`):
-  - "What does SUM do?" gets a short answer on the card, and a running task keeps going.
-  - Live check: 4 of 4, $0.18. 112 tests pass.
-  - The user is testing FL extensively today.
+**12-02, evening:**
+- Live run 2 found that the border step was screenshot-checked before the user picked from the dropdown.
+- The fixes, decisions 77–84, are all in `63494bf`:
+  - plan-declared `reads`;
+  - one action per step (opening a menu is its own step);
+  - no quiet re-plans: Resume and Reroute instead;
+  - crash-logger and Excel-busy fixes.
+- The user: "just have the model declare what to watch"; and was "shocked thinking does not make sonnet better". That was never measured; it's still an open question.
 
-- **2026-12-04, live Excel session:**
-  - Excel's facts froze for ~14 minutes while Excel answered a fresh connection at once; Gnomon was restarted.
-  - Fixed by decision 96: a watchdog replaces a stuck Office adapter after 5 s.
-  - Root cause unknown. Next time, get a py-spy stack dump before restarting (it needs the user's OK to install).
-  - Gnomon was not restarted afterwards, because League's client was in front.
+**12-02, night, live run 3 (Word):**
+- Word's first live use was right.
+- No ring on the Title style, which is hidden in the Styles gallery. The user: "this would have been the most difficult step, where gnomon provides the most value".
+- Fixed by decision 85 (`0a69d94`): a hidden target rings its way in.
 
-- **Follow-up memory built** (decision 95, `brain/memory.py`, `research/followup-memory.md`):
-  - The planner now sees this window's last 3 requests from the past 15 minutes: how each ended, its steps, and the facts it changed (before → after).
-  - Covers "same for B1", "undo that", "make it bigger" and a mid-task "no, blue".
-  - Live check: 5 of 5 plans right, $0.255 in total. 12 new offline tests; 103 pass on Windows and without Windows.
-  - Not yet tried in a live run.
-  - Longer-term history (across restarts, a history screen) is future work, alongside the tutorial mode (the user's call).
-  - The comparison without memory (`followups_check --no-memory`, ~$0.15) hasn't been run.
+**12-03, early hours:**
+- The user said the first step in ~3 s is fine, and that the speed between steps is what matters (decision 86).
+- The user learned that Blender has an API like FL's, and AutoCAD one like Excel's (decision 88: adapters first, vision for the "where" gap).
+- Topped up $5; Milestone 3 budget decision 87. "Go ahead and build."
 
-- **Milestone 3 built the same night** (`27627e6`, `52010bf`; 89 tests), decisions 87–92:
-  - **Vision pointing:** Haiku first, Sonnet if unsure (`research/m3-vision-pointing.md`).
-  - **The vision rung** (`locator/seen.py`): kept boxes with pixel fingerprints, look-ahead, remembered boxes.
-  - **Any app** can be asked about, with generic focus and value facts.
-  - **Budget:** $5.87 credit at the start of Milestone 3, plus $5 later. Spent $0.23 so far. `GNOMON_BUDGET` default is now 9.6 (ledger total).
-  - **Still open:**
-    - the FL labelled set (needs the user's hover session);
-    - the OCR rung (needs the user's OK for `winrt-Windows.Media.Ocr`);
-    - live tests in FL, Paint and Settings.
+**12-03, morning:** Milestone 3 built (`27627e6`, `52010bf`, `61616ee`):
+- **Vision pointing:** Haiku first, Sonnet if unsure. On 42 Office targets: 32 pointed, 1 wrong, median 1.3 s (decision 89).
+- **The vision rung** in `locator/seen.py`: kept boxes, look-ahead, remembered boxes (decision 90).
+- **Any app** can be asked about (decision 91), and a conservative rule for dropping a ring on hover (decision 92).
+- **The FL hover recorder** (`lab/fl_hover.py`), not yet used.
 
-- **Live run 3** (`MILESTONE2.md`): Word's first live use was right; plan-declared reads worked live; no crash. Found: no ring on Word's Title style (hidden in the Styles gallery). **Fixed by decision 85** (`0a69d94`): a hidden target rings its way in (the Styles button) with a hint; checked on the user's Word, not yet in a live run.
-- **The user's call (decision 86):** a first step in ~3 s is fine; speed between steps is what matters.
-- **Next:** the user does one more live run tomorrow (Reroute, border menu ring, line chart, Title's way in, FL); fix what it finds. Meanwhile **`MILESTONE3.md` (vision) is proposed** with four questions for the user (budget top-up ~$10, which two unknown apps, the OCR package, an FL hover session). Build only after approval.
+**12-03, afternoon, live run 4 (Excel, then Word):**
+- It looped 4 times on Thick Box Border, because Excel reports it as a `medium` line.
+- Fixes in `837169f`:
+  - look instead of looping (decision 93);
+  - border meanings in the instructions;
+  - steady rings (decision 94).
+- FL said "can't connect": loopMIDI wasn't running. Claude started it, but FL needs a restart after loopMIDI is up, and that was never retested.
 
-### Where the conversation stopped (2026-12-02, late evening)
+**12-03, late afternoon: rubric and proposal** (§2).
+- The user cut the ghost cursor and approved actions; Claude described the polished product and wrote the Lina story.
+- The user's rule: "dont forget an agent grades 55 points, so write the parts it grades for an agent reader."
+- That led to `4875b21`: tests now run on any OS. Windows DLLs load lazily as stand-ins and Windows-only dependencies are marked, because the grading agent probably runs on Linux, where no test ran before.
 
-**Live run 1** (afternoon) showed weak done conditions: "type =SUM and press Enter" completed when the user just clicked out of the cell. **Fixed by decisions 69–76** (`75a1432`): richer Office facts (`cell.*`, `last_edit.*` with formulas and values, more formatting), per-request contents for the planner (sheet cells, errors, charts; a document's outline), the fact list as a second cached block, the goal check (`goal_when`, else a screenshot check; not met → continue quietly), and look steps.
+**12-03, evening: session history.**
+- Three meanings were discussed:
+  1. **Run logs.** They exist, but there's no summary script and nothing scrubbed is committed. Still to do.
+  2. **Follow-ups.** The user picked this one.
+  3. **A history screen.** Future work, together with longer-term history and a tutorial mode (the user's call).
+- **Follow-up memory was built** (`3f953fd`, decision 95, `research/followup-memory.md`). Live check: 5 of 5, $0.255. Three pass tests were too strict at first; they were widened and the saved results rescored without rerunning, and the write-up says so.
 
-**Live run 2** (evening, `MILESTONE2.md` "Live run 2") tried those: the sum cases worked, and the user's verdict was "amazing stuff". It found more, **fixed by decisions 77–84** (built and unit-tested, **not yet tried live**):
-1. **Plans declare the extra facts they need** (`reads`, decision 79): a name and a read-only object-model path, e.g. `ActiveSheet.Range("A8:B8").Borders(9).LineStyle`, used as `read.<name>`. Parsed and validated in `core/reads.py`; read by the Office adapters only while the plan runs. The user's view: reading a fixed list of facts is overfitted; "just have the model declare what to watch". The standard Excel set also grew (borders, underline, colours, wrap, merge, indent), read on polls only (decision 84).
-2. **One action per step**: a menu or dropdown opening is its own step, and the pick is the next (decision 78). Safety net: while `menu.open` is true, no screenshot-checked step is assumed done and the goal isn't checked. This came from the border step being checked by screenshot while the user was still choosing from the dropdown.
-3. **No quiet re-plans** (decision 77): a detour shows **Resume** (same plan) and **Reroute** (a new plan from here, only when pressed). Two unused quiet re-plans had cost 15 cents.
-4. **Other sheets' contents** are in the per-request read (decision 83): a look step had been spent just to see another sheet.
-5. **Fixes:** the crash logger now writes only the crashing thread (decision 81: dumping all threads for 1,000+ handled "Excel busy" exceptions crashed Gnomon twice); `excel.busy` removed (decision 82: it never changed); the screenshot check's reason is trimmed to one sentence; screenshot checks stay on Sonnet (decision 80).
+**12-03, ~23:00: live Excel run froze.**
+- Excel's facts stopped for ~14 min while Excel itself answered. The user chose a restart over a py-spy dump.
+- After the restart, "worked now": the total-row task completed. Then "stop it for now".
+- **Watchdog built** (`1de1bb3`, decision 96). On live Excel, a 7 s stuck call was flagged at ~6 s. The swap itself is tested on fakes only.
 
-Open from the user: whether thinking would make Sonnet's checks better (never measured; decision 80).
+**12-04, midday:**
+- Claude gave a status update. The user: top-up done, testers available today, poster last.
+- Asked whether Gnomon is feature-complete and A+: Claude said the core is complete and features should be frozen. A+ depends on the baseline comparison, the fresh-case test and an honest Copilot comparison, not on features.
+- The professor's "minimum 45" comment (§2).
+- The Copilot Vision research (§3).
+- "Did we add vision pointing?" Yes, in Milestone 3, but it's untested in FL.
+- **Side questions built** (`7f466ac`, decision 97, `research/side-questions.md`): 4 of 4 live, $0.18, 112 tests.
 
-Already fixed from that run (`add8ce7`):
-- A repaired plan restarts by state under a new id. Keeping the step number had put the user past the end of a shorter plan, so it "completed" instantly.
-- A streamed step that fails the checks isn't run.
-- Plans are now logged as `plan_done.json` and `repair_done.json` in the run log.
+**12-04, ~13:40: the user's last message in the old chat:**
+- UI clean-up is needed (§9). Don't build it there.
+- Write this handoff.
+- **The user will test FL Studio extensively today:** "thats the strongest selling point, but excel is so damn fast and smooth already lol".
 
-## 4. How it works (Milestone 2)
+## 5. How it works
 
 **A request:**
-1. Ctrl+Alt+G in Excel, Word or FL opens the **command bar** (`stage/bar.qml`, `Bar` in `stage/stage.py`). It's a separate window, the only focusable part of Gnomon; Enter or Esc hands focus back to the app.
-2. **At hotkey time,** the app's area is screenshotted, including its open menus and dialogs. While the user types, adapters connect and the context is gathered (`brain/context.py`): facts, the adapters' per-request details (sheet cells, document outline), and the accessibility control digest. The fact list, pointing notes and recipe list go in a second cached system block; the request carries values only.
-3. **Enter:** the card shows the request and pulsing dots. `brain/session.py` streams the planner call (`brain/planner.py`, `StepStream` parses each step as it arrives).
-4. **Each step is checked** (`brain/checks.py`) and handed to the engine at once. Step 1 appears at about 1.85 s median.
-5. **The engine** (`engine/engine.py`) runs plans that are still arriving. If the user finishes the last step that has arrived, it waits ("One moment...").
-6. **When the plan is complete:**
-   - check errors → one **repair round**, and the repaired plan restarts by state
-   - kind `recipe` → start that hand-written recipe
-   - kind `question` → choice buttons on the card
-7. **Steps no fact can confirm** (`check: "model"`) are assumed done 0.8 s after the user's last action (`SETTLE_S`), or when they click **Done**. A background **step check** (`brain/verify.py`, Sonnet 5.5 with thinking off, about 1 cent) steps the user back with a hint if it fails.
-8. **A detour** (a change to a watched fact that no step or mistake explains) shows the amber state with **Resume** (same plan) and **Reroute** (a new plan from here; `on_continue("reroute")`). No quiet re-plans (decision 77).
-8b. **Plan-declared reads:** the plan's `reads` go from the engine (`on_reads`) through the app to the Office adapters, which publish `read.<name>` facts while the plan runs (decision 79, `core/reads.py`).
-8c. **Menus:** while `menu.open` is true, no screenshot-checked step is assumed done and the goal isn't checked (decision 78).
-9. **After the last step** (engine mode `checking`, soft dots on the card):
-   - a **look step** hands back to the planner ("Looking at the result");
-   - a fact `goal_when` that holds → Done;
-   - otherwise a screenshot **goal check** (`StepChecker.check_goal`, Sonnet, "Checking...");
-   - not met → "Not quite: one more step", and the planner continues (`PlanSession.continuation`, `App._on_continue`).
-   - Caps per request: 2 goal continuations, 3 looks (`MAX_CONTINUES` in `app.py`).
+1. **Ctrl+Alt+G opens the command bar** (`stage/bar.qml`, `Bar` in `stage/stage.py`), a separate focusable window. Enter submits; Esc cancels. Either way, focus goes back to the app.
+2. **At hotkey time, the app's area is screenshotted,** including its menus and dialogs.
+3. **While the user types, the context is gathered** (`brain/context.py`):
+   - the facts;
+   - the adapters' per-request details: sheet cells including other sheets, errors and charts, or a document outline;
+   - the accessibility control digest;
+   - and, since decision 95, **the follow-up block** (`ctx.earlier`): this window's last 3 requests from the past 15 min.
+   - The instructions and the fact list are two cached system blocks; the request carries values only.
+4. **Enter:** the card shows the request with pulsing dots. `brain/session.py` streams the planner call (`brain/planner.py`), and `StepStream` parses each step as it arrives. Each step is checked (`brain/checks.py`) and handed to the engine at once. Step 1 shows at ~1.85 s median in tests and 1.8–5.5 s live.
+5. **The plan's kind decides what happens:**
+   - `plan`: the steps.
+   - `recipe`: a hand-written YAML recipe.
+   - `question`: choice chips on the card.
+   - **`answer`** (decision 97): a 1–3 sentence reply in a box on the card. A running task keeps running.
+   - A plan that fails the checks gets **one repair round**, and the repaired plan restarts by state.
+6. **Steps no fact can confirm** (`check: "model"`) are assumed done 0.8 s after the user's last action, or on **Done**. A background Sonnet check (`brain/verify.py`, ~0.4 cents) steps the user back with a hint if it's wrong. While `menu.open` is true, such a step is never assumed done (decision 78).
+7. **Plan-declared reads:** `reads` are read-only object-model paths (`core/reads.py`), published as `read.<name>` while the plan runs. Office only.
+8. **A detour** (an unexplained change to a watched fact) turns the card amber with **Resume** and **Reroute**.
+9. **When a `needs` breaks** (a menu closes) after the user changed exactly what the step checks, Gnomon looks instead of stepping back: the step is assumed done and checked by screenshot (decision 93).
+10. **After the last step:**
+    - a look step hands back to the planner;
+    - a `goal_when` that holds means Done;
+    - otherwise a screenshot goal check runs. If the goal isn't met: "Not quite: one more step" and a continuation.
+    - Caps per request: 2 goal continuations, 3 looks (`MAX_CONTINUES`).
 
-**The engine's rules:**
+**Pointing (the locator ladder):**
+1. **Accessibility by name** (~5–40 ms). A hidden target rings its way in (decision 85). A ring from an exact adapter survives one missed lookup (decision 94).
+2. **App geometry:** Excel cells, Word text, FL panels as a soft region.
+3. **Vision** (`brain/vision.py`, `locator/seen.py`):
+   - Haiku, then Sonnet if Haiku is unsure, after a 0.25 s grace.
+   - Cropped to the panel when one is known.
+   - Sure → ring; unsure → soft region. At most 3 asks per step.
+   - Kept boxes with 12×8 pixel fingerprints, look-ahead to the next step, and boxes saved after a confirming hover (`seen.json`).
+   - A hover drops a ring only on clear evidence; FL's hint bar only confirms (decision 92).
+
+**Follow-up memory** (`brain/memory.py`, decision 95):
+- `SessionMemory` keeps episodes: request, outcome, steps done, the before→after fact diff (noise like hover, window title and menus excluded; lists diffed by position) and the selection afterwards.
+- Scoped to the same app and window (hwnd), 15 min, 3 episodes, in memory only.
+- A request sent mid-task closes the running episode, saying at which step.
+- A side question or a clarifying question **reopens the paused task** afterwards (`answered()` and `drop()` → `_resume_paused`).
+- The engine's own records (step, task_done, task_stop) drive it through `follow()`.
+
+**Watchdog** (decision 96):
+- Office adapters beat `_tick` on every loop turn; `BaseAdapter.stalled()` means more than 5 s (`STALL_S`).
+- The app's `_watchdog` thread checks once a second. `_replace` starts a new adapter of the same kind, swaps it in once it's up (with the plan's reads), and drops the old one. At most one try per 20 s (`STALL_RETRY_S`).
+- The task keeps running.
+
+**Side questions** (decision 97):
+- `Outcome.answer` → `App._run_plan` → `engine.post("answer", asked, text)`.
+- The engine's `view()` adds `asked` and `answer`. When idle with an answer, the mode is `answer`.
+- During a task, the answer sits on the step card until the step changes or **Got it** is pressed (`stage.dismissAnswer`).
+- The instructions say "how do I..." still gets a plan.
+- Not streamed: answers take 1–7 s.
+
+**Engine rules** (`engine/engine.py`):
 
 | Rule | Behaviour |
 |---|---|
-| Advance | When the current step's `done_when` is true |
-| Skip ahead | To the highest done step, but only if every earlier `hold` step still holds |
-| Step back | When an earlier `hold` step stops holding for 0.4 s (`GRACE_S`) |
-| Grace for side effects | A hold step that broke less than 0.4 s ago still counts as held, so an action that undoes an earlier step as a side effect still finishes. Example: inserting a chart deselects the data |
-| `needs` | Go back one step if it stops holding |
-| Baselines | Each step snapshots the facts on entry; `changed()` and `grows()` compare against that snapshot |
+| Advance | The current step's `done_when` is true |
+| Skip ahead | To the highest done step, only if every earlier `hold` step still holds |
+| Step back | An earlier `hold` step stops holding for 0.4 s (`GRACE_S`) |
+| Grace | A hold step that broke less than 0.4 s ago still counts as held, so side effects don't undo progress. Example: inserting a chart deselects the data |
+| `needs` | Go back one step if it stops holding (see decision 93) |
+| Baselines | Facts are snapshotted on entering each step; `changed()` and `grows()` compare against them |
 
-**The condition language** (`engine/conditions.py`): a Python subset parsed with `ast`. Nothing is executed.
-- **Names:** dotted fact keys; `k("key with spaces")`; `$param`.
-- **Exact matching:** `contains(list, x)` is **exact** list membership, ignoring case. The user insisted: a loose match would accept "Fruity Delay 1" for a step that says "Fruity Delay 3".
-- **Loose matching:** `contains_text(list, "delay")` is the explicit opt-in.
+**Condition language** (`engine/conditions.py`):
+- A Python subset parsed with `ast`; nothing is executed.
+- **Names:** dotted fact keys, `k("key with spaces")`, `$param`.
+- **Exact matching:** `contains(list, x)` is exact list membership, ignoring case. The user insisted: a loose match would accept "Fruity Delay 1" for "Fruity Delay 3".
+- **Loose matching:** `contains_text()` is the explicit opt-in.
 - **Other functions:** `matches`, `between`, `len`, `lower`, `lookup`, `index_of`, `exists`.
-- **`changed()` and `grows()`:** `changed()` is false while the baseline value was None. Adapters therefore publish known starting values (e.g. `sheet.edits = 0`).
+- **`changed()`** is false while the baseline was None, so adapters publish starting values (e.g. `sheet.edits = 0`).
 
-**Local checks** (`brain/checks.py`). Each finding is an error, a warning or an info note:
-- **Errors** (sent to the repair round):
-  - an unknown fact
-  - a condition that doesn't compile
-  - an unknown param
-  - an FL target without a panel
-  - a bad Excel range
-  - **a momentary step or the last step whose condition is already true before the user acts**
-  - a `goal_when` that's already true
-- **Warnings:** a control name not on screen now (it's often in a tab or menu that opens later).
-- **Info:** a step or the goal will be checked by screenshot; steps after a look step were dropped.
+**Local checks** (`brain/checks.py`):
+- **Errors** (sent to the repair round): an unknown fact or param, a condition that doesn't compile, an FL target without a panel, a bad Excel range, a step or `goal_when` already true before the user acts.
+- **Warnings:** a control name not on screen now.
+- **Info:** a step or the goal will be checked by screenshot.
 
-**Planner instructions** (`brain/prompt.py`):
-- They're cached and contain the answer's JSON schema; the two YAML recipes are included as worked examples.
-- A "Pitfalls" section came from the Codex findings: exact `contains`, `changed()` from None, fact formats, already-true steps, held selections, prerequisites. Live run 1 added: prove typed content with content facts; Excel's Enter moves the selection (`last_edit.*`); formulas with `matches()` plus the value; details are not facts.
-
-## 5. Code map (`gnomon/src/gnomon/`)
+## 6. Code map (`gnomon/src/gnomon/`)
 
 | Path | What |
 |---|---|
-| `app.py` | Wiring. The `APPS`/`STACKS` per app, hotkeys (Ctrl+Alt+G ask, T hand-written tasks, R resume, Q quit), ask/submit/choose/resume, background checks and re-plans, adapter connection |
-| `core/types.py` | `Change`, `Target`, `Location`, `Health`, `KeySpec`, `BaseAdapter` (`publish` diffs; `pointing()` help for the planner; `unsubscribe_all`) |
-| `engine/` | `engine.py` (step machine, partial plans, model-checked steps, verify, after-the-last-step: `_finish`, goal check, look), `conditions.py`, `recipe.py` (YAML → `Recipe`/`Step`; `Step.check`, `Step.look`, `Recipe.partial`, `Recipe.goal`/`goal_check`) |
-| `recipes/` | `excel_chart.yaml`, `fl_reverb.yaml` (the FL recipe now has `select_piano` before `route_piano`, because the project opens with Sampler selected) |
-| `adapters/` | `winwin.py` (foreground app), `uia.py` (accessibility: ribbon tab, menus via popup-window polling, hover, locate by name, `digest()`), `office_excel.py` and `office_word.py` (each: `read_state` in levels by cost, `read_details` per request, pure helpers tested without Office; Word untested live), `fl/script.py` (MIDI link; listens on both ports; registry diagnosis of FL MIDI settings), `fl/mapping.py`, `fl/panels.py` (regions, `menu.open`, `view.shown`) |
-| `locator/` | Ladder: exact adapters → region adapters. **Remembered positions are off** (`USE_MEMORY = False`): in FL they centred on the cursor and looked broken |
-| `stage/` | `overlay.qml` (ring, region glow that turns green on hover, card: step, done, notice, thinking, question, Done button), `bar.qml`, `stage.py` (`Stage`, `Bar`) |
-| `brain/` | `capture.py` (app area with popups when in front, PrintWindow otherwise), `context.py`, `memory.py` (follow-up memory: episodes per window, decision 95), `vision.py` (Haiku → Sonnet pointing), `prompt.py`, `planner.py` (`MODELS`, `PRICES`, ledger, budget, streaming, repair turn, fast→standard fallback on rate limit), `checks.py`, `session.py`, `verify.py` |
-| `lab/` | `recorder.py` (run logs), `replay.py` (Milestone 0 FL replays), `record.py` (record a context), `compare.py` (model comparison; `--requests`), `blind.py` (blind bundle with the key outside the repo; un-blind scores), `measure_office.py` (times the Office reads on hidden instances of its own), `requests.yaml`, `requests_codex.yaml`, `vision_set.py`/`vision_eval.py`/`fl_hover.py` (vision labels and scoring), `followups_check.py` (live follow-up check; `--rescore` needs no key) |
-| `platform/` | `win.py` (Win32 via ctypes; `bring_to_front`), `winevents.py` |
-| `input/rawinput.py` | Raw Input (not hooks) plus `RegisterHotKey` |
+| `app.py` | Wiring: `APPS`/`STACKS` per app; hotkeys (Ctrl+Alt+G ask, T hand-written tasks, R resume, Q quit); submit, choose, resume, stop; background checks; continuations; follow-up memory hooks; `_watchdog` and `_replace`; `BUDGET`, `MAX_CONTINUES`, `STALL_RETRY_S` |
+| `core/types.py` | `Change`, `Target`, `Location`, `Health`, `KeySpec`, `BaseAdapter` (`publish` diffs, `pointing()`, `_tick`/`stalled()`, `STALL_S`) |
+| `core/reads.py` | Plan-declared read paths: parse, validate, read |
+| `engine/` | `engine.py`: the step machine, partial plans, model-checked steps, verify, goal check and look, `on_answer`/`on_dismiss_answer`, `view()`. Also `conditions.py` and `recipe.py` |
+| `recipes/` | `excel_chart.yaml`, `fl_reverb.yaml` |
+| `adapters/` | `winwin.py` (foreground app, generic facts) · `uia.py` (accessibility: ribbon tab, menus, hover, locate, hidden-item way in, `digest()`) · `office_excel.py` and `office_word.py` (levels by cost, `read_details`, reads, heartbeat) · `fl/script.py` (MIDI link, both ports, registry diagnosis) · `fl/mapping.py` · `fl/panels.py` |
+| `locator/` | The ladder, plus `seen.py` (the vision rung, kept boxes, look-ahead, memory) |
+| `stage/` | `overlay.qml` (ring, region glow, card: step, done, notice, thinking, question, answer box, Resume and Reroute, Done, ✕) · `bar.qml` (command bar) · `stage.py` (`Stage`, `Bar`) |
+| `brain/` | `capture.py`, `context.py` (`Context.earlier`, `hwnd`), `memory.py`, `vision.py`, `prompt.py` (schema with kind `answer`, the "Earlier requests" section), `planner.py` (models, prices, ledger, budget, streaming, repair, fast→standard fallback), `checks.py`, `session.py`, `verify.py` |
+| `lab/` | `recorder.py` (run logs), `replay.py`, `record.py`, `compare.py`, `blind.py`, `measure_office.py`, `vision_set.py`/`vision_eval.py`/`fl_hover.py`, **`followups_check.py`** (`--rescore`, `--no-memory`, `--cap`), **`side_questions_check.py`** (`--rescore`). Results: `followups_results/`, `side_questions_results/` |
+| `platform/` | `win.py` (Win32 via ctypes; lazily loaded, so it imports on Linux), `winevents.py` |
+| `input/rawinput.py` | Raw Input plus `RegisterHotKey` |
 
-**Facts by app** (full lists in each adapter's docstring):
-- **Excel:** `selection.range`, `sheet.used_range`, `sheet.charts`, `sheet.chart_types`, `workbook.sheets`, `workbook.saved`, `cell.*` (the active cell: address, formula, value, text), `sheet.last_edit` (an address), `sheet.edits` (a counter), `last_edit.*` (sheet, formula, value, text), `selection.*` formatting (bold, italic, font, size, number format, fill, align; on polls also borders per edge, underline, strikethrough, font colour, vertical alignment, wrap, merged, indent); plus any `read.<name>` the plan declares; plus UIA's `tab.selected`, `menu.open`, `menu.name`. Details per request: cells, errors, charts, tables, names.
-- **Word:** `paragraph.styles`, `paragraph.texts` (first 20), `selection.*` (incl. paragraph number, underline, colour, list), `document.*` (body font, tables, images, page numbers, length, saved, Track Changes). Details per request: outline, tables, header and footer, page setup, pages.
-- **FL:** `view.visible`, `view.focused`, `view.shown`, `mixer.*`, `channel.*` (routes, names, selected), `reverb.param.*`, `plugin.focused`, `hover.label` (the hint bar).
+**Facts by app** (full lists are in each adapter's docstring):
+- **Excel:**
+  - the selection and its formatting (on polls also borders per edge, underline, colours, wrap, merge, indent);
+  - `cell.*`, `sheet.*`, `last_edit.*`, `workbook.*`;
+  - any `read.<name>` the plan declares;
+  - from accessibility: `tab.selected`, `menu.open`, `menu.name`.
+- **Word:** `paragraph.styles` and `paragraph.texts`, `selection.*`, `document.*`.
+- **FL:** `view.*`, `mixer.*`, `channel.*`, `reverb.param.*`, `plugin.focused`, `hover.label` (the hint bar).
+- **Any other app:** `focus.*`, `changed.*` (decision 91).
 
-**Tests:** `gnomon/tests/`, 103 passing (also with the Windows libraries blocked). They include replays of the Milestone 0 FL sessions, the Excel and FL engine, streaming plans, the session with a fake planner, the checks, the goal check and look steps (`test_goal.py`), the new facts and cached block (`test_facts.py`), and reads, Reroute and the menu rule (`test_reads.py`).
+**Tests:** `gnomon/tests/`, **112 pass**, on Windows and with every Windows library blocked (`scratchpad/nowin.py` simulated this; no real Linux run, because Docker wasn't running). New since 12-02:
+- `test_followups.py` (12)
+- `test_watchdog.py` (3)
+- `test_side_questions.py` (6)
+- vision rung tests (the fake `S` in `test_vision_rung.py` needs `lookup` and `want`)
 
-## 6. Model choice and evaluations
+## 7. Model choice and measurements
 
-- **Planner: Claude Opus 5.5 in fast mode** (`opus_fast`: thinking adaptive, effort low, fast mode, server-side refusal fallbacks). Median step 1 about 1.85 s, about $0.05 per plan. The step check runs on Sonnet 5.5 with thinking off.
-- **Claude's own comparison:** `research/m2-model-comparison.md`, with a correction note at the top.
-- **Codex's blind, independent evaluation:** `research/codex-eval/report.md`, with its own rubric and requests.
-  - Opus fast was still best and fastest.
-  - Claude's "24/24" was biased.
-  - It found real Gnomon bugs, all fixed in `22107c2`:
-    - Excel's `B8#1` last-edit format
-    - `changed()` from None
-    - steps already true before the user acts
-    - selections held while later steps change them
-    - the FL recipe routing the selected Sampler
-- **Speed by setting** (median to step 1): Haiku about 2.3–2.5 s but clearly worse plans; Sonnet about 2.8–3.4 s; standard Opus about 3.6–3.7 s; Opus fast about 1.85 s.
+| Use | Model | Numbers |
+|---|---|---|
+| Planner | **Opus 5.5 fast** (adaptive thinking, low effort) | Step 1 median ~1.85 s offline, 0.8–5.5 s live. Plans ~$0.02–0.04 with a warm cache, ~$0.11–0.13 when the instructions changed (cache rewrite) |
+| Step and goal screenshot checks | Sonnet 5.5, thinking off | ~0.4 cents, 2.3–2.9 s |
+| Vision pointing | Haiku 5.5, then Sonnet if unsure | 42 Office targets: 32 pointed, 1 wrong ring (2%), median 1.3 s, ~0.09 cents each (`research/m3-vision-pointing.md`) |
 
-## 7. Environment and gotchas
+- **Model comparison:** Claude's own is `research/m2-model-comparison.md` (with a correction note). Codex's blind evaluation is `research/codex-eval/report.md`: Opus fast was still best and fastest, and Claude's "24/24" scoring was biased. The bugs Codex found were fixed in `22107c2`.
+- **Time to step 1 by model:** Haiku ~2.3–2.5 s (worse plans), Sonnet ~2.8–3.4 s, standard Opus ~3.6 s, Opus fast ~1.85 s.
+- **Live checks by script:**
+  - follow-ups: 5 of 5, $0.255;
+  - side questions: 4 of 4, $0.18.
+  - The no-memory comparison (`followups_check --no-memory`, ~$0.15) hasn't been run; it would be good evidence for the "simpler design" criterion.
 
-- **uv** isn't on PATH in older terminals. Use `C:\Users\mokht\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe\uv.exe`, or `gnomon\.venv\Scripts\python.exe`.
+## 8. Environment and gotchas
+
+- **uv** may not be on PATH. Use `C:\Users\mokht\AppData\Local\Microsoft\WinGet\Packages\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe\uv.exe`, or `gnomon\.venv\Scripts\python.exe`.
   - Ignore the `VIRTUAL_ENV ... does not match` warning; it comes from another course's venv.
 - **Run:** `cd gnomon`, then `uv run python -m gnomon`.
 - **Tests:** `uv run pytest -q`.
-- **Console output:** set `PYTHONIOENCODING=utf-8` when printing contexts.
-- **Line endings:** git has `core.autocrlf=true` and files are often checked out as CRLF. Scripted `str.replace` edits on multi-line text fail silently or break. Use the Edit tool, or normalise `\r\n` in scripts. Watch `\n` escapes inside heredoc Python too; this caused two syntax errors.
-- **Testing the UI without showing it:** `QT_QPA_PLATFORM=offscreen GNOMON_CAPTURE=1`. Nothing is drawn on the user's screen.
-- **Display:** one 1920×1080 screen at 125% (120 dpi). Everything works in physical pixels (DPI-aware; Qt's DPI scaling is off).
+- **Console output:** set `PYTHONIOENCODING=utf-8` when printing contexts or transcripts (cp1252 fails on ✕ and ✅).
+- **Line endings:** CRLF checkouts (`core.autocrlf=true`). Scripted multi-line `str.replace` edits fail silently, and scripted replacements also failed on wrapped lines. **Use the Edit tool.**
+- **Testing the UI without showing it:** `QT_QPA_PLATFORM=offscreen GNOMON_CAPTURE=1`.
+- **Display:** one 1920×1080 screen at 125% (120 dpi). Everything works in physical pixels.
 - **FL Studio:**
-  - The MIDI link runs over loopMIDI: the script's input is `loopMIDI Port` (controller type "Gnomon Probe", port 10), and its output is `Gnomon out` (port 10).
-  - FL keeps re-linking the output `loopMIDI Port` to port 10. Gnomon now listens on both ports, so this no longer needs fixing.
-  - If ports exist but carry no data, restart the Windows MIDI Service (`midisrv`), then loopMIDI (in memory).
+  - **Start order: loopMIDI first, then FL, then Gnomon.** If FL was opened before loopMIDI, save, close and reopen FL.
+  - The script's input is `loopMIDI Port` (controller type "Gnomon Probe", port 10); its output is `Gnomon out`. Gnomon listens on both ports.
+  - Ports listed but carrying no data → restart the Windows MIDI Service (`midisrv`), then loopMIDI (in memory).
   - FL once got stuck on an "ASIO Error" dialog after a display change.
   - The probe script is in `Documents\Image-Line\FL Studio\Settings\Hardware\GnomonProbe\`.
-- **MSI Center** leaks UDP sockets until localhost UDP fails (in memory). It no longer matters, since the link uses MIDI.
-- **Excel** can have a process with no window. `main_window_of` then returns None. The user's has been running since 2026-11-30; never stop it.
-- **Measuring Office reads:** `lab/measure_office.py` uses hidden instances of its own and closes them, even after an error. Stopping an Office process from the shell is blocked by the permission classifier: close a stray hidden instance through its open workbook (running object table) instead.
-- **The crash logger** (`crash.log` in each run folder) fills with `code 0x80010001` entries: Excel's "busy, retry", handled by COM. Harmless; only an `access violation` entry is a real crash.
-- **pywin32 early binding:** `Range.Resize` doesn't behave as in VBA (build ranges from corner cells); `Formula2` works.
-- **Test files:** `gnomon/fixtures/chart_data.xlsx` (Sales A1:B7), `gnomon/fixtures/report.docx` (6 paragraphs, title "Quarterly Sales Report", Aptos), and `Project_4.flp` in FL (both channels play into Master; the Mixer may be shrunk to a bar).
+  - The test project is `Project_4.flp`: both channels play into Master, and the Mixer may be shrunk to a bar.
+  - **On 12-04 at ~13:35, loopMIDI and FL64 were not running.**
+- **MSI Center** leaks UDP sockets (in memory). Irrelevant now that the link uses MIDI.
+- **Excel:**
+  - It can have a windowless process (`main_window_of` returns None).
+  - Stopping Office from the shell is blocked by the permission classifier; close stray hidden instances through their workbook.
+  - The crash logger's `0x80010001` entries are harmless "busy, retry"; only `access violation` is a real crash.
+  - In pywin32, `Range.Resize` differs from VBA (build ranges from corner cells); `Formula2` works.
+- **Test files:** `gnomon/fixtures/chart_data.xlsx` (Sales, A1:B7), `gnomon/fixtures/report.docx`.
 - **Local, git-ignored data:**
-  - run logs `gnomon/runs/`
-  - context recordings with screenshots `gnomon/src/gnomon/lab/contexts/`
-  - comparison runs `lab/compare_runs/` and blind bundles `lab/blind/`
-  - blind keys `%LOCALAPPDATA%\Gnomon\blind_keys\`
+  - `gnomon/runs/`: 13+ runs, ~39 MB, including private request text and cell contents;
+  - `lab/contexts/`, `lab/compare_runs/`, `lab/blind/`;
+  - blind keys in `%LOCALAPPDATA%\Gnomon\blind_keys\`.
+- **Transcripts of earlier sessions** are in `C:\Users\mokht\.claude\projects\c--Users-mokht-Documents-Uni-EECE503P-Gnomon\*.jsonl`. The 12-02 to 12-04 session is `9f5310f6-...jsonl` (16 MB).
 
-## 8. Next steps, in order
+## 9. UI clean-up: the user's request of 12-04, not built yet
 
-1. **Continue the live session** (decisions 77–84 are built, untried live). First re-run the user's border request ("...have the total look like a total"): the plan should split the Borders dropdown and the pick, ring the menu item, and prove the border with `selection.border_*` or a read. Then:
-   - Excel: re-test the user's sum and `#NAME?` cases. Check the plans use `last_edit.*` and a `goal_when`, and that a wrong formula leads to "Not quite" and a continuation.
-   - Word: the adapter's first live use.
-   - FL: also read the Channel Rack's window class, then add a `channel_rack` region to `fl/panels.py` and a target for the recipe's `select_piano` step.
-2. **Watch in the live session:**
-   - the cache: the run log's `plan_done` usage should show `cache_read_input_tokens` covering both system blocks from the second request on
-   - the first-step delay (2.9–4.9 s in live run 1; the per-request details add input tokens), and the adapters' live `read_ms`
-   - whether the goal check's "Checking..." pause feels acceptable, and whether its verdicts are right
-   - whether the bar gets keyboard focus reliably
-   - whether the 0.8 s settle feels right
-   - whether step checks on Sonnet are accurate
-3. **The first-step delay** (excluded from this build run by the user): look at it after the live session.
-4. **Then close Milestone 2** (`MILESTONE2.md` "Progress") and plan Milestone 3 (vision), with a plan file approved by the user before building, as for every milestone so far.
+The user: "we need ui clean ups. for example when i press ctrl alt g, i cant exit it until i type something in. i cant abort a task midway thru. just QOL things and a nicer ui to use and look at." This is **the first thing to build** in the new session (confirm scope with the user first). What the code does today, and the likely fixes:
 
-**Still open from the user:** what the course grades (they'll send it), and whether Gnomon may scroll an app to bring a target into view (default no).
+1. **The command bar can't be dismissed without typing.**
+   - What exists: `bar.qml` handles Esc (`Keys.onEscapePressed: bar.cancel()`), but only while the bar has keyboard focus. Clicking elsewhere or pressing Ctrl+Alt+G again doesn't close it.
+   - The likely cause: the bar doesn't always get keyboard focus. Windows' focus-stealing rules (`requestActivate` + `bring_to_front` in `Bar._open`) mean Esc never reaches it. **Unverified.**
+   - Fixes:
+     - Ctrl+Alt+G toggles the bar closed;
+     - close on losing focus or a click outside;
+     - Esc as a global hotkey registered only while the bar is open;
+     - a visible ✕ on the bar.
+2. **A task can't be aborted midway.**
+   - What exists: the only stop is a 12 px ✕ in the card's header (`overlay.qml`, `closeBtn` → `stage.stop()`). The card is click-through except under the cursor (a 60 Hz hit test). There's no stop hotkey.
+   - Fixes:
+     - a stop hotkey, e.g. Ctrl+Alt+X, or Esc while the card has a task;
+     - a larger, labelled **Stop** on the card;
+     - Ctrl+Alt+G during a task should offer "new request / stop".
+   - Stopping must still close the follow-up episode: `followups.end` for "stopped before the plan arrived", and the engine's `task_stop` otherwise.
+3. **Nicer to use and look at.** These are Claude's suggestions, to agree with the user:
+   - a calmer card: clear hierarchy (step x/n, caption, why);
+   - consistent buttons (Resume, Reroute, Done, Got it, Stop);
+   - smoother transitions;
+   - the answer box streamed or shown faster;
+   - a visible hint for the hotkeys;
+   - clearer states for checking, thinking and amber.
+   - Keep it "premium, ambient", per the user's taste.
 
-## 9. Commit trail (newest first)
+## 10. What's left, in order (as of 12-04 afternoon)
 
-`63494bf` fixes from live run 2: plan-declared reads, Reroute, menu steps split, crash logger (decisions 77–84) · `75a1432` fixes from live run 1: richer Office facts, cached fact list, goal check, look steps (decisions 69–76) · `9502e7c` decisions 71–73 · `add8ce7` live-run fixes · `477e6d5` command bar and app wiring · `a6345a0` engine streaming plans, repair, checks, re-plan · `801500b`/`5cea5dc` contains exact, contains_text · `22107c2` fixes from the Codex evaluation · `632f945`/`a9394e0` blind tools and the Codex prompt · `3a62093` model comparison · `09b7eba` planner pieces and Word adapter · `9b2a8cd` Milestone 1 done, Milestone 2 plan · Milestone 1 fixes `8d4e00f`, `d19e583`, `0178d43` · Milestone 1 build `e2cb804`, `0b46280`, `d0dbbcf` · Milestone 0 `3a9d238` and earlier.
+1. **The UI clean-up (§9)**, kept small and safe: stop and dismiss first, looks second. Test with `QT_QPA_PLATFORM=offscreen`, then live with the user.
+2. **The user's FL testing today**, "the strongest selling point". Before it:
+   - **Check that no game is in front.** Then start loopMIDI, then FL, then Gnomon.
+   - Things to try:
+     - the reverb task and the user's own FL tasks;
+     - side questions ("what does this knob do?");
+     - **watch the vision rings on FL's own controls:** are they right, and how long do they take? This is the first live test of vision in FL.
+   - Optional, ~10–15 min: the hover session, `python -m gnomon.lab.fl_hover`. It gives the first measured pointing score for FL.
+   - Fix what it finds, and record it as a live-run section in `MILESTONE3.md` step 7.
+3. **The tester comparison: the most important evidence.** The user has testers today.
+   - **Protocol (not written yet):**
+     - matched tasks, done two ways: Gnomon, and screenshot-and-chat with the same Claude model;
+     - half the testers start with each way, and the task sets are split so neither way gets the easier half;
+     - measure completion (checked from the app's final state, not judged), time, errors and help needed;
+     - FL suits novices well.
+   - Write a sheet to read to testers and a timing sheet. Report n honestly.
+4. **The fresh-case drill:** ~10 unseen requests across Excel, Word, FL and one unknown app. Fix what breaks. Keep the cases as the held-out set, never used for tuning.
+5. **Evidence documents, written for the grading agent:**
+   - **`EVALUATION.md`:** all 13 criteria → claim, level claimed, evidence path, rerun command, known gap. Linked from the README.
+   - **A trace summary script:** one row per task (request, app, steps, time between steps, model calls, cost, outcome), plus a few **scrubbed** run logs committed.
+   - **A Failure Matrix:** what breaks, how Gnomon notices, what the user sees. Entries ready to use:
+     - FL can't connect (loopMIDI missing);
+     - the Excel freeze and the watchdog;
+     - the Thick Box loop and the look-instead fix;
+     - the hidden Title style;
+     - the bar losing focus.
+   - **A security threat model plus an injection test:** a workbook whose cells tell the plan to delete things. Show that plans are data, reads are read-only paths, and nothing clicks or writes.
+   - **A simpler-design comparison from the logs:** advancing on facts versus a screenshot check every step (time, cost, correctness). Plus `followups_check --no-memory`.
+   - **A README with setup** (Python, uv, the key, loopMIDI for FL), a report, and the Copilot comparison paragraph (§3).
+   - **Update `docs/adapter-interface.md`** for Milestones 2–3 (architecture and API docs are required).
+6. **Demo script and a backup video.** Excel is the fast, safe part; FL is the wow part, if it's reliable. Practise the defense answers: why facts instead of screenshots, why Haiku then Sonnet, why no clicking, and what would change the conclusion.
+7. **Poster last** (the user's call). The format is unknown: ask, or default to A1.
+
+**Optional, if there's time:** stream the answers; raise `GNOMON_BUDGET`; py-spy (needs the user's OK) for the next freeze.
+
+**Future work for the report:**
+- longer-term history and a history screen, plus the tutorial mode;
+- Milestones 4–6: app packs for Blender and AutoCAD, diagnosis ("the piano sounds robotic"), voice;
+- a cheaper planner;
+- scrolling the app to a target (an open question; the default is no);
+- the OCR rung.
+
+## 11. Open questions
+
+- Does thinking make Sonnet's screenshot checks better? Never measured (decision 80).
+- Why Excel's adapter froze on 12-04. Get a py-spy dump next time (needs the user's OK).
+- May Gnomon scroll an app to a target? The default is no.
+- Voice: local or cloud. Deferred.
+- The poster format.
+- Whether the user has M365 Personal or Family, for a side-by-side with Copilot.
+
+## 12. Commit trail (newest first)
+
+- **After the 12-02 handoff:**
+  - `7f466ac` side questions (#97)
+  - `1de1bb3` watchdog (#96)
+  - `3f953fd` follow-up memory (#95)
+  - `4875b21` tests run on any OS
+  - `8fe50d2`, `837169f` live run 4 fixes (#93, #94)
+  - `61616ee` FL hover recorder
+  - `7fae371` handoff
+  - `52010bf`, `27627e6` Milestone 3 (#89–92)
+  - `169207e`, `eda7ace` Milestone 3 plan (#86–88)
+  - `dd9ddcd`, `0a69d94` hidden targets (#85)
+  - `46352b6` live run 3
+- **Before:**
+  - `63494bf` live run 2 fixes (#77–84)
+  - `75a1432` live run 1 fixes (#69–76)
+  - `add8ce7` live-run fixes
+  - `477e6d5` command bar
+  - `a6345a0` streaming, repair, checks
+  - `801500b` `contains`/`contains_text`
+  - `22107c2` Codex fixes
+  - `3a62093` model comparison
+  - `9b2a8cd` Milestone 1 done
+  - Milestone 0 `3a9d238`

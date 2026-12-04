@@ -27,10 +27,11 @@ _ids = itertools.count(1)
 
 @dataclass
 class Outcome:
-    kind: str                              # plan | recipe | question | error
+    kind: str                              # plan | recipe | question | answer | error
     recipe: Recipe | None = None
     question: str = ""
     choices: list[str] = field(default_factory=list)
+    answer: str = ""                       # kind "answer": the reply to the user's side question
     error: str = ""
     repaired: bool = False
     timings_ms: dict[str, float] = field(default_factory=dict)
@@ -77,6 +78,8 @@ class PlanSession:
         if plan["kind"] == "question":
             return Outcome("question", question=plan["question"], choices=plan["choices"][:4],
                            timings_ms=res.timings_ms)
+        if plan["kind"] == "answer":
+            return Outcome("answer", answer=(plan.get("answer") or "").strip(), timings_ms=res.timings_ms)
         if plan["kind"] == "recipe":
             r = self.recipes.get(plan["recipe"])
             if r is None:

@@ -51,7 +51,7 @@ CASES = [
      {"selection.size": 14}, "make it bigger",
      lambda p, c: bool(re.search(r"size\s*(>\s*1[4-9]|>=\s*1[5-9]|>=?\s*[2-9]\d|==\s*(1[5-9]|[2-9]\d))", c))
      and '"B' not in c),
-    ("no_blue", "fill A1 red", ["Select A1"], "interrupted at step 2 of 3 by the next request",
+    ("no_blue", "fill A1 red", ["Select A1"], "mid-task: the follow-up is sent at step 2 of 3",
      {}, "no, blue",
      lambda p, c: "selection.fill" in c and "FF0000" not in c.upper()),
     ("unrelated", "make A1 bold", ["Select A1", "Click Bold"], "finished",
@@ -113,9 +113,9 @@ def main() -> None:
         clock = [0.0]
         m = SessionMemory(clock=lambda: clock[0])
         m.begin("excel", 1, earlier, BASE)
-        m.progress(steps, 3 if outcome.startswith("interrupted") else len(steps))
+        m.progress(steps, 3 if outcome.startswith("mid-task") else len(steps))
         now = {**BASE, **after}
-        if outcome.startswith("interrupted"):
+        if outcome.startswith("mid-task"):
             m.begin("excel", 1, request, now)        # sent mid-task: closes the earlier one
         else:
             m.end(outcome, now)

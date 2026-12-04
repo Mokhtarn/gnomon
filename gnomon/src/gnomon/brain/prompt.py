@@ -27,12 +27,13 @@ _STEP = {"type": "object", "additionalProperties": False,
 # goal_when comes after the steps: it's only needed once the last step is done.
 PLAN_SCHEMA = {
     "type": "object", "additionalProperties": False,
-    "required": ["kind", "question", "choices", "recipe", "title", "params", "watch", "reads", "steps",
+    "required": ["kind", "question", "choices", "answer", "recipe", "title", "params", "watch", "reads", "steps",
                  "goal_when", "mistakes", "recap"],
     "properties": {
-        "kind": {"type": "string", "enum": ["plan", "question", "recipe"]},
+        "kind": {"type": "string", "enum": ["plan", "question", "recipe", "answer"]},
         "question": {"type": "string"},
         "choices": {"type": "array", "items": {"type": "string"}},
+        "answer": {"type": "string"},
         "recipe": {"type": "string"},
         "title": {"type": "string"},
         "params": {"type": "array", "items": {
@@ -64,7 +65,7 @@ def recipe_as_answer(path) -> dict:
                       "done_when": done, "hold": bool(s.get("hold", not ("changed(" in done or "grows(" in done))),
                       "needs": s.get("needs", ""), "mistakes": s.get("mistakes", []),
                       "look": bool(s.get("look", False))})
-    return {"kind": "plan", "question": "", "choices": [], "recipe": "", "title": r["title"],
+    return {"kind": "plan", "question": "", "choices": [], "answer": "", "recipe": "", "title": r["title"],
             "params": [{"name": k, "expr": str(v)} for k, v in (r.get("params") or {}).items()],
             "watch": r.get("watch", []),
             "reads": [{"name": k, "path": str(v)} for k, v in (r.get("reads") or {}).items()],
@@ -96,6 +97,12 @@ leave steps empty. Only when it truly fits.
 track). Put one short question in "question" and 2-4 short answers in "choices". Don't ask \
 about things the screenshot or facts already answer, and don't ask about taste: pick a \
 sensible default instead.
+- kind "answer": the user asked you something instead of asking to do something ("what does \
+VLOOKUP do?", "why absolute references?", "what is this knob for?", "why this step?"). Put a \
+short, plain answer in "answer": 1-3 sentences, 60 words at most, from the screenshot, the \
+facts and the earlier requests; name controls as they appear on screen. A task that is \
+running keeps running. If the question is really a request to be shown how ("how do I add a \
+chart?"), answer with a plan instead.
 Unused fields are empty strings or empty lists.
 
 # Steps
@@ -171,8 +178,10 @@ new request refers to:
 steps (Undo, Ctrl+Z, only when it was the user's last action in the app and one undo covers \
 it), and make goal_when check the before values.
 - "it", "that", "bigger", "darker": the thing the last request changed.
-- A request sent while the previous one was interrupted usually corrects it ("no, blue"): plan \
-to the corrected result from the app as it is now, keeping what's already right.
+- A request sent while the previous one was still running ("the user sent the next request at \
+step k") either corrects it ("no, blue": plan to the corrected result from the app as it is \
+now, keeping what's already right) or asks about it ("why this step?": answer it; the task \
+keeps running).
 The screenshot and facts now are the truth: an earlier change may have been undone since. \
 Don't redo an earlier request unless the new one asks for it, and ignore them when the new \
 request doesn't refer to them.

@@ -53,6 +53,11 @@ A **general-purpose Windows desktop guide**. You type what you want. Gnomon over
 
 ### Latest (2026-12-03, night)
 
+- **2026-12-04: side questions built** (decision 97, `research/side-questions.md`):
+  - "What does SUM do?" gets a short answer on the card, and a running task keeps going.
+  - Live check: 4 of 4, $0.18. 112 tests pass.
+  - The user is testing FL extensively today.
+
 - **2026-12-04, live Excel session:**
   - Excel's facts froze for ~14 minutes while Excel answered a fresh connection at once; Gnomon was restarted.
   - Fixed by decision 96: a watchdog replaces a stuck Office adapter after 5 s.

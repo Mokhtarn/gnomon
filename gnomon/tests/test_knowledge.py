@@ -136,7 +136,7 @@ def test_the_primer_is_switched_by_the_environment(monkeypatch):
 
 
 def test_a_popup_question_gets_the_matches_for_the_question_and_its_task(monkeypatch):
-    from tests.test_ask import app_harness
+    from test_ask import app_harness           # pytest puts this folder on the path
     from gnomon.brain import ask as askmod
     seen = {}
 

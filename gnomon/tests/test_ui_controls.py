@@ -27,7 +27,7 @@ class FakeBar:
 def harness(bar):
     calls = []
     fake = SimpleNamespace(
-        bar=bar, adapters=[],
+        bar=bar, adapters=[], popup=SimpleNamespace(is_open=False, is_active=False), _peek_on=lambda: False,
         ask=lambda: calls.append("ask"),
         stage=SimpleNamespace(call=lambda fn: fn(), owns_cursor=lambda: False),
         _stage_action=lambda action, args: calls.append(action),
@@ -75,3 +75,18 @@ def test_typing_and_clicks_inside_the_open_bar_are_not_the_apps(monkeypatch):
     app.Gnomon._input_action(fake, "key:0x41", 1.1)
     app.Gnomon._input_action(fake, "mouse:left_up", 1.2)
     assert fake.bar.dismissed == [] and calls == []
+
+
+def test_typing_and_clicks_in_the_question_popup_are_not_the_apps(monkeypatch):
+    app = pytest.importorskip("gnomon.app")
+    fake, calls = harness(FakeBar(open_=False))
+    fake.popup = SimpleNamespace(is_open=True, is_active=True, contains=lambda x, y: 0 <= x < 100 and 0 <= y < 100)
+    monkeypatch.setattr(app.win, "cursor", lambda: (50, 50))
+    app.Gnomon._input_action(fake, "key:0x41", 1.0)
+    app.Gnomon._input_action(fake, "mouse:left_down", 1.1)
+    assert calls == []
+    monkeypatch.setattr(app.win, "cursor", lambda: (500, 500))
+    fake.popup.is_active = False                     # the user clicked back into the app
+    app.Gnomon._input_action(fake, "mouse:left_down", 1.2)
+    app.Gnomon._input_action(fake, "key:0x41", 1.3)
+    assert calls == [("input", "mouse:left_down", 1.2), ("input", "key:0x41", 1.3)]

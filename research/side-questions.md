@@ -39,3 +39,47 @@ The user can ask a question instead of a task, such as "what does SUM do?" or "w
 - n = 4, one app, no screenshot. This shows the mechanism works; it does not measure quality.
 - A 7 s answer is slow. Streaming the answer text onto the card would show the first words in about 1–2 s; that's future work.
 - Not yet tried in a live run.
+
+---
+
+# Version 2: the question popup, answered by Sonnet (built 2026-12-04, evening)
+
+Version 1's code was reverted at the user's request (`b93e8c0`); version 2 replaces it. Plan and reasons: `SIDE_QUESTIONS.md`; decisions 99–100 (101, the Opus comparison, is still only proposed). What changed for the user: questions have their own popup (Ctrl+Alt+W, or the **?** on the card) instead of the command bar, and the answer streams in. The command bar is for doing things again: a question typed there goes to the planner, which has no answer kind any more.
+
+## What was built
+
+| Piece | Where |
+|---|---|
+| The call: Sonnet 5.5, thinking off, low effort; cached instructions + the app's fact list; per question the screenshot, live facts, controls, the running plan with the current step, follow-up memory and the popup's last 4 Q&As; plain text streamed; `SHOW:`/`GUIDE:` lines held back while streaming and parsed; ledger tag `[question]`; a cancelled question stops reading the stream | `brain/ask.py` |
+| The popup: its own window, frameless, on top, out of captures; drag by the header, resize from the corner, place and size remembered per app (`%LOCALAPPDATA%\Gnomon\popup.json`); focus only when opened or clicked; Enter sends, Esc gives the keyboard back (closes when empty); never closes by itself; Show me / Guide me / Tell me more under each answer | `stage/popup.py`, `stage/popup.qml` |
+| The card: a **?** button; **Answers (n)** reopens a closed popup | `stage/overlay.qml` |
+| Show me: the named control through the adapters' locate (accessibility, geometry), then vision; a temporary ring with a ping, gone after 4.5 s or the next click | `app.py` `_show_me`, `overlay.qml` |
+| Guide me: the suggested request planned as if typed in the bar | `app.py` `_guide` |
+| Follow-up memory: a popup question is a note on the task running or last finished in that window (no pause and reopen); with no task, a question-only entry | `brain/memory.py` `note()` |
+| Never touches the engine; Stop and closing the popup drop an answer still arriving; typing and clicks in the popup never count as actions in the app | `app.py` |
+
+## Tests (offline)
+
+`tests/test_ask.py` (13): markers hidden even when split across chunks, text streams at once unless the line could still be a marker, plan text, the question's contents, streaming with a fake client (cost, ledger tag, plain text, cache marker), cancelling, memory notes (3 cases), and in the app: an answer never reaches the engine, and a closed popup drops its answer. `tests/test_ui_controls.py`: typing and clicks in the popup aren't the app's. **124 pass.** The popup and card were also rendered offscreen (layout only: the offscreen renderer has no usable fonts).
+
+## Live check (`python -m gnomon.lab.ask_check`)
+
+Conditions: the saved FL and Excel contexts with their screenshots (local only), Sonnet 5.5, 6 cases: 3 FL "why" questions during a hand-written reverb plan, one "Tell me more", 2 Excel. Pass is mechanical: an answer, ≤ 60 words (≤ 200 for more), no markdown, no marker leaked. Quality is for a person to judge: the answers are in the results files.
+
+| Run | Pass | First words shown (median, max) | Cost (total, median per question) | Results |
+|---|---|---|---|---|
+| 1 | 5/6 (Excel `$B$2`: 70 words) | 0.73 s, 1.47 s | $0.040, $0.0067 | `ask_results/20261204-221406.jsonl` |
+| 2 (word limit worded more firmly) | 5/6 (Excel `$B$2`: 62 words) | 1.04 s, 1.26 s | $0.039, $0.0066 | `ask_results/20261204-221436.jsonl` |
+
+- **Against version 1:** first words in about 1 s instead of a full answer after 1–7 s; about 0.7 cents a question instead of about 2 (warm cache) to 11 (cold).
+- **Cache:** the first question writes ~1,400 tokens of instructions and fact list; the next ones read them.
+- **The context earns its keep:** in run 2, "Tell me more" about the piano's mixer track noticed from the facts that the piano was still routed to Master, and said to check the routing before adding the effect.
+- **Show me** named a control in 4 of 6 answers per run (`Slot 1`, `Insert 1`, `Bold`).
+- Rescore without a key: `python -m gnomon.lab.ask_check --rescore`.
+
+## Limits
+
+- n = 6 per run, two apps, one saved screenshot each; not yet used in a live run by the user.
+- The 60-word limit is soft: one Excel answer ran 62–70 words in both runs. Left as is: the popup scrolls.
+- Show me and Guide me are tested offline only; the popup's drag, resize, focus rules and the Show me ring need a live run.
+- Decision 101 (asking on Opus with the plan's cache) is not measured.

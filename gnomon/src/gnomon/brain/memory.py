@@ -11,6 +11,7 @@ Lifecycle (driven by app.py):
   progress(done_captions, total)       the engine moved on (accumulates across re-plans)
   end(outcome, facts)                  finished, stopped, ended with a note, couldn't plan
   drop()                               the planner asked a question: the answer is a new request
+  note(app, window, q, a)              a question asked in the popup: a note on the current or last task
   follow(kind, data, engine)           the engine's step / task_stop / task_done records -> the above
   for_request(app, window)             the text block for the planner
 """
@@ -28,6 +29,8 @@ MAX_KEPT = 10
 MAX_CHANGES = 12
 MAX_STEPS = 10
 MAX_VALUE = 60
+MAX_NOTES = 3               # popup questions kept per episode
+NOTE_CHARS = 160
 # keys that change with the mouse, the window or the plan itself: never "what the task changed"
 NOISE = ("hover.", "window.", "menu.", "tab.", "focus.", "read.", "view.", "plugin.focused",
          "transport.", "excel.busy")
@@ -50,6 +53,7 @@ class Episode:
     changes: list[tuple[str, Any, Any]] = field(default_factory=list)
     anchors: dict[str, Any] = field(default_factory=dict)
     compared: bool = False      # facts at the end were known (not after an app switch)
+    notes: list[tuple[str, str]] = field(default_factory=list)   # popup questions asked meanwhile: (q, a)
 
     @property
     def open(self) -> bool:
@@ -136,6 +140,22 @@ class SessionMemory:
             if self.current is not None:
                 self.episodes.pop()
 
+    def note(self, app: str, window: int, question: str, answer: str) -> None:
+        """A question asked in the popup (decision 100): not an episode of its own (no task paused
+        or reopened), but a note on the task running or last finished in this window, so the next
+        plan knows what was asked. With no task yet, it's kept as a question-only entry."""
+        with self._lock:
+            mine = [e for e in self.episodes if e.app == app and e.window == window]
+            if mine and (mine[-1].open or self.clock() - mine[-1].t_end <= WINDOW_S):
+                mine[-1].notes.append((question, answer))
+                del mine[-1].notes[:-MAX_NOTES]
+                return
+            t = self.clock()
+            self.episodes.append(Episode(app=app, window=window, request=question, t_start=t, before={},
+                                         outcome="a question in the popup, not a task", t_end=t,
+                                         notes=[(question, answer)]))
+            del self.episodes[:-MAX_KEPT]
+
     def follow(self, kind: str, data: dict, engine) -> None:
         """The engine's own records, on its thread: entering step i means steps before i are
         done; task_stop is the user's Stop; task_done ends with or without a note."""
@@ -187,4 +207,11 @@ class SessionMemory:
                 lines.append("   facts it changed: none that the fact list tracks")
             if e.anchors:
                 lines.append("   afterwards: " + "; ".join(f"{k} = {_v(v)}" for k, v in e.anchors.items()))
+            for q, a in e.notes:
+                lines.append(f"   asked in the question popup: {_cut(q)!r} -> answered: {_cut(a)!r}")
         return "\n".join(lines)
+
+
+def _cut(s: str) -> str:
+    s = " ".join((s or "").split())
+    return s if len(s) <= NOTE_CHARS else s[:NOTE_CHARS - 3].rsplit(" ", 1)[0] + "..."

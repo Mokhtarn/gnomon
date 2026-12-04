@@ -38,8 +38,10 @@ QML = Path(__file__).with_name("overlay.qml")
 class Stage(QObject):
     viewChanged = Signal()
     tasksChanged = Signal()
+    extrasChanged = Signal()
     _incoming = Signal(object)
     _incoming_tasks = Signal(object)
+    _incoming_extras = Signal(object)
     _call = Signal(object)
 
     def __init__(self, on_action: Callable[[str, tuple], None], on_frame: Callable[[int, float], None]):
@@ -47,6 +49,10 @@ class Stage(QObject):
         self._on_action, self._on_frame = on_action, on_frame
         self._view: dict = {"mode": "idle"}
         self._tasks: list = []
+        # not the engine's: the question popup's state for the card ({asks, asksOpen}) and
+        # Show me's temporary ring ({peek: [l, t, r, b], peekExact})
+        self._extras: dict = {"asks": 0, "asksOpen": False, "peek": None, "peekExact": True}
+        self._incoming_extras.connect(self._apply_extras, Qt.QueuedConnection)
         self._shown_seq = 0
         self._reported_seq = 0
         self._clickable = False
@@ -93,6 +99,16 @@ class Stage(QObject):
         return self._tasks
 
     tasks = Property("QVariantList", _get_tasks, notify=tasksChanged)
+
+    def _get_extras(self):
+        return self._extras
+
+    extras = Property("QVariantMap", _get_extras, notify=extrasChanged)
+
+    @Slot()
+    def openQuestions(self):
+        """The ? (or "answers (n)") on the card."""
+        self._on_action("questions", ())
 
     def _get_scale(self):
         return self._scale
@@ -144,6 +160,10 @@ class Stage(QObject):
     def set_tasks(self, tasks: list[dict]) -> None:
         self._incoming_tasks.emit(list(tasks))
 
+    def set_extras(self, **kw) -> None:
+        """asks=n, asksOpen=bool, peek=(l, t, r, b) in screen pixels or None, peekExact=bool."""
+        self._incoming_extras.emit(kw)
+
     # ── internals (GUI thread) ─────────────────────────────────────────────
     def _apply(self, view: dict) -> None:
         ox, oy = self.origin.x(), self.origin.y()
@@ -159,6 +179,16 @@ class Stage(QObject):
     def _apply_tasks(self, tasks: list) -> None:
         self._tasks = tasks
         self.tasksChanged.emit()
+
+    def _apply_extras(self, kw: dict) -> None:
+        ex = dict(self._extras)
+        if kw.get("peek"):
+            r, ox, oy = kw["peek"], self.origin.x(), self.origin.y()
+            kw["peek"] = [r[0] - ox, r[1] - oy, r[2] - ox, r[3] - oy]
+        ex.update(kw)
+        self._extras = ex
+        self.extrasChanged.emit()
+        self.win.update()
 
     def _frame(self) -> None:                         # render thread
         seq = self._shown_seq

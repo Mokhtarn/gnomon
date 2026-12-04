@@ -150,6 +150,47 @@ Item {
         function onRingRChanged() { if (!root.ringR) ring.fly = false }
     }
 
+    // ── Show me: a temporary ring from the question popup, not tied to a step ─
+    Item {
+        id: peek
+        objectName: "peek"
+        property var r: stage.extras.peek || null
+        property bool exact: stage.extras.peekExact !== false
+        property bool on: false
+        onRChanged: { if (r) { on = true; peekTimer.restart(); ping.restart() } else on = false }
+        Timer { id: peekTimer; interval: 4500; onTriggered: peek.on = false }
+        visible: opacity > 0.01
+        opacity: (on && r) ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        x: r ? r[0] - 6 * k : 0
+        y: r ? r[1] - 6 * k : 0
+        width: r ? r[2] - r[0] + 12 * k : 0
+        height: r ? r[3] - r[1] + 12 * k : 0
+        Rectangle {
+            anchors.fill: parent
+            radius: peek.exact ? Math.min(height / 2, 11 * k) : 14 * k
+            color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, peek.exact ? 0.06 : 0.08)
+            border.width: 2.5 * k
+            border.color: root.accent
+        }
+        Rectangle {                          // a ping outward, twice, so the eye finds it
+            id: pingRing
+            anchors.centerIn: parent
+            width: parent.width; height: parent.height
+            radius: Math.min(height / 2, 14 * k)
+            color: "transparent"; border.width: 2 * k; border.color: root.accent
+            opacity: 0
+            SequentialAnimation {
+                id: ping
+                loops: 2
+                ParallelAnimation {
+                    NumberAnimation { target: pingRing; property: "scale"; from: 1.0; to: 1.6; duration: 650; easing.type: Easing.OutCubic }
+                    NumberAnimation { target: pingRing; property: "opacity"; from: 0.7; to: 0; duration: 650 }
+                }
+            }
+        }
+    }
+
     // ── amber edge: something changed that the plan didn't expect ──────────
     Item {
         anchors.fill: parent
@@ -242,11 +283,36 @@ Item {
                 Text {
                     anchors.left: dots.visible ? dots.right : parent.left
                     anchors.leftMargin: dots.visible ? 10 * k : 0
-                    anchors.right: closeBtn.left; anchors.rightMargin: 8 * k
+                    anchors.right: askBtn.visible ? askBtn.left : closeBtn.left; anchors.rightMargin: 8 * k
                     anchors.verticalCenter: parent.verticalCenter
                     text: card.picker ? "Gnomon" : (root.v.title || "")
                     color: root.inkDim; font.family: root.face; font.pixelSize: 12 * k
                     elide: Text.ElideRight
+                }
+                // Ask a side question (the question popup, decision 99); "Answers (n)" reopens a
+                // closed popup that has answers in it
+                Rectangle {
+                    id: askBtn
+                    property int n: stage.extras.asks || 0
+                    property bool reopen: n > 0 && !stage.extras.asksOpen
+                    visible: root.mode === "step" || root.mode === "done" || root.mode === "thinking"
+                             || root.mode === "question"
+                    anchors.right: closeBtn.left; anchors.rightMargin: 6 * k
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: reopen ? askText.implicitWidth + 16 * k : 22 * k
+                    height: 22 * k; radius: 11 * k
+                    color: askArea.containsMouse ? "#34343C" : "#2A2A31"
+                    border.width: 1; border.color: root.cardLine
+                    Behavior on color { ColorAnimation { duration: 120 } }
+                    Text {
+                        id: askText
+                        anchors.centerIn: parent
+                        text: askBtn.reopen ? "Answers (" + askBtn.n + ")" : "?"
+                        color: askArea.containsMouse ? root.ink : root.inkDim
+                        font.family: root.face; font.pixelSize: 12 * k; font.weight: Font.DemiBold
+                    }
+                    MouseArea { id: askArea; anchors.fill: parent; anchors.margins: -3 * k; hoverEnabled: true
+                                onClicked: stage.openQuestions() }
                 }
                 // Stop while something is running (a task, or the planner thinking or asking);
                 // a plain ✕ on cards that are only shown (done, notice, answer, picker).

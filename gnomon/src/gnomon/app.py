@@ -1,6 +1,8 @@
 """Gnomon, Milestone 2: type what you want, the model plans it, the engine guides you.
 
   Ctrl+Alt+G   command bar: type a request for the app you're in (Excel, Word, FL Studio)
+  Ctrl+Alt+W   the question popup: ask why, what, why not (answered by Sonnet, streamed)
+  Ctrl+Alt+X   stop the task
   Ctrl+Alt+T   the hand-written tasks (Milestone 1)
   Ctrl+Alt+R   resume the same plan after a detour (the card's Reroute asks for a new plan)
   Ctrl+Alt+Q   quit
@@ -33,16 +35,18 @@ from gnomon.adapters.office_excel import ExcelAdapter  # noqa: E402
 from gnomon.adapters.office_word import WordAdapter  # noqa: E402
 from gnomon.adapters.uia import UiaAdapter  # noqa: E402
 from gnomon.adapters.winwin import WindowsAdapter  # noqa: E402
+from gnomon.brain.ask import Turn  # noqa: E402
 from gnomon.brain.capture import capture  # noqa: E402
 from gnomon.brain.context import Context, gather  # noqa: E402
 from gnomon.brain.memory import SessionMemory  # noqa: E402
-from gnomon.core.types import AppInfo, Change, app_key, now  # noqa: E402
+from gnomon.core.types import AppInfo, Change, Target, app_key, now  # noqa: E402
 from gnomon.engine.engine import Engine  # noqa: E402
 from gnomon.engine.recipe import load_all  # noqa: E402
 from gnomon.input.rawinput import Input  # noqa: E402
 from gnomon.lab.recorder import Recorder  # noqa: E402
 from gnomon.locator.locator import Locator  # noqa: E402
 from gnomon.locator.memory import Memory  # noqa: E402
+from gnomon.stage.popup import Popup  # noqa: E402
 from gnomon.stage.stage import Bar, Stage  # noqa: E402
 
 APPS = {"excel": ("Excel", ("EXCEL.EXE",)), "word": ("Word", ("WINWORD.EXE",)),
@@ -53,8 +57,8 @@ STACKS = {"excel": [WindowsAdapter, ExcelAdapter, UiaAdapter],
 GENERIC_STACK = [WindowsAdapter, UiaAdapter]     # any other app: accessibility + vision (Milestone 3)
 NOT_APPS = {"explorer", "code", "windowsterminal", "cmd", "powershell", "searchhost", "shellexperiencehost",
             "startmenuexperiencehost", "lockapp", "textinputhost"}   # the desktop, shells, Gnomon's own editor
-HOTKEYS = {"ask": "ctrl+alt+g", "stop": "ctrl+alt+x", "picker": "ctrl+alt+t", "resume": "ctrl+alt+r",
-           "quit": "ctrl+alt+q"}
+HOTKEYS = {"ask": "ctrl+alt+g", "why": "ctrl+alt+w", "stop": "ctrl+alt+x", "picker": "ctrl+alt+t",
+           "resume": "ctrl+alt+r", "quit": "ctrl+alt+q"}
 BAR_ESC = "esc"                # registered only while the command bar is open, so it works without focus
 # Stop planning once total recorded API spend reaches this (the prepaid credit); raise it after a top-up.
 BUDGET = float(os.environ.get("GNOMON_BUDGET", "9.6"))       # ledger $3.80 + $5.87 left (2026-12-03)
@@ -82,6 +86,13 @@ class Gnomon:
         self.stop_event = threading.Event()
         self.stage = Stage(on_action=self._stage_action, on_frame=lambda s, t: self.engine.post("frame", s, t))
         self.bar = Bar(self._stage_action, self.stage._scale)
+        self.popup = Popup(self._popup_action, self.stage._scale)
+        self.popup.on_shown = lambda shown: self.stage.set_extras(asksOpen=shown)
+        self.asker = None                             # Sonnet, for the popup's questions
+        self._vision = None                           # the vision cascade's find, for Show me
+        self._turns: list[Turn] = []                  # the popup's thread this session
+        self._q_seq = 0
+        self._q_app: tuple[str, int] | None = None    # the app the popup asks about: (key, window)
         self.engine = Engine(self.stage, record=self._record)
         self.engine.on_assumed = self._on_assumed
         self.engine.on_goal_check = self._on_goal_check
@@ -116,7 +127,7 @@ class Gnomon:
         self.bar.on_shown = lambda shown: self.input.set_temporary("bar_esc", BAR_ESC, shown)
         if self.input.failed_hotkeys:
             print("could not register hotkeys:", self.input.failed_hotkeys)
-        print(f"Gnomon ready. {HOTKEYS['ask']}: ask, {HOTKEYS['stop']}: stop the task, "
+        print(f"Gnomon ready. {HOTKEYS['ask']}: ask, {HOTKEYS['why']}: questions, {HOTKEYS['stop']}: stop the task, "
               f"{HOTKEYS['picker']}: hand-written tasks. Run log: {self.rec.dir}")
 
     def _load_brain(self) -> None:
@@ -128,7 +139,10 @@ class Gnomon:
             self.checker = StepChecker(budget=BUDGET)
             self.session = PlanSession(self.planner, self.recipes, self._to_engine, self._record)
             from gnomon.brain.vision import Cascade
-            self.locator.set_vision(Cascade(budget=BUDGET).find, log=self._record)
+            self._vision = Cascade(budget=BUDGET).find
+            self.locator.set_vision(self._vision, log=self._record)
+            from gnomon.brain.ask import Asker
+            self.asker = Asker(budget=BUDGET)
         except Exception as e:
             self._brain_error = str(e)
             self._record("brain_error", error=repr(e))
@@ -141,6 +155,13 @@ class Gnomon:
             self.bar.dismiss(refocus=False)           # a click outside closes it; the click is the app's
         if self.stage.owns_cursor():
             return                                    # clicking the card: not the app
+        if self.popup.is_open:
+            if kind.startswith("key:") and self.popup.is_active:
+                return                                # typing a question: not the app
+            if kind.startswith("mouse:") and self.popup.contains(*win.cursor()):
+                return                                # clicking in the popup: not the app
+        if self._peek_on() and kind.startswith("mouse:") and kind.endswith("_down"):
+            self.stage.set_extras(peek=None)          # Show me's ring goes on the next click
         self.engine.post("input", kind, t)
         for a in self.adapters:
             a.user_acted(kind, t)
@@ -157,6 +178,10 @@ class Gnomon:
                 self.ask()
         elif name == "bar_esc":
             self.bar.dismiss()
+        elif name == "why":
+            if self.bar.is_open:
+                self.bar.dismiss(refocus=False)
+            self.open_questions()
         elif name == "stop":                          # stop the task (or the planning) from anywhere
             if self.bar.is_open:
                 self.bar.dismiss()
@@ -181,7 +206,10 @@ class Gnomon:
             self.resume()
         elif action == "reroute":
             self.engine.post("reroute")
+        elif action == "questions":
+            self.open_questions()
         elif action == "stop":
+            self._drop_question()                     # a popup answer still arriving is dropped too
             self._ask_seq += 1                        # drop any answer still on its way
             cur = self.followups.current
             if cur is not None and not cur.total:     # stopped before any step: no task_stop follows
@@ -194,22 +222,34 @@ class Gnomon:
         self.stage.show({"mode": "notice", "seq": 0, "caption": caption, "why": why, "title": "Gnomon"})
 
     # ── asking ─────────────────────────────────────────────────────────────
-    def ask(self) -> None:
-        """Ctrl+Alt+G: open the bar over the app you're in. While you type, Gnomon connects to the
-        app and gathers what the planner will see. The screenshot is taken now, while the app is
-        still in front (its open menus included); the bar never appears in captures."""
+    def _target_app(self, hint: str) -> tuple[int, str] | None:
+        """The app the user is in (the window, its key); else the one Gnomon is attached to (the
+        bar or popup is in front). None, with a notice, when there's no app to help with."""
         fg = win.root_of(win.foreground())
         if not fg or win.pid_of(fg) == win.OWN_PID:
             fg = self.app.hwnd if self.app else 0
         key = app_key(win.exe_of(fg)) if fg else ""
         if not key or key in NOT_APPS or key == "gnomon":
-            self.notice("Click into the app you want help with first",
-                        "Then press Ctrl+Alt+G and type what you want to do.")
+            self.notice("Click into the app you want help with first", hint)
+            return None
+        return fg, key
+
+    def ask(self) -> None:
+        """Ctrl+Alt+G: open the bar over the app you're in. While you type, Gnomon connects to the
+        app and gathers what the planner will see. The screenshot is taken now, while the app is
+        still in front (its open menus included); the bar never appears in captures."""
+        got = self._target_app("Then press Ctrl+Alt+G and type what you want to do.")
+        if got is None:
             return
+        fg, key = got
         label = self._app_label(key, fg)
         self._ask_seq += 1
+        self._ctx = self._prepare(fg, key)
+        self.bar.open(f"What do you want to do in {label}?", fg)
+
+    def _prepare(self, fg: int, key: str) -> Future:
+        """Connect to the app and gather the planner's context, in the background."""
         fut: Future = Future()
-        self._ctx = fut
 
         def prepare():
             try:
@@ -227,7 +267,150 @@ class Gnomon:
                 fut.set_exception(e)
 
         threading.Thread(target=prepare, name="prepare", daemon=True).start()
-        self.bar.open(f"What do you want to do in {label}?", fg)
+        return fut
+
+    # ── side questions: the popup (decisions 99-100, SIDE_QUESTIONS.md) ────
+    def open_questions(self) -> None:
+        """Ctrl+Alt+W or the card's ?: open the popup with focus. Pressed again while it has
+        focus, it closes."""
+        if self.popup.is_active:
+            self.popup.dismiss_async()
+            return
+        got = self._target_app("Then press Ctrl+Alt+W and ask your question.")
+        if got is None:
+            return
+        fg, key = got
+        label = self._app_label(key, fg)
+        self._q_app = (key, fg)
+        threading.Thread(target=self._connect, args=(key, fg), name="connect", daemon=True).start()
+        self.popup.open(key, fg, f"Questions about {label}", focus=True)
+
+    def _popup_action(self, action: str, args: tuple) -> None:
+        if action == "q_send":
+            self._ask_question(args[0])
+        elif action == "q_more" and 0 <= args[0] < len(self._turns):
+            self._ask_question(self._turns[args[0]].q, more=True)
+        elif action == "q_show" and 0 <= args[0] < len(self._turns):
+            threading.Thread(target=self._show_me, args=(args[0],), name="show-me", daemon=True).start()
+        elif action == "q_guide" and 0 <= args[0] < len(self._turns) and self._turns[args[0]].guide:
+            self._guide(self._turns[args[0]].guide)
+        elif action == "q_close":
+            self._drop_question()
+
+    def _peek_on(self) -> bool:
+        return bool(getattr(self.stage, "_extras", {}).get("peek"))
+
+    def _drop_question(self) -> None:
+        """Closing the popup or Stop: anything still arriving is dropped."""
+        self._q_seq += 1
+        self.popup.set_live({})
+
+    def _plan_snapshot(self) -> dict | None:
+        """The plan the user is following, for the question: request, steps, where they are."""
+        e = self.engine
+        r = e.recipe
+        if r is None or e.mode == "idle":
+            return None
+        try:
+            steps = [(e.fmt(s.caption), e.fmt(s.why or "")) for s in r.steps]
+        except Exception:
+            return None
+        return {"request": self._request or r.title, "steps": steps, "at": e.pos, "state": e.mode}
+
+    def _ask_question(self, text: str, more: bool = False) -> None:
+        self._q_seq += 1
+        seq = self._q_seq
+        turn = Turn(q=text, more=more)
+        live = {"q": text, "a": "", "more": more}
+        self.popup.set_live(dict(live))
+        self._record("question", q=text, more=more)
+
+        def work():
+            try:
+                if self.asker is None:
+                    raise RuntimeError(self._brain_error or "Still starting; try again in a moment.")
+                key, hwnd = self._q_app
+                if not self._connect(key, hwnd):
+                    raise RuntimeError(f"Can't connect to {self._app_label(key, hwnd)}.")
+                shot = capture(hwnd, in_front=True)   # the popup is kept out of captures
+                ctx = gather(key, hwnd, win.title_of(hwnd), self.adapters, dict(self.engine.state),
+                             self._recipes_for(key), shot=shot)
+                ctx.earlier = self.followups.for_request(key, hwnd)
+
+                def on_text(piece: str) -> None:
+                    live["a"] += piece
+                    if seq == self._q_seq:
+                        self.popup.set_live(dict(live))
+
+                ans = self.asker.ask(ctx, text, self._plan_snapshot(), list(self._turns), more,
+                                     on_text=on_text, cancelled=lambda: seq != self._q_seq)
+                self._record("answer", q=text, more=more, chars=len(ans.text), show=ans.show, guide=ans.guide,
+                             cost=ans.cost, usage=ans.usage, timings=ans.timings_ms, error=ans.error,
+                             cancelled=ans.cancelled, gather_ms=ctx.gather_ms)
+                if seq != self._q_seq:
+                    return                            # closed or stopped meanwhile
+                turn.a, turn.show, turn.guide = ans.text, ans.show, ans.guide
+                if ans.error and not ans.text:
+                    turn.error = "Couldn't answer that: " + ans.error[:160]
+                if ans.text:
+                    self.followups.note(key, hwnd, text, ans.text)
+            except Exception as e:
+                self._record("answer_error", error=traceback.format_exc())
+                if seq != self._q_seq:
+                    return
+                turn.error = f"Couldn't answer that: {e}"[:200]
+            turn.done = True
+            self._turns.append(turn)
+            self.popup.set_turns([t.__dict__ for t in self._turns])
+            self.popup.set_live({})
+            self.stage.set_extras(asks=len(self._turns))
+
+        threading.Thread(target=work, name="question", daemon=True).start()
+
+    def _show_me(self, index: int) -> None:
+        """Show me: ring the control the answer named, for a few seconds, through the usual
+        ladder: the app's own adapters (accessibility, geometry), then vision."""
+        turn = self._turns[index]
+        label = turn.show
+        t0 = time.perf_counter()
+        target = Target(label=label)
+        loc = None
+        for a in sorted((a for a in self.adapters if a.capabilities.locate != "none"),
+                        key=lambda a: a.capabilities.locate_ms):
+            try:
+                got = a.locate(target)
+            except Exception:
+                got = None
+            if got is not None and (loc is None or (got.precision == "exact" and loc.precision != "exact")):
+                loc = got
+            if loc is not None and loc.precision == "exact":
+                break
+        rect, exact, source = (loc.rect, loc.precision == "exact", loc.source) if loc else (None, False, "")
+        if rect is None and self._vision is not None and self._q_app:
+            from gnomon.brain.capture import grab
+            g = grab(self._q_app[1], in_front=True)
+            if g is not None:
+                img, area, _ = g
+                hit = self._vision(img, label)
+                if hit.box is not None:
+                    b = hit.box
+                    rect, exact, source = (b[0] + area[0], b[1] + area[1], b[2] + area[0], b[3] + area[1]), hit.sure, "vision"
+        self._record("show_me", label=label, found=rect is not None, source=source,
+                     ms=round((time.perf_counter() - t0) * 1000))
+        if rect is None:
+            turn.note = f"Couldn't find “{label}” on screen right now."
+            self.popup.set_turns([t.__dict__ for t in self._turns])
+            return
+        self.stage.set_extras(peek=list(rect), peekExact=exact)
+
+    def _guide(self, text: str) -> None:
+        """Guide me: plan the suggested request, as if it were typed in the bar."""
+        if not self._q_app:
+            return
+        key, hwnd = self._q_app
+        self._ask_seq += 1
+        self._ctx = self._prepare(hwnd, key)
+        self.submit(text, self._ctx)
 
     def _recipes_for(self, key: str) -> list[dict]:
         # the same list on every request: it's part of the cached fact-list block

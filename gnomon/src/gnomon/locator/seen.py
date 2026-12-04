@@ -6,6 +6,12 @@ between steps:
 - **Answers are kept** with a pixel fingerprint of the box (a 12x8 grey thumbnail). A kept box
   stays valid while the window keeps its size and the pixels under the box still match, which
   costs one tiny screen grab every RECHECK_S. Only what really changed is looked for again.
+- **Anchored to their panel** (live, 2026-12-05): a box found inside a panel (FL's FLEX window,
+  the Mixer's slots) is kept relative to that panel, not the app's main window, because FL's
+  plugin windows float: a box kept against the main window drew an off-target ring after FLEX
+  was moved. The panel must be on screen at the same size; else there is no ring.
+- **A sure "not there" from vision wins** over a kept or remembered box.
+- **The current target never waits behind look-ahead:** each has its own worker.
 - **Look-ahead:** the locator asks for the next step's target while you do this one.
 - **Remembered:** a box you confirmed (your mouse on it, and the app naming it the same: the
   accessibility name or FL's hint bar) is saved to disk, so the same task later needs no vision.
@@ -60,14 +66,15 @@ def eligible(t: Target) -> bool:
 
 @dataclass
 class Seen:
-    rel: tuple[int, int, int, int]        # box relative to the app window's top-left (screen pixels)
-    win_size: tuple[int, int]
+    rel: tuple[int, int, int, int]        # box relative to its anchor's top-left (screen pixels)
+    win_size: tuple[int, int]             # the anchor's size: the panel's, or the app window's
     sig: list[int]
     sure: bool
     t: float = 0.0
     checked: float = 0.0
     confirmed: bool = False
     source: str = "vision"
+    anchor: str = "window"                # "panel": the target's region (FL panel); "window": the app
 
 
 @dataclass
@@ -87,7 +94,8 @@ class SeenBoxes:
         self.find, self.wake, self.path, self.log = find, wake, path, log or (lambda *a, **k: None)
         self.seen: dict[str, Seen] = {}
         self._lock = threading.Lock()
-        self._jobs: queue.PriorityQueue = queue.PriorityQueue()
+        self._jobs: queue.PriorityQueue = queue.PriorityQueue()       # the current step's target
+        self._ahead_jobs: queue.PriorityQueue = queue.PriorityQueue() # look-ahead: its own worker
         self._inflight: set[str] = set()
         self._tries: dict[tuple[int, str], int] = {}
         self._rejected: set[tuple[int, str]] = set()
@@ -95,19 +103,29 @@ class SeenBoxes:
         self._n = 0
         self._sct = None                                    # mss, created on the locator thread
         self._load()
-        threading.Thread(target=self._work, name="vision", daemon=True).start()
+        threading.Thread(target=self._work, args=(self._jobs,), name="vision", daemon=True).start()
+        threading.Thread(target=self._work, args=(self._ahead_jobs,), name="vision-ahead", daemon=True).start()
 
     # ── called from the locator thread ─────────────────────────────────────
-    def lookup(self, app: AppInfo, t: Target, seq: int) -> Location | None:
-        """A kept box for this target, if it is still valid now."""
+    def lookup(self, app: AppInfo, t: Target, seq: int, region: tuple | None = None) -> Location | None:
+        """A kept box for this target, if it is still valid now. region: where the target's panel
+        is now (the region adapters' answer), for boxes anchored to a panel."""
         k = key_of(app, t)
         with self._lock:
             s = self.seen.get(k)
         if s is None or (seq, k) in self._rejected:
             return None
-        wr = win.rect_of(app.hwnd)
-        if (wr[2] - wr[0], wr[3] - wr[1]) != tuple(s.win_size):
-            self._drop(k, "window resized")
+        if s.anchor == "panel":
+            if region is None:
+                return None                                 # the panel isn't open: nothing to ring
+            wr = tuple(region)
+        else:
+            wr = win.rect_of(app.hwnd)
+        if abs((wr[2] - wr[0]) - s.win_size[0]) > 2 or abs((wr[3] - wr[1]) - s.win_size[1]) > 2:
+            if s.confirmed:
+                self._stale.add(k)                          # remembered: keep it for when the layout returns
+            else:
+                self._drop(k, "panel or window resized")
             return None
         rect = (wr[0] + s.rel[0], wr[1] + s.rel[1], wr[0] + s.rel[2], wr[1] + s.rel[3])
         if not win.on_screen(rect):
@@ -143,7 +161,7 @@ class SeenBoxes:
             self._tries[(seq, k)] = n + 1
             self._inflight.add(k)
             self._n += 1
-        self._jobs.put((0 if current else 1, self._n, _Job(seq, k, t, region, current, app)))
+        (self._jobs if current else self._ahead_jobs).put((0, self._n, _Job(seq, k, t, region, current, app)))
 
     def reject(self, app: AppInfo, t: Target, seq: int) -> None:
         k = key_of(app, t)
@@ -161,9 +179,9 @@ class SeenBoxes:
         self._save()
 
     # ── worker ─────────────────────────────────────────────────────────────
-    def _work(self) -> None:
+    def _work(self, jobs: queue.PriorityQueue) -> None:
         while True:
-            _, _, job = self._jobs.get()
+            _, _, job = jobs.get()
             try:
                 self._run(job)
             except Exception as e:                           # never take the locator down
@@ -194,16 +212,19 @@ class SeenBoxes:
                  ms=hit.ms, cost=hit.cost, wait_ms=round((time.perf_counter() - job.queued) * 1000 - hit.ms),
                  error=hit.error)
         if hit.box is None:
+            if hit.sure and hit.error is None:
+                self._drop(job.key, "vision says it isn't there", forget=True)
             return
         b = hit.box
         screen = (b[0] + crop[0] + area[0], b[1] + crop[1] + area[1], b[2] + crop[0] + area[0], b[3] + crop[1] + area[1])
         if screen[2] - screen[0] < 3 or screen[3] - screen[1] < 3:
             return
         sig = signature(img.crop((screen[0] - area[0], screen[1] - area[1], screen[2] - area[0], screen[3] - area[1])))
-        wr = win.rect_of(app.hwnd)
+        # anchored to the panel it was found in (it moves with it), else to the app window
+        wr, anchor = (tuple(job.region), "panel") if job.region else (win.rect_of(app.hwnd), "window")
         s = Seen(rel=(screen[0] - wr[0], screen[1] - wr[1], screen[2] - wr[0], screen[3] - wr[1]),
                  win_size=(wr[2] - wr[0], wr[3] - wr[1]), sig=sig, sure=hit.sure,
-                 t=time.perf_counter(), checked=time.perf_counter())
+                 t=time.perf_counter(), checked=time.perf_counter(), anchor=anchor)
         with self._lock:
             self.seen[job.key] = s
         self._stale.discard(job.key)
@@ -232,6 +253,8 @@ class SeenBoxes:
             return
         try:
             for k, d in json.loads(self.path.read_text(encoding="utf-8")).items():
+                if "anchor" not in d:
+                    continue                    # saved before anchoring (2026-12-05): may be misplaced
                 self.seen[k] = Seen(**{**d, "rel": tuple(d["rel"]), "win_size": tuple(d["win_size"]), "checked": 0.0})
         except (OSError, ValueError, TypeError, KeyError):
             pass

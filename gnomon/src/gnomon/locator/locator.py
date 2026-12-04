@@ -149,7 +149,7 @@ class Locator:
             if ring is None and USE_MEMORY:
                 ring = self.memory.recall(app, target.label)
             if ring is None and seen is not None and eligible(target):
-                loc = seen.lookup(app, target, seq)
+                loc = seen.lookup(app, target, seq, region.rect if region else None)
                 if loc is None:
                     if time.perf_counter() - self._req_t >= GRACE_S:     # else the next tick (0.12 s) asks
                         seen.want(app, seq, target, region.rect if region else None, current=True)
@@ -183,7 +183,9 @@ class Locator:
                 return                                      # found without vision: nothing to do
             if loc is not None and region is None:
                 region = loc.rect
-        if seen.lookup(app, ahead, seq + 1) is None:
+        if region is None and (ahead.within or "") not in ("", "ribbon", "menu"):
+            return                                          # its panel isn't open yet: nothing to see
+        if seen.lookup(app, ahead, seq + 1, region) is None:
             seen.want(app, seq + 1, ahead, region, current=False)
 
 

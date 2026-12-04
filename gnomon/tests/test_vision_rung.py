@@ -130,3 +130,49 @@ def test_hover_only_drops_a_vision_ring_on_clear_evidence(monkeypatch):
     assert dropped == []
     loc.hovered(T, "Undo", False, (100, 100, 140, 120))                 # a different control
     assert dropped == ["Slot 3"]
+
+
+# ── anchored to the panel (live, 2026-12-05: a FLEX box kept against FL's main window was
+#    drawn off target after the FLEX window moved) ──────────────────────────
+def test_a_box_found_in_a_panel_moves_with_the_panel(monkeypatch):
+    sig = [10] * 96
+    sb = boxes(monkeypatch, screen_sig=sig)
+    sb.seen[key_of(APP, T)] = Seen(rel=(10, 20, 60, 40), win_size=(400, 300), sig=sig, sure=True, anchor="panel")
+    assert sb.lookup(APP, T, 1, region=(500, 100, 900, 400)).rect == (510, 120, 560, 140)
+    assert sb.lookup(APP, T, 1, region=(200, 50, 600, 350)).rect == (210, 70, 260, 90)   # dragged
+    assert sb.lookup(APP, T, 1, region=None) is None                                      # closed
+
+
+def test_a_sure_not_found_clears_a_remembered_box(monkeypatch, tmp_path):
+    from gnomon.locator.seen import _Job
+    sb = boxes(monkeypatch)
+    sb.path = tmp_path / "seen.json"
+    k = key_of(APP, T)
+    sb.seen[k] = Seen(rel=(10, 20, 60, 40), win_size=(800, 600), sig=[10] * 96, sure=True, confirmed=True)
+    sb.find = lambda *a, **kw: Hit(None, sure=True)
+    monkeypatch.setattr(seen_mod.win, "pid_of", lambda h: APP.pid)
+    monkeypatch.setattr(seen_mod.win, "foreground", lambda: 1)
+    import gnomon.brain.capture as cap
+    monkeypatch.setattr(cap, "grab", lambda *a, **kw: (Image.new("RGB", (800, 600)), (100, 100, 900, 700), 1.0))
+    sb._run(_Job(1, k, T, None, True, APP))
+    assert k not in sb.seen
+
+
+def test_look_ahead_has_its_own_queue_so_the_current_target_never_waits(monkeypatch):
+    sb = boxes(monkeypatch)
+    sb.find = lambda *a, **k: Hit(None)
+    now, ahead = [], []
+    monkeypatch.setattr(sb._jobs, "put", now.append)
+    monkeypatch.setattr(sb._ahead_jobs, "put", ahead.append)
+    sb.want(APP, 1, Target(label="Next", role="button", within="mixer"), None, current=False)
+    sb.want(APP, 1, T, None, current=True)
+    assert len(now) == 1 and len(ahead) == 1
+
+
+def test_boxes_saved_before_anchoring_are_not_loaded(tmp_path):
+    import json
+    p = tmp_path / "seen.json"
+    p.write_text(json.dumps({"fl|general midi library|list_item|plugin:FLEX": {
+        "rel": [431, 223, 600, 245], "win_size": [1874, 981], "sig": [36] * 96, "sure": True, "t": 1.0,
+        "checked": 1.0, "confirmed": True, "source": "vision"}}), encoding="utf-8")
+    assert SeenBoxes(find=None, wake=lambda: None, path=p).seen == {}

@@ -1,0 +1,4 @@
+arm     n  errors  warnings  explore(taste)  explore(other)  named  not_installed  steps  cost
+index   8       0         1  3/4              0/4                 26              0     28  $0.310
+primer  8       0         0  4/4              0/4                 31              0     29  $0.252
+none    8       1         0  2/4              0/4                  9              0     29  $0.194

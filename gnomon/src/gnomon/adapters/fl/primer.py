@@ -1,14 +1,14 @@
 """A hand-written FL Studio primer for the planner (decision 105): how stock FL works, its
 terms, and where things are. Stable text, so it rides in the cached block.
 
-Off by default until the A/B test shows it helps (research/fl-knowledge.md). GNOMON_FL_PRIMER
+On by default since the A/B test (research/fl-knowledge.md, decision 107). GNOMON_FL_PRIMER
 switches it: "1" on, "0" off (the lab sets it per arm).
 """
 from __future__ import annotations
 
 import os
 
-DEFAULT_ON = False
+DEFAULT_ON = True                  # on since the A/B of 2026-12-05 (decision 107)
 
 PRIMER = """\
 Windows: the Channel Rack (F6) holds the instruments and samples, one row (channel) each. The \

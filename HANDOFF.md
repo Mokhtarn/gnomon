@@ -302,9 +302,9 @@ A **general-purpose Windows desktop guide.**
 | `app.py` | Wiring: `APPS`/`STACKS` per app; hotkeys (Ctrl+Alt+G ask, T hand-written tasks, R resume, Q quit); submit, choose, resume, stop; background checks; continuations; follow-up memory hooks; `_watchdog` and `_replace`; `BUDGET`, `MAX_CONTINUES`, `STALL_RETRY_S` |
 | `core/types.py` | `Change`, `Target`, `Location`, `Health`, `KeySpec`, `BaseAdapter` (`publish` diffs, `pointing()`, `_tick`/`stalled()`, `STALL_S`) |
 | `core/reads.py` | Plan-declared read paths: parse, validate, read |
-| `engine/` | `engine.py`: the step machine, partial plans, model-checked steps, verify, goal check and look, `on_answer`/`on_dismiss_answer`, `view()`. Also `conditions.py` and `recipe.py` |
+| `engine/` | `engine.py`: the step machine, partial plans, model-checked steps, **explore steps** (decision 106), verify, goal check and look, `on_answer`/`on_dismiss_answer`, `view()`. Also `conditions.py` and `recipe.py` |
 | `recipes/` | `excel_chart.yaml`, `fl_reverb.yaml` |
-| `adapters/` | `winwin.py` (foreground app, generic facts) · `uia.py` (accessibility: ribbon tab, menus, hover, locate, hidden-item way in, `digest()`) · `office_excel.py` and `office_word.py` (levels by cost, `read_details`, reads, heartbeat) · `fl/script.py` (MIDI link, both ports, registry diagnosis) · `fl/mapping.py` · `fl/panels.py` |
+| `adapters/` | `winwin.py` (foreground app, generic facts) · `uia.py` (accessibility: ribbon tab, menus, hover, locate, hidden-item way in, `digest()`) · `office_excel.py` and `office_word.py` (levels by cost, `read_details`, reads, heartbeat) · `fl/script.py` (MIDI link, both ports, registry diagnosis) · `fl/mapping.py` · `fl/panels.py` · **`fl/content.py`** (installed-content index, decision 105) · **`fl/primer.py`** (the FL primer, off unless `GNOMON_FL_PRIMER=1`, decision 107) |
 | `locator/` | The ladder, plus `seen.py` (the vision rung, kept boxes, look-ahead, memory) |
 | `stage/` | `overlay.qml` (ring, region glow, card: step, done, notice, thinking, question, answer box, Resume and Reroute, Done, ✕) · `bar.qml` (command bar) · `stage.py` (`Stage`, `Bar`) |
 | `brain/` | `capture.py`, `context.py` (`Context.earlier`, `hwnd`), `memory.py`, `vision.py`, `prompt.py` (schema with kind `answer`, the "Earlier requests" section), `planner.py` (models, prices, ledger, budget, streaming, repair, fast→standard fallback), `checks.py`, `session.py`, `verify.py` |
@@ -409,6 +409,19 @@ The user: "we need ui clean ups. for example when i press ctrl alt g, i cant exi
 - **The user's plan:** FL tests next, then polish the product, then testers. All of that in about 2 hours. Then about 3 hours to prepare and rehearse the presentation.
 - **The written submission is due 2026-12-05 at midnight, after the demo.** The evidence documents (item 5) can be finished after the presentation; the demo and the tester data can't.
 - **Side questions, version 2: built** (decisions 99, 100, 102; `research/side-questions.md`, "Version 2"). Version 1 (the planner answering in the bar) was reverted first, at the user's request. Ctrl+Alt+W or the card's **?** opens the question popup; Sonnet answers, streamed: first words ~0.7-1.0 s, ~0.7 cents a question, live check 5 of 6 per run (one answer slightly over 60 words). Show me, Guide me and Tell me more are built. **Screen** (decisions 103-104): a screenshot goes with each question by default; a tucked-away camera with an info icon turns it off (the privacy answer for the defense). **Not yet tried live**: check the popup's drag, resize, focus and the Show me ring in the FL session. Decision 101 (Opus with the plan's cache) is still unmeasured. 124 tests pass.
+
+**Update, 12-05 after midnight (decisions 105-107, `research/fl-knowledge.md`):**
+- **The FL session of 12-04 failed on taste and knowledge.** "Pick a warm pad" looped. The planner didn't know what FL has installed.
+- **Built:**
+  - an installed-content index, offered to the planner and the popup through general adapter methods (#105);
+  - explore steps with a **Use this one** button (#106);
+  - an FL primer, now **on**, after an A/B test (#107, $0.76).
+- **The FLEX catalogue trap:** `Documents\Image-Line\FLEX\Packs` lists packs that aren't installed. Only the `.flexpack` files count.
+- **146 tests pass.**
+- **Next:**
+  - restart Gnomon;
+  - redo the warm-pad task live;
+  - the user reads `gnomon/src/gnomon/lab/knowledge_runs/20261205-005858/blind.md` blind.
 
 1. **The UI clean-up (§9)**, kept small and safe: stop and dismiss first, looks second. Test with `QT_QPA_PLATFORM=offscreen`, then live with the user.
 2. **The user's FL testing today**, "the strongest selling point". Before it:

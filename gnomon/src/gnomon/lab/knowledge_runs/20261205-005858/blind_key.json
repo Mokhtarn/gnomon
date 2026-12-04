@@ -1,0 +1,42 @@
+{
+ "add a warm pad": {
+  "Plan 1": "none",
+  "Plan 2": "index",
+  "Plan 3": "primer"
+ },
+ "i want a chill lofi piano sound": {
+  "Plan 1": "none",
+  "Plan 2": "index",
+  "Plan 3": "primer"
+ },
+ "make a simple beat with a kick and a snare": {
+  "Plan 1": "primer",
+  "Plan 2": "none",
+  "Plan 3": "index"
+ },
+ "add an 808 bass": {
+  "Plan 1": "none",
+  "Plan 2": "index",
+  "Plan 3": "primer"
+ },
+ "make the piano sound like it's in a big hall": {
+  "Plan 1": "primer",
+  "Plan 2": "index",
+  "Plan 3": "none"
+ },
+ "add a pluck and play a short melody with it": {
+  "Plan 1": "primer",
+  "Plan 2": "none",
+  "Plan 3": "index"
+ },
+ "send the piano to its own mixer track and add a delay": {
+  "Plan 1": "index",
+  "Plan 2": "none",
+  "Plan 3": "primer"
+ },
+ "make my drums punchier": {
+  "Plan 1": "primer",
+  "Plan 2": "none",
+  "Plan 3": "index"
+ }
+}

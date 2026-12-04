@@ -43,8 +43,9 @@ def describe_plan(plan: dict | None) -> list[str]:
     for i, s in enumerate(plan.get("steps", []), 1):
         t = s.get("target") or {}
         tgt = f"{t.get('label')!r} ({t.get('role') or '-'}, in {t.get('within') or '-'})" if t.get("label") else "-"
-        out.append(f"{i}. {s['caption']}  |  done: {s['done_when'] or '(screenshot)'}"
-                   f"{'' if s.get('hold') else '  [momentary]'}{'  needs: ' + s['needs'] if s.get('needs') else ''}")
+        done = "(the user's Use this one: explore)" if s.get("explore") else (s["done_when"] or "(screenshot)")
+        out.append(f"{i}. {s['caption']}  |  done: {done}"
+                   f"{'' if s.get('hold') or s.get('explore') else '  [momentary]'}{'  needs: ' + s['needs'] if s.get('needs') else ''}")
         out.append(f"   target: {tgt}   why: {s.get('why', '')}")
         for m in s.get("mistakes") or []:
             out.append(f"   mistake: {m['when']} -> {m['say']}")

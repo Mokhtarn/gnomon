@@ -11,7 +11,7 @@ For each request, read the plans and note which you'd rather be guided by (or a 
    target: 'ADD' (menu, in toolbar)   why: ADD puts a new instrument (a plugin that makes sound) into the Channel Rack.
 2. Choose FLEX from the list  |  done: grows(channel.names)  [momentary]  needs: menu.open == True
    target: 'FLEX' (menu_item, in menu)   why: FLEX is a synth with ready-made sounds, including pads.
-3. Try pad presets; keep a warm one  |  done: (screenshot)  [momentary]
+3. Try pad presets; keep a warm one  |  done: (the user's Use this one: explore)
    target: -   why: Open FLEX's preset list, pick a pad and play a note with your keyboard to hear each one.
 recap: New sounds come from instruments added to the Channel Rack; FLEX presets give you a pad in a click.
    [step 3 explore] options: ['Pads']  track: plugin.focused
@@ -22,7 +22,7 @@ recap: New sounds come from instruments added to the Channel Rack; FLEX presets 
 ```
 1. In Browser, open Plugin presets > Generators  |  done: (screenshot)  [momentary]
    target: -   why: Plugin presets are ready-made sounds; dragging one in adds an instrument already set up.
-2. Try warm pads; drag one in  |  done: (screenshot)  [momentary]
+2. Try warm pads; drag one in  |  done: (the user's Use this one: explore)
    target: -   why: Click a preset in the Browser to hear it, then drag your favourite onto the Channel Rack (F6 shows it).
 recap: New sounds come in as channels in the Channel Rack; presets from the Browser give you a finished sound to start from.
    [step 2 explore] options: ['Harmor > Pad > Soft & warm', 'Sytrus > Pad > Warm', 'Sawer > Xenos Soundworks > PD Warm Pad', 'PoiZone > Factory > PAD Warm Galaxy TC']  track: channel.selected_name
@@ -37,7 +37,7 @@ recap: New sounds come in as channels in the Channel Rack; presets from the Brow
    target: -   why: The + opens the list of instrument plugins.
 3. Choose FLEX  |  done: grows(channel.names)  [momentary]  needs: menu.open == True
    target: 'FLEX' (menu_item, in menu)   why: FLEX is a free preset player: it plays ready-made sounds called presets.
-4. Try pads; keep one you like  |  done: (screenshot)  [momentary]
+4. Try pads; keep one you like  |  done: (the user's Use this one: explore)
    target: -   why: Click the preset name at FLEX's top, open General Midi Library, and play a note after each pick. A pad is a soft, sustained background sound.
 recap: New instruments come from the Channel Rack's +. FLEX loads ready-made presets, so you pick a sound by ear.
    [step 4 explore] options: ['Warm Pad', 'Halo Pad', 'Sweep Pad', 'Atmosphere']  track: channel.selected_name
@@ -87,7 +87,7 @@ watch: ['channel.names']
 5. Choose Vintage Chorus  |  done: contains(mixer.slots, "Vintage Chorus") and mixer.selected == $piano_track  needs: menu.open == True
    target: 'Vintage Chorus' (menu_item, in menu)   why: A warm, wobbly chorus like old tape and synths: the heart of lofi keys.
    mistake: grows(mixer.slots_used) and not contains(mixer.slots, "Vintage Chorus") -> That's {plugin.focused}. Ctrl+Z undoes it.
-6. Try chorus presets; keep one you like  |  done: (screenshot)  [momentary]
+6. Try chorus presets; keep one you like  |  done: (the user's Use this one: explore)
    target: -   why: A preset is a saved setting. Play the piano and step through them with the plugin's preset arrows.
 plan mistake: "piano_roll" in view.focused -> That's the Piano Roll. Press F9 for the Mixer.
 recap: Lofi warmth comes from effects on the piano's own mixer track; a vintage chorus adds that tape-like wobble.
@@ -103,7 +103,7 @@ recap: Lofi warmth comes from effects on the piano's own mixer track; a vintage 
    target: -   why: The + opens the list of instrument plugins you can add.
 3. Choose Sakura  |  done: grows(channel.names)  [momentary]  needs: menu.open == True
    target: 'Sakura' (menu_item, in menu)   why: Sakura has soft, dusty keyboard presets (a preset is a saved sound) that suit lofi.
-4. Try Keyboard presets; keep one you like  |  done: (screenshot)  [momentary]
+4. Try Keyboard presets; keep one you like  |  done: (the user's Use this one: explore)
    target: -   why: Open Sakura's presets menu in its title bar, pick one from Keyboard, and play a few notes on your keyboard to hear it.
 recap: Lofi piano is about soft, worn-sounding keys: add an instrument from the Channel Rack's + and audition its presets by ear.
    [step 4 explore] options: ['KBD Foggy Grand Piano FG', 'KBD Dusty Rhodes MKII FG', 'KBD Taped EP FG', 'KBD Live at the EP FG']  track: plugin.focused
@@ -190,7 +190,7 @@ recap: New sounds come from the Browser: drag a preset or sample in and FL makes
 3. Choose FLEX  |  done: contains(channel.names, "FLEX")  needs: menu.open == True
    target: 'FLEX' (menu_item, in menu)   why: FLEX is a free preset player; its Mobile Tuned 808 Bass pack has ready 808s.
    mistake: grows(channel.names) and not contains(channel.names, "FLEX") -> That added another instrument. Ctrl+Z, then pick FLEX.
-4. Try 808 presets; keep one you like  |  done: (screenshot)  [momentary]
+4. Try 808 presets; keep one you like  |  done: (the user's Use this one: explore)
    target: -   why: Open FLEX's preset browser, pick Mobile Tuned 808 Bass, and click presets while pressing keys to hear them.
 recap: Instruments are added with the Channel Rack's + button. FLEX's 808 pack gives you tuned 808 basses ready to play.
    [step 4 explore] options: ['808 Clean', '808 Boosted', '808 Driven', '808 Distorted', '808 Bounced']  track: -
@@ -205,7 +205,7 @@ recap: Instruments are added with the Channel Rack's + button. FLEX's 808 pack g
    target: -   why: The + lists instrument plugins; picking one adds a channel.
 3. Choose FLEX  |  done: grows(channel.names)  [momentary]  needs: menu.open == True
    target: 'FLEX' (menu_item, in menu)   why: FLEX is a free preset player with an 808 bass pack installed.
-4. Try 808 presets; keep one you like  |  done: (screenshot)  [momentary]
+4. Try 808 presets; keep one you like  |  done: (the user's Use this one: explore)
    target: -   why: An 808 is a deep, tuned bass drum used as bass. Click the preset name at the top of FLEX, open Mobile Tuned 808 Bass, and play a low note after each.
 recap: New instruments come from the Channel Rack's +. FLEX's Mobile Tuned 808 Bass pack gives ready-made 808s you pick by ear.
    [step 4 explore] options: ['808 Clean', '808 Boosted', '808 Driven', '808 Distorted', '808 Bounced']  track: channel.selected_name
@@ -246,7 +246,7 @@ Better: ____   Why: ____
    target: -   why: The + lists instrument plugins; picking one adds a channel.
 3. Choose FLEX  |  done: grows(channel.names)  [momentary]  needs: menu.open == True
    target: 'FLEX' (menu_item, in menu)   why: FLEX is a free preset player with a pack of pluck sounds.
-4. Try plucks; keep one you like  |  done: (screenshot)  [momentary]
+4. Try plucks; keep one you like  |  done: (the user's Use this one: explore)
    target: -   why: A pluck is a short, sharp note. Click the preset name in FLEX, open Mobile Synth Pluck, and play a key on each.
 5. Press F7 to open the Piano Roll  |  done: "piano_roll" in view.visible  [momentary]
    target: -   why: The Piano Roll is where you draw notes for the selected channel.
@@ -265,7 +265,7 @@ recap: Add an instrument with the Channel Rack's +, pick a sound by ear, then dr
    target: -   why: The + button lists instruments you can add.
 3. Choose FLEX  |  done: len(channel.names) > 2  [momentary]  needs: menu.open == True
    target: 'FLEX' (menu_item, in menu)   why: FLEX is a preset instrument with ready-made pluck sounds.
-4. Try pluck presets; keep one you like  |  done: (screenshot)  [momentary]
+4. Try pluck presets; keep one you like  |  done: (the user's Use this one: explore)
    target: -   why: Click FLEX's preset name, browse the Plucks category, and press keys to hear each.
 5. Open the Piano Roll (press F7)  |  done: "piano_roll" in view.visible  [momentary]
    target: 'Piano roll' (button, in toolbar)   why: The Piano Roll is where you draw notes for the selected channel.

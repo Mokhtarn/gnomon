@@ -187,8 +187,6 @@ class Gnomon:
             if cur is not None and not cur.total:     # stopped before any step: no task_stop follows
                 self.followups.end("stopped by the user before the plan arrived", None)
             self.engine.post("stop")
-        elif action == "dismiss_answer":
-            self.engine.post("dismiss_answer")
         elif action in ("close_picker", "bar_cancel"):
             self.engine.post("refresh")
 
@@ -286,11 +284,7 @@ class Gnomon:
         out = self.session.run(ctx)
         if seq != self._ask_seq:
             return                                    # stopped meanwhile
-        if out.kind == "answer":                      # a side question: a running task carries on
-            self.followups.answered(out.answer)
-            self._record("answer", asked=self._request, answer=out.answer, timings=out.timings_ms)
-            self.engine.post("answer", self._request, out.answer or "I don't know that one.")
-        elif out.kind == "question":
+        if out.kind == "question":
             self.followups.drop()                     # the answer comes back as a new request
             self._question = (out.question, out.choices)
             self.stage.show({"mode": "question", "seq": 0, "title": title, "caption": out.question,

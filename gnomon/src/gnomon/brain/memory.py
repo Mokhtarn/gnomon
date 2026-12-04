@@ -11,7 +11,6 @@ Lifecycle (driven by app.py):
   progress(done_captions, total)       the engine moved on (accumulates across re-plans)
   end(outcome, facts)                  finished, stopped, ended with a note, couldn't plan
   drop()                               the planner asked a question: the answer is a new request
-  answered(answer)                     a side question was answered; the task it came during goes on
   follow(kind, data, engine)           the engine's step / task_stop / task_done records -> the above
   for_request(app, window)             the text block for the planner
 """
@@ -94,28 +93,23 @@ class SessionMemory:
         self.clock = clock
         self.episodes: list[Episode] = []
         self._lock = threading.Lock()
-        self._paused: Episode | None = None     # the task the latest request was sent during
 
     @property
     def current(self) -> Episode | None:
-        """The open episode: the request being planned or followed (at most one is open)."""
-        return next((e for e in reversed(self.episodes) if e.open), None)
+        return self.episodes[-1] if self.episodes and self.episodes[-1].open else None
 
     def begin(self, app: str, window: int, request: str, facts: dict[str, Any]) -> None:
         with self._lock:
             cur = self.current
-            self._paused = None
             if cur is not None:
                 same = cur.app == app and cur.window == window
                 if not cur.total:
-                    where = "while Gnomon was planning it"
+                    where = " while Gnomon was planning it"
                 elif len(cur.steps) >= cur.total:
-                    where = "after its last step, while Gnomon checked the result"
+                    where = " after its last step, while Gnomon checked the result"
                 else:
-                    where = f"at step {len(cur.steps) + 1} of {cur.total}"
-                # neutral on purpose: the next request may correct this task or only ask about it
-                self._close(cur, f"the user sent the next request {where}", facts if same else None)
-                self._paused = cur if same else None
+                    where = f" at step {len(cur.steps) + 1} of {cur.total}"
+                self._close(cur, f"interrupted{where} by the next request", facts if same else None)
             self.episodes.append(Episode(app=app, window=window, request=request, t_start=self.clock(),
                                          before=dict(facts)))
             del self.episodes[:-MAX_KEPT]
@@ -137,29 +131,10 @@ class SessionMemory:
             if self.current is not None:
                 self._close(self.current, outcome, facts)
 
-    def answered(self, answer: str) -> None:
-        """The request was a side question (decision 97): keep it, since "ok, do that" can refer
-        to it, and reopen the task it was sent during, which the engine never left."""
-        with self._lock:
-            cur = self.current
-            if cur is None:
-                return
-            self._close(cur, "answered: " + " ".join(answer.split())[:200], None)
-            self._resume_paused()
-
     def drop(self) -> None:
-        """The planner asked which one: the reply comes back as a new request. A task it was
-        sent during keeps running, so it's open again."""
         with self._lock:
-            cur = self.current
-            if cur is not None:
-                self.episodes.remove(cur)
-            self._resume_paused()
-
-    def _resume_paused(self) -> None:
-        p, self._paused = self._paused, None
-        if p is not None and not p.open:
-            p.t_end, p.outcome, p.changes, p.anchors, p.compared = None, "", [], {}, False
+            if self.current is not None:
+                self.episodes.pop()
 
     def follow(self, kind: str, data: dict, engine) -> None:
         """The engine's own records, on its thread: entering step i means steps before i are
@@ -190,8 +165,8 @@ class SessionMemory:
     def recent(self, app: str, window: int) -> list[Episode]:
         now = self.clock()
         with self._lock:
-            eps = sorted((e for e in self.episodes if not e.open and e.app == app and e.window == window
-                          and now - e.t_end <= WINDOW_S), key=lambda e: e.t_end)
+            eps = [e for e in self.episodes if not e.open and e.app == app and e.window == window
+                   and now - e.t_end <= WINDOW_S]
         return eps[-MAX_EPISODES:]
 
     def for_request(self, app: str, window: int) -> str:

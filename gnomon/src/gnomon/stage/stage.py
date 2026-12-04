@@ -125,11 +125,6 @@ class Stage(QObject):
         self._on_action("choose", (index,))
 
     @Slot()
-    def dismissAnswer(self):
-        """Got it (or the close button) on a side question's answer."""
-        self._on_action("dismiss_answer", ())
-
-    @Slot()
     def done(self):
         """Done on a step that is checked by screenshot."""
         self._on_action("done", ())

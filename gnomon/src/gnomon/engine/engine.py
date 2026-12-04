@@ -107,7 +107,6 @@ class Engine:
         self._pending_timing: dict | None = None
         self.timings: list[dict] = []
         self.history: list[dict] = []          # step entries, for tests and the recap
-        self.answer: tuple[str, str] | None = None  # (question, answer) on the card (decision 97)
 
     # ── thread entry points: everything goes through the queue ──────────────
     def post(self, kind: str, *args) -> None:
@@ -291,18 +290,6 @@ class Engine:
         self._away()
         self._push()
 
-    def on_answer(self, asked: str, text: str) -> None:
-        """A side question's answer (decision 97): shown on the card until dismissed or the
-        step changes. A running task isn't touched."""
-        self.answer = (asked, text)
-        self._rec("answer_shown", asked=asked)
-        self._push()
-
-    def on_dismiss_answer(self) -> None:
-        if self.answer:
-            self.answer = None
-            self._push()
-
     def on_stop(self) -> None:
         if self.recipe:
             self._rec("task_stop", recipe=self.recipe.id, at_step=self.pos)
@@ -455,7 +442,6 @@ class Engine:
             del self.baselines[later]
         self.step_seq += 1
         self.on_target = False
-        self.answer = None                        # moved on (or a new task): the answer was about before
         self.ring = self.region = None
         self.mistake = None
         if reason != "back":
@@ -649,14 +635,6 @@ class Engine:
         return False
 
     def view(self) -> dict:
-        v = self._view()
-        if self.answer:
-            v["asked"], v["answer"] = self.answer
-            if v["mode"] == "idle":
-                v.update(mode="answer", title="Gnomon")
-        return v
-
-    def _view(self) -> dict:
         v: dict[str, Any] = {"mode": self.mode}
         if self.mode == "idle" or not self.recipe:
             return v

@@ -54,13 +54,13 @@ def test_nothing_is_shown_for_another_window_another_app_or_after_the_time_windo
     assert m.for_request("excel", 7) == ""
 
 
-def test_a_request_sent_mid_task_closes_the_running_one_saying_where_it_was():
+def test_a_request_sent_mid_task_closes_the_running_one_as_interrupted():
     m = SessionMemory(clock=Clock())
     m.begin("excel", 7, "fill B2 red", BEFORE)
     m.progress(["Select B2"], 3)
     m.begin("excel", 7, "no, blue", {**BEFORE, "selection.fill": "#FF0000"})
     text = m.for_request("excel", 7)
-    assert "'fill B2 red' (the user sent the next request at step 2 of 3)" in text
+    assert "'fill B2 red' (interrupted at step 2 of 3 by the next request)" in text
     assert 'selection.fill "none" -> "#FF0000"' in text
     assert "no, blue" not in text                     # the open request is the one being planned
 

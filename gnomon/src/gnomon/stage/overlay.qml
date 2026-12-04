@@ -22,7 +22,7 @@ Item {
     property var v: stage.view
     property string mode: v.mode || "idle"
     property bool hasTask: mode === "step" || mode === "done" || mode === "notice" || mode === "thinking"
-                           || mode === "question" || mode === "answer"
+                           || mode === "question"
     property bool away: !!v.away
     property var ringR: (mode === "step" && v.ring) ? v.ring : null      // [l, t, r, b], window coords
     property var regionR: (mode === "step" && v.region) ? v.region : null
@@ -290,8 +290,7 @@ Item {
                     MouseArea {
                         id: closeArea; anchors.fill: parent; anchors.margins: -4 * k
                         hoverEnabled: true
-                        onClicked: root.mode === "answer" ? stage.dismissAnswer()
-                                   : (card.picker || root.mode === "notice") ? stage.closePicker() : stage.stop()
+                        onClicked: (card.picker || root.mode === "notice") ? stage.closePicker() : stage.stop()
                         // thinking and question also stop: the planner's answer is dropped
                     }
                 }
@@ -299,7 +298,7 @@ Item {
 
             // caption
             Text {
-                visible: !card.picker && text !== ""
+                visible: !card.picker
                 width: parent.width
                 text: root.v.caption || ""
                 color: root.ink; font.family: root.face; font.pixelSize: 19 * k; font.weight: Font.DemiBold
@@ -320,42 +319,6 @@ Item {
                 text: root.v.message || ""
                 color: root.amber; font.family: root.face; font.pixelSize: 13.5 * k; font.weight: Font.Medium
                 wrapMode: Text.WordWrap
-            }
-            // a side question's answer (decision 97): stays until Got it or the next step
-            Rectangle {
-                visible: !card.picker && !!root.v.answer
-                width: parent.width
-                height: ansCol.implicitHeight + 20 * k
-                radius: 10 * k
-                color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.10)
-                border.width: 1
-                border.color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.35)
-                Column {
-                    id: ansCol
-                    x: 12 * k; y: 10 * k
-                    width: parent.width - 24 * k
-                    spacing: 5 * k
-                    Text {
-                        visible: text !== ""
-                        width: parent.width
-                        text: root.v.asked || ""
-                        color: root.inkDim; font.family: root.face; font.pixelSize: 12 * k; font.italic: true
-                        wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
-                    }
-                    Text {
-                        width: parent.width
-                        text: root.v.answer || ""
-                        color: root.ink; font.family: root.face; font.pixelSize: 14 * k
-                        wrapMode: Text.WordWrap; lineHeight: 1.15
-                    }
-                    Text {
-                        text: "Got it"
-                        color: gotArea.containsMouse ? root.ink : root.accent
-                        font.family: root.face; font.pixelSize: 12.5 * k; font.weight: Font.DemiBold
-                        MouseArea { id: gotArea; anchors.fill: parent; anchors.margins: -6 * k; hoverEnabled: true
-                                    onClicked: stage.dismissAnswer() }
-                    }
-                }
             }
             // detour: quiet, never pushy. Resume = back to this plan (you'll undo it yourself);
             // Reroute = a new plan for the same request from the app as it is now (decision 77)

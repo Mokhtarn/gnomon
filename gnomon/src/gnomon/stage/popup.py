@@ -8,9 +8,10 @@ side questions and their answers, with its own input field.
 - Focus: it takes keyboard focus only when opened (its hotkey, the ? on the card) or when you
   click into it. An answer arriving never takes focus, so typing in the app never lands here.
   Esc hands focus back to the app; Esc with nothing typed closes it.
-- Screen (the camera toggle by the input, or Ctrl+S in it) attaches a fresh screenshot to the
-  next question; it turns itself off after each question and on when the popup opens. Without
-  it, the question goes with the facts, the plan and the controls list only (decision 103).
+- Screen (decision 104): a fresh screenshot of the app goes with each question, on by default
+  and sticky. Its control is tucked away: a dim camera by the input; hovering shows "Screen on/off"
+  and an info icon that explains it. Click it, or Ctrl+S in the input, to turn it off: then only
+  the facts, the plan and the controls list are sent.
 - It never closes by itself.
 
 Thread-safe: open(), close(), set_turns() and set_live() may be called from any thread.
@@ -42,7 +43,6 @@ class Popup(QObject):
     liveChanged = Signal()
     titleChanged = Signal()
     focusInput = Signal()
-    armScreen = Signal()             # turn the Screen toggle on (when the popup opens)
     _open_sig = Signal(str, int, str, bool)
     _close_sig = Signal()
     _dismiss_sig = Signal()
@@ -114,7 +114,7 @@ class Popup(QObject):
 
     @Slot(str, bool)
     def send(self, text, screen):
-        """screen: the Screen toggle was on, so a fresh screenshot goes with this question."""
+        """screen: Screen is on, so a fresh screenshot goes with this question."""
         if text.strip():
             self._on_action("q_send", (text.strip(), bool(screen)))
 
@@ -215,7 +215,6 @@ class Popup(QObject):
         if not self._shown:
             self._shown = True
             self.shownChanged.emit()
-            self.armScreen.emit()                     # opening it: the first question gets a look
             self._tell(True)
 
     def _close(self) -> None:

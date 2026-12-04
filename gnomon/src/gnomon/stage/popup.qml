@@ -14,8 +14,8 @@ Item {
     readonly property string face: "Segoe UI Variable Display, Segoe UI"
     property var live: popup.live
     property bool streaming: !!live.q
-    // Screen: a fresh screenshot goes with the next question (decision 103). On when the popup
-    // opens; off again after each question, so every screenshot is one the user chose.
+    // Screen (decision 104): a fresh screenshot of the app goes with each question. On by default
+    // and sticky: it stays as the user left it (click the camera, or Ctrl+S in the input).
     property bool screen: true
 
     Rectangle {
@@ -97,7 +97,7 @@ Item {
                         Text {
                             width: parent.width
                             text: (modelData.more ? "More on: " : "") + modelData.q
-                                  + (modelData.shot ? "  ·  with screen" : "")
+                                  + (modelData.shot ? "" : "  ·  no screen")
                             color: root.inkDim; font.family: root.face; font.pixelSize: 12 * k
                             wrapMode: Text.WordWrap
                         }
@@ -157,7 +157,7 @@ Item {
                     Text {
                         width: parent.width
                         text: (root.live.more ? "More on: " : "") + (root.live.q || "")
-                              + (root.live.shot ? "  ·  with screen" : "")
+                              + (root.live.shot ? "" : "  ·  no screen")
                         color: root.inkDim; font.family: root.face; font.pixelSize: 12 * k
                         wrapMode: Text.WordWrap
                     }
@@ -201,39 +201,55 @@ Item {
             color: "#202026"
             border.width: 1
             border.color: input.activeFocus ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.55) : "#33FFFFFF"
-            Rectangle {                           // the Screen toggle: a small camera + label
+            Item {                                // Screen (decision 104): a dim camera; hover shows the label and the info icon
                 id: screenBtn
                 anchors.left: parent.left; anchors.leftMargin: 6 * k
                 anchors.verticalCenter: parent.verticalCenter
-                width: screenRow.implicitWidth + 14 * k; height: 26 * k; radius: 8 * k
-                color: root.screen ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, screenArea.containsMouse ? 0.30 : 0.20)
-                                   : (screenArea.containsMouse ? "#2E2E35" : "transparent")
-                border.width: 1
-                border.color: root.screen ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.6) : "#3F3F46"
-                Behavior on color { ColorAnimation { duration: 120 } }
+                property bool open: screenHover.hovered
+                width: open ? screenRow.implicitWidth + 14 * k : 26 * k
+                height: 26 * k
+                clip: true
+                Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                HoverHandler { id: screenHover }
+                Rectangle {
+                    anchors.fill: parent; radius: 8 * k
+                    color: screenBtn.open ? "#2E2E35" : "transparent"
+                    Behavior on color { ColorAnimation { duration: 120 } }
+                }
                 Row {
                     id: screenRow
-                    anchors.centerIn: parent
-                    spacing: 6 * k
-                    Item {                        // camera: body and lens
+                    x: 6 * k; anchors.verticalCenter: parent.verticalCenter
+                    spacing: 7 * k
+                    Item {                        // camera: body and lens; a slash when off
                         width: 14 * k; height: 11 * k
                         anchors.verticalCenter: parent.verticalCenter
-                        property color c: root.screen ? root.ink : root.inkFaint
+                        property color c: screenBtn.open ? root.ink : root.inkFaint
+                        opacity: root.screen ? 1.0 : 0.7
                         Rectangle { x: 4 * k; y: 0; width: 5 * k; height: 3 * k; radius: 1 * k; color: parent.c }
                         Rectangle { y: 2 * k; width: parent.width; height: 9 * k; radius: 2 * k
                                     color: "transparent"; border.width: 1.3 * k; border.color: parent.c }
                         Rectangle { x: 4.5 * k; y: 4 * k; width: 5 * k; height: 5 * k; radius: 2.5 * k
                                     color: "transparent"; border.width: 1.3 * k; border.color: parent.c }
+                        Rectangle { visible: !root.screen; anchors.centerIn: parent; width: 18 * k; height: 1.6 * k
+                                    rotation: -35; color: "#FCA5A5" }
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Screen"
-                        color: root.screen ? root.ink : root.inkFaint
+                        text: root.screen ? "Screen on" : "Screen off"
+                        color: root.screen ? root.ink : root.inkDim
                         font.family: root.face; font.pixelSize: 12 * k; font.weight: Font.Medium
                     }
+                    Rectangle {                   // the info icon: hover for what Screen does
+                        width: 15 * k; height: 15 * k; radius: 7.5 * k
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: "transparent"; border.width: 1.2 * k
+                        border.color: infoHover.hovered ? root.ink : root.inkFaint
+                        Text { anchors.centerIn: parent; text: "i"; font.family: root.face; font.pixelSize: 10 * k
+                               font.weight: Font.DemiBold; color: infoHover.hovered ? root.ink : root.inkFaint }
+                        HoverHandler { id: infoHover }
+                    }
                 }
-                MouseArea { id: screenArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                            onClicked: { root.screen = !root.screen; input.forceActiveFocus() } }
+                TapHandler { onTapped: (pt) => { if (!infoHover.hovered) { root.screen = !root.screen; input.forceActiveFocus() } } }
             }
             TextInput {
                 id: input
@@ -243,7 +259,7 @@ Item {
                 color: root.ink; font.family: root.face; font.pixelSize: 14 * k
                 selectionColor: root.accent
                 clip: true
-                onAccepted: if (text.trim().length > 0) { popup.send(text.trim(), root.screen); text = ""; root.screen = false }
+                onAccepted: if (text.trim().length > 0) { popup.send(text.trim(), root.screen); text = "" }
                 Keys.onEscapePressed: text.length > 0 ? popup.focusApp() : popup.dismiss()
                 Keys.onPressed: (event) => {
                     if (event.key === Qt.Key_S && (event.modifiers & Qt.ControlModifier)) {
@@ -252,7 +268,7 @@ Item {
                 }
                 Text {
                     anchors.fill: parent; verticalAlignment: Text.AlignVCenter
-                    text: root.screen ? "Ask about what's on screen..." : "Ask a question..."
+                    text: "Ask a question..."
                     color: root.inkFaint; font: input.font
                     visible: input.text.length === 0
                 }
@@ -262,6 +278,26 @@ Item {
                 anchors.right: parent.right; anchors.rightMargin: 12 * k; anchors.verticalCenter: parent.verticalCenter
                 text: input.activeFocus ? (input.text.length > 0 ? "Enter" : "Esc") : "Ctrl+Alt+W"
                 color: root.inkFaint; font.family: root.face; font.pixelSize: 11 * k
+            }
+        }
+
+        Rectangle {                               // what Screen does (shown while hovering the info icon)
+            visible: infoHover.hovered
+            anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 10 * k
+            anchors.bottom: inputBox.top; anchors.bottomMargin: 6 * k
+            height: infoText.implicitHeight + 20 * k
+            radius: 10 * k
+            color: "#2A2A31"; border.width: 1; border.color: "#3F3F46"
+            Text {
+                id: infoText
+                x: 12 * k; y: 10 * k; width: parent.width - 24 * k
+                wrapMode: Text.WordWrap; lineHeight: 1.12
+                color: root.inkDim; font.family: root.face; font.pixelSize: 12 * k
+                textFormat: Text.StyledText
+                text: "<b>Screen</b> sends a fresh screenshot of this app's window with each question, so the answer sees what you see. "
+                    + "It shows only the app: Gnomon's own windows never appear in it. It goes to the AI model with your question, "
+                    + "costs about a quarter of a cent, and Gnomon doesn't keep it.<br><br>"
+                    + "Turn it off (click the camera, or Ctrl+S) to send only what Gnomon reads from the app: no image."
             }
         }
 
@@ -286,6 +322,5 @@ Item {
     Connections {
         target: popup
         function onFocusInput() { input.forceActiveFocus() }
-        function onArmScreen() { root.screen = true }
     }
 }

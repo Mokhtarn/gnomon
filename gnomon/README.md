@@ -15,7 +15,7 @@ uv run python -m gnomon
 |---|---|
 | Ctrl+Alt+G | Command bar: click into the app first, then type what you want. Press it again to close the bar |
 | Esc | Close the command bar (also its ✕, Enter with nothing typed, or a click outside it) |
-| Ctrl+Alt+W | The question popup: ask why, what or why not about what's on screen (also the **?** on the card). **Screen** (or Ctrl+S) attaches a fresh screenshot to the next question. Esc gives the keyboard back to the app |
+| Ctrl+Alt+W | The question popup: ask why, what or why not about what's on screen (also the **?** on the card). A fresh screenshot of the app goes with each question; to turn that off, hover the camera by the input and click it (or Ctrl+S). Esc gives the keyboard back to the app |
 | Ctrl+Alt+X | Stop the current task, or the planning (also Stop on the card) |
 | Ctrl+Alt+T | The two hand-written tasks |
 | Ctrl+Alt+R | Resume after a detour (or click Resume on the card) |

@@ -77,7 +77,7 @@ Conditions: the saved FL and Excel contexts with their screenshots (local only),
 - **Show me** named a control in 4 of 6 answers per run (`Slot 1`, `Insert 1`, `Bold`).
 - Rescore without a key: `python -m gnomon.lab.ask_check --rescore`.
 
-**Added after the live check (decision 103):** a **Screen** toggle in the popup decides whether a screenshot goes with a question (on when the popup opens, off after each question). The live check above sent a screenshot with every question; questions without one are not measured yet.
+**Added after the live check (decisions 103-104):** a **Screen** setting in the popup, on by default and sticky, decides whether a screenshot goes with a question; its control is a dim camera by the input that shows its label and an info icon on hover. The live check above sent a screenshot with every question (as Screen on does); questions without one are not measured yet, and neither is the screenshot's effect on the time to the first words.
 
 ## Limits
 

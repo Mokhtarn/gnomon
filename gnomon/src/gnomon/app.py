@@ -319,8 +319,8 @@ class Gnomon:
         return {"request": self._request or r.title, "steps": steps, "at": e.pos, "state": e.mode}
 
     def _ask_question(self, text: str, more: bool = False, shot: bool = False) -> None:
-        """shot: the popup's Screen toggle was on, so a fresh screenshot goes with it; else the
-        question goes with the facts, the plan and the controls list only (decision 103)."""
+        """shot: the popup's Screen setting is on (the default), so a fresh screenshot goes with
+        it; else only the facts, the plan and the controls list (decisions 103-104)."""
         self._q_seq += 1
         seq = self._q_seq
         turn = Turn(q=text, more=more, shot=shot)

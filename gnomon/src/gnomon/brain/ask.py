@@ -49,6 +49,9 @@ the plan chose this route over the one they suggest.
 more: the popup is small and they are in the middle of their work. They can ask for more.
 - Plain text only: no markdown, no headings, no bullet lists, no code fences.
 - If you can't tell from what you were given, say so briefly and say what would tell you.
+- A screenshot comes only when the user attaches one (the Screen button in the popup). Without \
+one, answer from the facts, the plan and the controls list; if the answer really depends on \
+seeing the screen, say so in one short sentence and suggest asking again with Screen on.
 - Never claim to have done anything in the app: you can't click or type.
 
 After the answer you may add, each on its own line and only when it would really help:
@@ -68,6 +71,7 @@ class Turn:
     done: bool = False
     error: str = ""
     note: str = ""                   # e.g. Show me couldn't find the control
+    shot: bool = False               # a screenshot went with it (the popup's Screen toggle)
 
 
 @dataclass
@@ -155,6 +159,9 @@ def question_text(ctx: Context, question: str, plan: dict | None, thread: list[T
     if done:
         parts += ["", "Earlier questions in the popup (oldest first):"]
         parts += [f"Q: {t.q}\nA: {t.a}" for t in done]
+    if not ctx.image:
+        parts += ["", "No screenshot with this question (the user didn't attach one): the facts above "
+                      "are current."]
     parts += ["", f"Their question: {question}"]
     if more:
         parts.append(f"They asked for more on this: answer in more depth, up to {LONG_WORDS} words, "

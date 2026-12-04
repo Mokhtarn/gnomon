@@ -14,6 +14,9 @@ Item {
     readonly property string face: "Segoe UI Variable Display, Segoe UI"
     property var live: popup.live
     property bool streaming: !!live.q
+    // Screen: a fresh screenshot goes with the next question (decision 103). On when the popup
+    // opens; off again after each question, so every screenshot is one the user chose.
+    property bool screen: true
 
     Rectangle {
         id: panel
@@ -94,6 +97,7 @@ Item {
                         Text {
                             width: parent.width
                             text: (modelData.more ? "More on: " : "") + modelData.q
+                                  + (modelData.shot ? "  ·  with screen" : "")
                             color: root.inkDim; font.family: root.face; font.pixelSize: 12 * k
                             wrapMode: Text.WordWrap
                         }
@@ -153,6 +157,7 @@ Item {
                     Text {
                         width: parent.width
                         text: (root.live.more ? "More on: " : "") + (root.live.q || "")
+                              + (root.live.shot ? "  ·  with screen" : "")
                         color: root.inkDim; font.family: root.face; font.pixelSize: 12 * k
                         wrapMode: Text.WordWrap
                     }
@@ -196,19 +201,58 @@ Item {
             color: "#202026"
             border.width: 1
             border.color: input.activeFocus ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.55) : "#33FFFFFF"
+            Rectangle {                           // the Screen toggle: a small camera + label
+                id: screenBtn
+                anchors.left: parent.left; anchors.leftMargin: 6 * k
+                anchors.verticalCenter: parent.verticalCenter
+                width: screenRow.implicitWidth + 14 * k; height: 26 * k; radius: 8 * k
+                color: root.screen ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, screenArea.containsMouse ? 0.30 : 0.20)
+                                   : (screenArea.containsMouse ? "#2E2E35" : "transparent")
+                border.width: 1
+                border.color: root.screen ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.6) : "#3F3F46"
+                Behavior on color { ColorAnimation { duration: 120 } }
+                Row {
+                    id: screenRow
+                    anchors.centerIn: parent
+                    spacing: 6 * k
+                    Item {                        // camera: body and lens
+                        width: 14 * k; height: 11 * k
+                        anchors.verticalCenter: parent.verticalCenter
+                        property color c: root.screen ? root.ink : root.inkFaint
+                        Rectangle { x: 4 * k; y: 0; width: 5 * k; height: 3 * k; radius: 1 * k; color: parent.c }
+                        Rectangle { y: 2 * k; width: parent.width; height: 9 * k; radius: 2 * k
+                                    color: "transparent"; border.width: 1.3 * k; border.color: parent.c }
+                        Rectangle { x: 4.5 * k; y: 4 * k; width: 5 * k; height: 5 * k; radius: 2.5 * k
+                                    color: "transparent"; border.width: 1.3 * k; border.color: parent.c }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Screen"
+                        color: root.screen ? root.ink : root.inkFaint
+                        font.family: root.face; font.pixelSize: 12 * k; font.weight: Font.Medium
+                    }
+                }
+                MouseArea { id: screenArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                            onClicked: { root.screen = !root.screen; input.forceActiveFocus() } }
+            }
             TextInput {
                 id: input
-                anchors.left: parent.left; anchors.leftMargin: 12 * k
+                anchors.left: screenBtn.right; anchors.leftMargin: 10 * k
                 anchors.right: hint.left; anchors.rightMargin: 8 * k
                 anchors.verticalCenter: parent.verticalCenter
                 color: root.ink; font.family: root.face; font.pixelSize: 14 * k
                 selectionColor: root.accent
                 clip: true
-                onAccepted: if (text.trim().length > 0) { popup.send(text.trim()); text = "" }
+                onAccepted: if (text.trim().length > 0) { popup.send(text.trim(), root.screen); text = ""; root.screen = false }
                 Keys.onEscapePressed: text.length > 0 ? popup.focusApp() : popup.dismiss()
+                Keys.onPressed: (event) => {
+                    if (event.key === Qt.Key_S && (event.modifiers & Qt.ControlModifier)) {
+                        root.screen = !root.screen; event.accepted = true
+                    }
+                }
                 Text {
                     anchors.fill: parent; verticalAlignment: Text.AlignVCenter
-                    text: "Ask a question..."
+                    text: root.screen ? "Ask about what's on screen..." : "Ask a question..."
                     color: root.inkFaint; font: input.font
                     visible: input.text.length === 0
                 }
@@ -242,5 +286,6 @@ Item {
     Connections {
         target: popup
         function onFocusInput() { input.forceActiveFocus() }
+        function onArmScreen() { root.screen = true }
     }
 }

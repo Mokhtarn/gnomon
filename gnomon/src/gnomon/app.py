@@ -287,9 +287,10 @@ class Gnomon:
 
     def _popup_action(self, action: str, args: tuple) -> None:
         if action == "q_send":
-            self._ask_question(args[0])
+            self._ask_question(args[0], shot=args[1] if len(args) > 1 else False)
         elif action == "q_more" and 0 <= args[0] < len(self._turns):
-            self._ask_question(self._turns[args[0]].q, more=True)
+            t = self._turns[args[0]]                  # the same look as the question it expands
+            self._ask_question(t.q, more=True, shot=t.shot)
         elif action == "q_show" and 0 <= args[0] < len(self._turns):
             threading.Thread(target=self._show_me, args=(args[0],), name="show-me", daemon=True).start()
         elif action == "q_guide" and 0 <= args[0] < len(self._turns) and self._turns[args[0]].guide:
@@ -317,13 +318,15 @@ class Gnomon:
             return None
         return {"request": self._request or r.title, "steps": steps, "at": e.pos, "state": e.mode}
 
-    def _ask_question(self, text: str, more: bool = False) -> None:
+    def _ask_question(self, text: str, more: bool = False, shot: bool = False) -> None:
+        """shot: the popup's Screen toggle was on, so a fresh screenshot goes with it; else the
+        question goes with the facts, the plan and the controls list only (decision 103)."""
         self._q_seq += 1
         seq = self._q_seq
-        turn = Turn(q=text, more=more)
-        live = {"q": text, "a": "", "more": more}
+        turn = Turn(q=text, more=more, shot=shot)
+        live = {"q": text, "a": "", "more": more, "shot": shot}
         self.popup.set_live(dict(live))
-        self._record("question", q=text, more=more)
+        self._record("question", q=text, more=more, shot=shot)
 
         def work():
             try:
@@ -332,9 +335,9 @@ class Gnomon:
                 key, hwnd = self._q_app
                 if not self._connect(key, hwnd):
                     raise RuntimeError(f"Can't connect to {self._app_label(key, hwnd)}.")
-                shot = capture(hwnd, in_front=True)   # the popup is kept out of captures
+                img = capture(hwnd, in_front=True) if shot else None   # the popup is kept out of captures
                 ctx = gather(key, hwnd, win.title_of(hwnd), self.adapters, dict(self.engine.state),
-                             self._recipes_for(key), shot=shot)
+                             self._recipes_for(key), shot=img)
                 ctx.earlier = self.followups.for_request(key, hwnd)
 
                 def on_text(piece: str) -> None:
@@ -344,7 +347,7 @@ class Gnomon:
 
                 ans = self.asker.ask(ctx, text, self._plan_snapshot(), list(self._turns), more,
                                      on_text=on_text, cancelled=lambda: seq != self._q_seq)
-                self._record("answer", q=text, more=more, chars=len(ans.text), show=ans.show, guide=ans.guide,
+                self._record("answer", q=text, more=more, shot=shot, chars=len(ans.text), show=ans.show, guide=ans.guide,
                              cost=ans.cost, usage=ans.usage, timings=ans.timings_ms, error=ans.error,
                              cancelled=ans.cancelled, gather_ms=ctx.gather_ms)
                 if seq != self._q_seq:

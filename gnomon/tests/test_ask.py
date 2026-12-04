@@ -200,3 +200,26 @@ def test_closing_the_popup_meanwhile_drops_the_answer(monkeypatch):
     app, fake, posted, live, turns = app_harness(monkeypatch, answer)
     app.Gnomon._ask_question(fake, "q")
     assert fake._turns == [] and turns == [] and all(not l.get("a") for l in live)
+
+
+# ── the Screen toggle (decision 103): a screenshot only when the user attaches one ──
+def test_without_screen_the_question_says_no_screenshot_came_and_with_one_it_doesnt():
+    ctx = Context(app="excel", title="t", facts={"selection.range": "A1"})
+    assert "No screenshot with this question" in question_text(ctx, "q", None, [], False)
+    ctx.image = b"jpeg"
+    assert "No screenshot" not in question_text(ctx, "q", None, [], False)
+
+
+def test_the_app_captures_the_screen_only_when_screen_was_on(monkeypatch):
+    def answer(fake):
+        return lambda ctx, q, plan, thread, more, on_text, cancelled: askmod.Answer(text="ok")
+    app, fake, posted, live, turns = app_harness(monkeypatch, answer)
+    shots = []
+    monkeypatch.setattr(app, "capture", lambda *a, **k: shots.append(a) or "SHOT")
+    seen = []
+    monkeypatch.setattr(app, "gather", lambda *a, **k: seen.append(k.get("shot")) or Context(app="fl", title="t"))
+    app.Gnomon._ask_question(fake, "what's this knob?")
+    app.Gnomon._ask_question(fake, "and now?", shot=True)
+    assert len(shots) == 1 and seen == [None, "SHOT"]
+    assert [t.shot for t in fake._turns] == [False, True]
+    assert live[0]["shot"] is False and live[2]["shot"] is True

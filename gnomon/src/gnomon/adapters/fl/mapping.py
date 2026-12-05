@@ -1,7 +1,12 @@
 """FL probe messages -> neutral state keys. Pure functions, shared by the live adapter and replay.
 
 Keys (all exact):
-  view.visible, view.focused   FL windows: mixer, channel_rack, playlist, piano_roll, browser, plugin...
+  view.visible                 open FL windows: mixer, channel_rack, playlist, piano_roll, browser.
+                               FL's getVisible never reports plugin windows (no run ever logged one),
+                               so the focused plugin entries of view.focused are merged in: an open,
+                               focused plugin reads as "plugin" in view.visible too (live test 12-05:
+                               a step waited on that and never advanced).
+  view.focused                 the focused FL window(s): ...or plugin, plugin_generator, plugin_effect
   view.caption                 caption of the focused FL window
   hover.label                  FL's hint bar: the control under the mouse, or an action ("Dragging X")
   plugin.focused               name of the focused plugin window, None if none
@@ -63,6 +68,15 @@ def map_state(changed: dict[str, Any], removed: list[str], current: dict[str, An
             routes = {n: t for n, t in zip(names, fx) if n}
             if routes != current.get("channel.routes"):
                 out["channel.routes"] = routes
+    # FL never lists plugin windows as visible: the focused one is, so merge it in (and drop it
+    # again when focus moves on, since nothing else would say the plugin window closed)
+    if "visible" in changed or "focused" in changed:
+        vis = out.get("view.visible", current.get("view.visible")) or []
+        foc = out.get("view.focused", current.get("view.focused")) or []
+        merged = [v for v in vis if not str(v).startswith("plugin")]
+        merged += [f for f in foc if str(f).startswith("plugin") and f not in merged]
+        if "visible" in changed or merged != current.get("view.visible"):
+            out["view.visible"] = merged
     for k in removed:
         if k in SIMPLE:
             gone.append(SIMPLE[k])

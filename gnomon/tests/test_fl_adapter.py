@@ -59,6 +59,22 @@ def test_channel_names_track_replacement_not_selection():
     assert ch["channel.names"] == ["Sampler", "Volt CleanCrash 05"]     # same index, new sample
 
 
+def test_focused_plugin_counts_as_visible_until_focus_moves():
+    # FL's getVisible never lists plugins (live test 12-05): '"plugin" in view.visible' must still come true
+    cur = {"view.visible": ["mixer", "channel_rack"], "view.focused": ["channel_rack"]}
+    ch, _ = map_record({"kind": "state", "changed": {"focused": ["plugin", "plugin_generator"]}, "removed": []}, cur)
+    assert ch["view.visible"] == ["mixer", "channel_rack", "plugin", "plugin_generator"]
+    cur.update(ch)
+    ch, _ = map_record({"kind": "state", "changed": {"visible": ["mixer", "channel_rack", "browser"]}, "removed": []}, cur)
+    assert ch["view.visible"] == ["mixer", "channel_rack", "browser", "plugin", "plugin_generator"]
+    cur.update(ch)
+    ch, _ = map_record({"kind": "state", "changed": {"focused": ["channel_rack"]}, "removed": []}, cur)
+    assert ch["view.visible"] == ["mixer", "channel_rack", "browser"]
+    cur.update(ch)
+    ch, _ = map_record({"kind": "state", "changed": {"hint": "x"}, "removed": []}, cur)
+    assert "view.visible" not in ch                                     # unrelated change: no churn
+
+
 def test_full_channel_list_sees_moves_and_deletes():
     """Live 12-05: Alt+Up moved Clarinet 1 above Warm Pad and the index-patched list never saw it."""
     cur = {"channel.names": ["Kick", "Warm Pad", "Clarinet 1"], "channel.selected": 2,

@@ -190,8 +190,10 @@ class FlScriptAdapter(BaseAdapter):
     def describe(self) -> list[KeySpec]:
         k = KeySpec
         return [
-            k("view.visible", "list[str]", "open FL windows: mixer, channel_rack, playlist, piano_roll, browser, plugin"),
-            k("view.focused", "list[str]", "the focused FL window(s)"),
+            k("view.visible", "list[str]", "open FL windows: mixer, channel_rack, playlist, piano_roll, browser; "
+              "a plugin window only while it's focused"),
+            k("view.focused", "list[str]", "the focused FL window(s); a plugin window shows as plugin plus "
+              "plugin_generator or plugin_effect. To wait for a plugin to open: plugin.focused == \"FLEX\""),
             k("view.caption", "str", "caption of the focused FL window"),
             k("hover.label", "str", "FL's hint bar: the control under the mouse, or what just happened"),
             k("plugin.focused", "str", "name of the focused plugin window"),

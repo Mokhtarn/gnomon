@@ -10,6 +10,6 @@ Each practice is listed with the impact it had, shown by evidence in the repo.
 | **Broken-contract check** (targeted mutation) | 6 of 6 deliberate breaks caught by their guarding tests | [broken-contract.md](broken-contract.md) |
 | **A local plan checker in front of the model** | 11 live repair rounds; the already-true check turns false "done"s into repairs (2 of 12 Opus-fast plans in the rerun) | `brain/checks.py`, [error-analysis.md](error-analysis.md) |
 | **Spend ledger and hard cap** | Six planner settings, 72-plan reruns and live tests were run on a ~$20 budget without overrun | `brain/planner.py`, `%LOCALAPPDATA%\Gnomon\spend.jsonl` |
-| **Decision log** | 116 decisions, each with its reason, trade-off, who decided and its status; cited by number across the docs and code | [docs/DECISIONS.md](../docs/DECISIONS.md) |
+| **Decision log** | 117 decisions, each with its reason, trade-off, who decided and its status; cited by number across the docs and code | [docs/DECISIONS.md](../docs/DECISIONS.md) |
 | **Watchdog for a stuck app adapter** | Built after a live Excel freeze; swaps a stalled adapter for a fresh one mid-task | #96, `tests/test_watchdog.py` |
 | **CI on Windows and Linux** (added 2026-12-05) | Runs the suite, the broken-contract check and the reproduction check on every push. **No regression caught yet**: it is new | `.github/workflows/tests.yml` |

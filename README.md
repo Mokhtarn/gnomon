@@ -26,7 +26,7 @@ Needs Python 3.12 and [uv](https://docs.astral.sh/uv/).
 cd gnomon
 uv sync
 uv run python ../evaluation/reproduce.py        # everything below in one go, compared with the report: 6/6 match
-uv run pytest                                   # Windows: 204 passed. Linux/macOS: 186 passed, 12 skipped (need Win32)
+uv run pytest                                   # Windows: 207 passed. Linux/macOS: 189 passed, 12 skipped (need Win32)
 uv run python ../evaluation/broken_contract.py  # 6 contracts broken one at a time; each is caught by its test
 uv run python -m gnomon.lab.traces ../evaluation/traces/*   # the trace summary on the committed traces
 ```
@@ -64,7 +64,7 @@ uv run python -m gnomon.lab.traces ../evaluation/traces/*   # the trace summary 
 | Path | What |
 |---|---|
 | `gnomon/src/gnomon/` | The app: `adapters/` (Excel, Word, FL, UI Automation, windows), `brain/` (context, planner, checks, vision, questions), `engine/` (the step engine, conditions), `locator/` (pointing), `stage/` (overlay, bar, popup), `lab/` (evaluation tools) |
-| `gnomon/tests/` | 204 tests; replay data in `tests/data/` |
+| `gnomon/tests/` | 207 tests; replay data in `tests/data/` |
 | `evaluation/` | Submission evidence: traces, Failure Matrix, security, error analysis, broken-contract check, baseline and fresh cases |
 | `research/` | Experiments and measurements, including the independent (Codex, blind) planner evaluation in `research/codex-eval/` |
 | `docs/` | Architecture, adapter interface, decisions |

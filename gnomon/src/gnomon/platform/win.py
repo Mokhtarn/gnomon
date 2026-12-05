@@ -239,6 +239,55 @@ def virtual_screen() -> Rect:
     return (l, t, l + user32.GetSystemMetrics(78), t + user32.GetSystemMetrics(79))
 
 
+class _MONITORINFO(ctypes.Structure):
+    _fields_ = [("cbSize", wt.DWORD), ("rcMonitor", wt.RECT), ("rcWork", wt.RECT), ("dwFlags", wt.DWORD)]
+
+
+_process_dpi: dict[int, int] = {}
+
+
+def scale_rect(rect: Rect, origin: tuple[int, int], f: float) -> Rect:
+    """Scale rect by f about origin (a monitor's top-left, which DPI scaling leaves in place)."""
+    ox, oy = origin
+    return (round(ox + (rect[0] - ox) * f), round(oy + (rect[1] - oy) * f),
+            round(ox + (rect[2] - ox) * f), round(oy + (rect[3] - oy) * f))
+
+
+def dpi_fix(hwnd) -> tuple[tuple[int, int], float]:
+    """(monitor origin, factor) to turn an app's reported screen positions into real pixels.
+
+    Excel's PointsToScreenPixels counts with the scaling Windows had when Excel started. If its
+    window is now on a screen with another scaling (a 100% monitor plugged into a 125% laptop),
+    every position comes back too big (x1.25) and the ring lands off to the right and below.
+    Factor 1.0 whenever the two agree (one screen, or same scaling), so nothing changes there.
+    """
+    try:
+        win_dpi = user32.GetDpiForWindow(wt.HWND(hwnd))
+        pid = pid_of(hwnd)
+        if pid not in _process_dpi:
+            h = kernel32.OpenProcess(0x1000, False, pid)          # PROCESS_QUERY_LIMITED_INFORMATION
+            if not h:
+                return (0, 0), 1.0
+            try:
+                user32.GetSystemDpiForProcess.argtypes = [wt.HANDLE]
+                _process_dpi[pid] = user32.GetSystemDpiForProcess(h)
+            finally:
+                kernel32.CloseHandle(h)
+        app_dpi = _process_dpi[pid]
+        if not win_dpi or not app_dpi or win_dpi == app_dpi:
+            return (0, 0), 1.0
+        user32.MonitorFromWindow.restype = wt.HANDLE
+        user32.MonitorFromWindow.argtypes = [wt.HWND, wt.DWORD]
+        mon = user32.MonitorFromWindow(wt.HWND(hwnd), 2)        # MONITOR_DEFAULTTONEAREST
+        mi = _MONITORINFO(cbSize=ctypes.sizeof(_MONITORINFO))
+        user32.GetMonitorInfoW.argtypes = [wt.HANDLE, ctypes.POINTER(_MONITORINFO)]
+        if not user32.GetMonitorInfoW(mon, ctypes.byref(mi)):
+            return (0, 0), 1.0
+        return (mi.rcMonitor.left, mi.rcMonitor.top), win_dpi / app_dpi
+    except (AttributeError, OSError):
+        return (0, 0), 1.0
+
+
 def on_screen(rect: Rect, min_px: int = 4) -> bool:
     """True if at least a min_px square of rect is on the desktop (minimised windows sit at -32000)."""
     v = virtual_screen()

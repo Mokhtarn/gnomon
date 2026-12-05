@@ -1,5 +1,5 @@
 """Tests that need Windows (they import the app's wiring or FL's panel code, which load Win32
-APIs) are skipped elsewhere, so the rest of the suite runs on any OS: 186 of 204 tests, checked
+APIs) are skipped elsewhere, so the rest of the suite runs on any OS: 186 of 207 tests, checked
 by running with the Windows-only modules blocked (EVALUATION.md, criterion 13)."""
 import os
 import sys

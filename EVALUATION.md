@@ -18,7 +18,7 @@ All commands run from `gnomon/` after `uv sync`. **Every test and offline check 
 |---|---|---|
 | **Everything below, compared with this report** | `uv run python ../evaluation/reproduce.py` | `6/6 match` |
 | Any request, planned against a saved app context (key needed, ~$0.05) | `uv run python -m gnomon.lab.try_request "<request>"` | the plan, each step's condition, the checks' verdict |
-| Whole test suite | `uv run pytest` | 204 passed on Windows; on Linux/macOS 186 passed, 12 skipped (need Win32) |
+| Whole test suite | `uv run pytest` | 207 passed on Windows; on Linux/macOS 189 passed, 12 skipped (need Win32) |
 | Failure cases | `uv run pytest tests/test_failures.py tests/test_session.py tests/test_security.py` | all pass |
 | Broken-contract check | `uv run python ../evaluation/broken_contract.py` | 6/6 caught, then the whole suite passes |
 | Trace summary on the committed traces | `uv run python -m gnomon.lab.traces ../evaluation/traces/*` | 5 attempts; done 3; the table in [evaluation/traces/summary.md](evaluation/traces/summary.md) |
@@ -193,7 +193,7 @@ All commands run from `gnomon/` after `uv sync`. **Every test and offline check 
 
 ## 9. Failure handling
 
-- **The matrix:** [evaluation/failure-matrix.md](evaluation/failure-matrix.md). It has 16 failures, each with its detection, retry or fallback, what the user sees, expected vs observed, and evidence.
+- **The matrix:** [evaluation/failure-matrix.md](evaluation/failure-matrix.md). It has 17 failures, each with its detection, retry or fallback, what the user sees, expected vs observed, and evidence.
 - **Tested end to end offline:** rows 1–8 (and 9, the watchdog, with a fake adapter).
 - **Harder variations:**
   - fast-mode rate limit, then a successful retry;
@@ -243,7 +243,7 @@ All commands run from `gnomon/` after `uv sync`. **Every test and offline check 
 - **Configuration:** `GNOMON_BUDGET`, `.env`, the model table `MODELS` in `brain/planner.py`.
 - **Dependencies:** `gnomon/pyproject.toml` and `uv.lock`.
 - **The user's route:** [README.md](README.md) and [gnomon/README.md](gnomon/README.md).
-- **A targeted test detects a broken contract** ([evaluation/broken-contract.md](evaluation/broken-contract.md)): 6 contracts each broken in a temporary copy, all 6 caught by their guarding tests; the unbroken code then passes the whole suite (204).
+- **A targeted test detects a broken contract** ([evaluation/broken-contract.md](evaluation/broken-contract.md)): 6 contracts each broken in a temporary copy, all 6 caught by their guarding tests; the unbroken code then passes the whole suite (207).
 - **Level claimed:** 5.
 
 ## 13. Reproducibility and report
@@ -259,6 +259,6 @@ All commands run from `gnomon/` after `uv sync`. **Every test and offline check 
   - offline tests and the broken-contract check must match exactly;
   - live latencies vary with the network and API load, so expect a first step within ±1 s of the medians above;
   - plan contents vary between runs (one sample per request), which is why outcomes are judged by final state.
-- **On a non-Windows machine:** `uv run pytest` gives 186 passed, 12 skipped. The 12 need Win32 APIs and are skipped by `tests/conftest.py`. This was checked on Windows by blocking the Windows-only modules: `uv run python ../evaluation/check_non_windows.py`. The trace summary, the broken-contract check and `baseline/check.py` are plain Python. The app itself needs Windows.
+- **On a non-Windows machine:** `uv run pytest` gives 189 passed, 12 skipped. The 12 need Win32 APIs and are skipped by `tests/conftest.py`. This was checked on Windows by blocking the Windows-only modules: `uv run python ../evaluation/check_non_windows.py`. The trace summary, the broken-contract check and `baseline/check.py` are plain Python. The app itself needs Windows.
 - **The reviewer's rerun:** `uv run python ../evaluation/reproduce.py` reruns the main test (the whole suite), the failure cases, the trace numbers and the broken-contract check, and compares each with this report: 6/6 match on 2026-12-05. CI runs it on Windows and Linux on every push (`.github/workflows/tests.yml`).
 - **Level claimed:** 4 (5 once an independent reviewer has run it).

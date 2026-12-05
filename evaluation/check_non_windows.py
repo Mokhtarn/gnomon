@@ -3,7 +3,7 @@
 be skipped (tests/conftest.py), not fail.
 
     cd gnomon
-    uv run python ../evaluation/check_non_windows.py      # expected: 186 passed, 12 skipped
+    uv run python ../evaluation/check_non_windows.py      # expected: 189 passed, 12 skipped
 On Linux or macOS just run `uv run pytest`.
 """
 import importlib.abc

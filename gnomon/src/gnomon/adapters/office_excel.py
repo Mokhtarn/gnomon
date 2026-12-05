@@ -595,6 +595,9 @@ class ExcelAdapter(BaseAdapter):
         pane = xl.ActiveWindow.ActivePane
         rect = (pane.PointsToScreenPixelsX(rng.Left), pane.PointsToScreenPixelsY(rng.Top),
                 pane.PointsToScreenPixelsX(rng.Left + rng.Width), pane.PointsToScreenPixelsY(rng.Top + rng.Height))
+        origin, f = win.dpi_fix(xl.Hwnd)              # screens with different scaling (decision 117)
+        if f != 1.0:
+            rect = win.scale_rect(rect, origin, f)
         if rect[2] - rect[0] < 2 or not win.on_screen(rect):
             return None
         # Only the part inside Excel's window counts (the range may be partly scrolled away)

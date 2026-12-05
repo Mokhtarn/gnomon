@@ -48,4 +48,4 @@ If Gnomon crashes, the run folder has `crash.log` with every thread's stack, and
 uv run pytest
 ```
 
-204 tests on Windows; on Linux or macOS 186 pass and 12 that need Win32 are skipped. The engine tests replay the real FL sessions recorded in Milestone 0 (a scrubbed copy in `tests/data/fl_replay/`). The submission's evidence and rerun commands are in [../EVALUATION.md](../EVALUATION.md).
+207 tests on Windows; on Linux or macOS 189 pass and 12 that need Win32 are skipped. The engine tests replay the real FL sessions recorded in Milestone 0 (a scrubbed copy in `tests/data/fl_replay/`). The submission's evidence and rerun commands are in [../EVALUATION.md](../EVALUATION.md).

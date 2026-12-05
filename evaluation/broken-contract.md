@@ -21,7 +21,7 @@ The script exits with 0 only if every break is caught and the unbroken suite pas
 | A plan with check errors gets one repair round | `src/gnomon/brain/session.py` | `tests/test_session.py::test_a_plan_with_errors_gets_one_repair_round` | **caught** | 1 failed |
 | The engine steps back when a step's `needs` breaks | `src/gnomon/engine/engine.py` | `tests/test_engine_plan.py tests/test_goal.py tests/test_engine_fl.py` | **caught** | 3 failed, 17 passed |
 
-**Unbroken code, whole suite:** 204 passed in 7.3 s.
+**Unbroken code, whole suite:** 207 passed in 7.3 s.
 
 **Two of these contracts came from real failures**, so the test is a regression test for a fault seen in a trace:
 - **Spend cap:** run `20261205-093646` (scrubbed copy: [traces/spend-cap-silent-failure](traces/spend-cap-silent-failure/events.jsonl)) shows "add a soft synth" with no plan and no message. The `thread_error` event is `BudgetExceeded`. Fixed in `brain/session.py` (`_plan`).

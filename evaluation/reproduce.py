@@ -39,7 +39,7 @@ def pytest(*args: str) -> str:
 
 # 1. the main test: the whole suite
 last = pytest()
-expected = "204 passed" if sys.platform == "win32" else "186 passed, 12 skipped"
+expected = "207 passed" if sys.platform == "win32" else "189 passed, 12 skipped"
 check("whole suite", last.startswith(expected), last)
 
 # 2. the failure cases (Failure Matrix rows 1-8) and the security controls

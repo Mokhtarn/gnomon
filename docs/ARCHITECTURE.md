@@ -237,7 +237,7 @@ Qt (overlay, bar, popup) on the main thread; the engine on its own; Raw Input, w
 
 ```
 cd gnomon
-uv run pytest          # 204 passed (2026-12-05, Windows); Linux/macOS: 186 passed, 12 skipped. No API key or app needed
+uv run pytest          # 207 passed (2026-12-05, Windows); Linux/macOS: 189 passed, 12 skipped. No API key or app needed
 ```
 
 | Area | Files |

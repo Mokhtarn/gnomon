@@ -18,7 +18,7 @@ uv sync
 uv run python ../evaluation/reproduce.py
 ```
 **Expected:** `6/6 match`. That covers:
-- the whole suite: 204 tests on Windows; 186 plus 12 skipped elsewhere;
+- the whole suite: 207 tests on Windows; 189 plus 12 skipped elsewhere;
 - the failure and security tests;
 - the trace numbers in the report;
 - six contracts deliberately broken, each caught by its test.

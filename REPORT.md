@@ -75,7 +75,7 @@ All numbers are from live runs on the author's PC (Windows 11, one 1920×1080 sc
 
 ## 5. What goes wrong, and what we changed
 
-- **The Failure Matrix** ([evaluation/failure-matrix.md](evaluation/failure-matrix.md)) has 16 failures. Each has its detection, fallback and what the user sees; 8 are tested end to end at the real planner interface.
+- **The Failure Matrix** ([evaluation/failure-matrix.md](evaluation/failure-matrix.md)) has 17 failures. Each has its detection, fallback and what the user sees; 8 are tested end to end at the real planner interface.
 - **The error analysis** ([evaluation/error-analysis.md](evaluation/error-analysis.md)) separates:
   - **adapter faults** (a fact reported `B8#1` instead of `B8`, so a correct plan stalled);
   - **model mistakes** (conditions already true before the user acts, which give a false "done");

@@ -168,6 +168,8 @@ class Gnomon:
         if self._peek_on() and kind.startswith("mouse:") and kind.endswith("_down"):
             self.stage.set_extras(peek=None)          # Show me's ring goes on the next click
         self.engine.post("input", kind, t)
+        if kind == "mouse:wheel":
+            self.locator.user_scrolled(t)
         for a in self.adapters:
             a.user_acted(kind, t)
 

@@ -44,11 +44,25 @@ Item {
             selectionColor: root.accent
             clip: true
             focus: true
+            cursorVisible: activeFocus || bar.shown
+            // our own blinking caret (live 12-05: no cursor showed where typing would go)
+            cursorDelegate: Rectangle {
+                width: 2 * k; radius: 1 * k
+                color: root.accent
+                SequentialAnimation on opacity {
+                    loops: Animation.Infinite; running: true
+                    NumberAnimation { to: 1; duration: 0 }
+                    PauseAnimation { duration: 530 }
+                    NumberAnimation { to: 0; duration: 120 }
+                    PauseAnimation { duration: 410 }
+                }
+            }
             onAccepted: text.trim().length > 0 ? bar.submit(text.trim()) : bar.cancel()
             Keys.onEscapePressed: bar.cancel()
             Text {
                 anchors.fill: parent
                 verticalAlignment: Text.AlignVCenter
+                z: -1                                 // under the caret
                 text: bar.placeholder
                 color: root.inkDim; font: input.font
                 visible: input.text.length === 0

@@ -49,6 +49,7 @@ DONE_LINGER_S = 8.0      # the recap stays this long
 ACTION_WINDOW_S = 5.0    # an action older than this is not "the action that did it"
 SETTLE_S = 0.8           # a screenshot-checked step is assumed done this long after the user's last action
 GOAL_GRACE_S = 0.6       # a fact goal that's false after the last step gets this long to come true
+NUDGE_IDLE_S = 6.0       # on a Done / Use this one step: acted, then idle this long -> the card says it waits
 PREVIEW_DELAY_S = 0.35   # after a new pick, before Hear it plays it (the preset is still loading)
 MENU_WAIT_S = 20.0       # the longest a check waits for an open menu to close (menu.open can stick)
 
@@ -100,6 +101,8 @@ class Engine:
         self.on_preview: Callable[[float], None] | None = None       # (delay s) -> the app plays it
         self._hear_key: tuple | None = None
         self._actions: list[tuple[float, str]] = []
+        self._step_t = 0.0                       # when the current step was entered
+        self._nudged = False                     # the card is pointing out its Done / Use this one button
         self._settle_at: float | None = None
         self.on_assumed: Callable[[int, Step], None] | None = None   # -> background screenshot check
         # after the last step; each returns True if it took the job (it answers later on the
@@ -179,6 +182,9 @@ class Engine:
         self._actions.append((t, kind))
         if len(self._actions) > 64:
             del self._actions[:32]
+        if self._nudged:                         # working again: the reminder steps back
+            self._nudged = False
+            self._push()
         # a screenshot-checked step: assume it's done once the user has acted and paused
         if self.step is not None and self.step.check == "model" and not self.away:
             self._settle_at = t + SETTLE_S
@@ -380,6 +386,13 @@ class Engine:
         if self.mode == "step" and self._regress is not None:
             if self._resync(t):
                 self._push()
+        # a Done / Use this one step looks stalled if nothing says it's waiting for the user (live
+        # 12-05): once they've worked on it and paused, the card points at its button
+        s = self.step
+        if (s is not None and s.explore and not self._nudged and not self.away and self._actions
+                and self._actions[-1][0] > self._step_t and t - self._actions[-1][0] >= NUDGE_IDLE_S):
+            self._nudged = True
+            self._push()
         elif self.mode == "done" and t - self._done_at > DONE_LINGER_S:
             self._idle()
 
@@ -512,6 +525,7 @@ class Engine:
     def _enter(self, i: int, t: float, reason: str) -> None:
         leaving = self.baselines.get(self.pos)
         self.pos = i
+        self._step_t, self._nudged = t, False
         if reason == "back":
             # Stepping back keeps a baseline from before the user's action, so changed() still
             # sees it: the step's own first baseline, or (if it was skipped) the one we leave.
@@ -748,7 +762,7 @@ class Engine:
             # "Use this one" and Hear it for the first, a plain "Done" for the second (live 12-05)
             v.update(explore=True, options=[self.fmt(o) for o in s.options], now=self._track_value(s),
                      hear=self.can_preview and bool(s.track), hearing=self._hear_key == (r.id, self.pos),
-                     keep="Use this one" if s.track else "Done")
+                     keep="Use this one" if s.track else "Done", nudge=self._nudged)
         return v
 
     def _looking_view(self, s, ring) -> dict:

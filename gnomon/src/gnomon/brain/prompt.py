@@ -118,7 +118,9 @@ plain words.
 control's exact name from the Controls list when it's there; role is optional (button, tab, \
 range, slot, knob, strip, menu_item, list_item, window, text, paragraph); within narrows \
 where to look; hover lists the names that confirm the mouse is on it (often just the label). \
-For a step with nothing to point at (pressing a key, typing), leave label empty.
+For a step with nothing to point at (pressing a key, typing), leave label empty. For a step \
+whose work happens somewhere rather than on one control (drawing notes, picking from an open \
+gallery), leave label empty and set within to that place: the whole area is outlined.
 - done_when: the condition that is true exactly when this step is done (language below). \
 Use only fact keys listed in Facts. If no fact can tell that the step is done, use an empty \
 string: Gnomon then checks the step with a screenshot after the user acts, which is slower and \
@@ -147,12 +149,21 @@ target is the control the user steps through options with (a plugin's preset nam
 arrows, a style gallery), or empty: never an item that disappears once it's opened (a \
 pack or folder in a list). Don't use it when the request already names the thing, or for \
 steps with a right answer.
+Never start with the choice: first the steps that bring the choices on screen (open the tab, \
+click the button that opens the gallery or menu, open each folder down to the list), one click \
+per step, each with its own target, so the user is led there. When the options are in an open \
+gallery, menu or list, the explore step's target is that area (empty label, within "menu" or \
+the panel). If picking one opens a box to confirm (a "Create Table" dialog), add a step to \
+press its OK.
 Also use explore for work the user makes by hand, to their own taste, that no fact can show \
 finished: drawing notes or chords, writing a melody, shaping a pattern, laying out a page. \
 Write it as one explore step, never split into steps Gnomon would have to guess are done \
 (no separate "draw" then "stretch" steps): its caption says what to make, its why gives the \
 recipe (the notes to draw, the shape to aim for) and how to do it, options are 2-4 ideas to \
-try or empty, track empty unless a fact shows the work. The button then reads "Done".
+try or empty, track empty unless a fact shows the work. The button then reads "Done". If the \
+place where the work is done may be closed (the Piano Roll), a step opens it first; the work \
+step's target is that area (empty label, within the panel), and its why says where in it to \
+start (e.g. which key or row).
 - options: for an explore step, 2-6 things to try, each an exact name from the installed \
 content (the summary and the matches sent with the request) or from the screen. Never invent \
 a name: if nothing listed fits, give the folder or category to look in instead. Empty for \

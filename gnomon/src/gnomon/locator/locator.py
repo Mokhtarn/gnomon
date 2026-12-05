@@ -27,6 +27,7 @@ TRACK_EVERY_S = 0.12
 # sometimes misses for one tick, which made the ring flicker and asked vision for nothing (live,
 # 2026-12-03).
 MISS_HOLD_S = 0.4
+SCROLL_SETTLE_S = 0.6           # after the wheel stops, a missed target is looked for again
 
 # Remembered positions are off for now. In FL the hint bar says *what* is under the cursor
 # but not where the control's edges are, so a remembered ring was centred on wherever the
@@ -49,6 +50,7 @@ class Locator:
         self._ring_t = 0.0                             # when an exact adapter last found the ring
         self._ahead: Target | None = None              # the next step's target, looked for early
         self._ahead_done = False
+        self._scrolled = 0.0                           # last mouse wheel, for a fresh look after a miss
         self.seen: SeenBoxes | None = None
         threading.Thread(target=self._run, name="locator", daemon=True).start()
 
@@ -68,6 +70,7 @@ class Locator:
             self._req = (seq, target)
             self._last = {}
             self._req_t = time.perf_counter()
+            self._scrolled = 0.0                       # a wheel turn on an earlier step doesn't count
         self._wake.set()
 
     def prefetch(self, target: Target | None) -> None:
@@ -76,6 +79,10 @@ class Locator:
         with self._lock:
             self._ahead, self._ahead_done = target, False
         self._wake.set()
+
+    def user_scrolled(self, t: float) -> None:
+        """A mouse wheel turn: once it stops, a target vision missed gets another look."""
+        self._scrolled = time.perf_counter()
 
     def cancel(self) -> None:
         with self._lock:
@@ -165,6 +172,12 @@ class Locator:
                 region = Location(rect=_grow(loc.rect, 12), precision="region", confidence=0.6, source="vision")
         # what the card says meanwhile (G): "searching", "missed" or ""
         looking = seen.status(app, target, seq) if ring is None and seen is not None else ""
+        # missed, and the user scrolled and stopped: look again (SCROLL_SETTLE_S after the last turn)
+        if looking == "missed" and self._scrolled and time.perf_counter() - self._scrolled >= SCROLL_SETTLE_S:
+            self._scrolled = 0.0
+            seen.retry(app, target, seq)
+            seen.want(app, seq, target, region.rect if region else None, current=True)
+            looking = "searching"
         if seen is not None:
             self._look_ahead(app, adapters, seen, seq)
         with self._lock:

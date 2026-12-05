@@ -259,6 +259,19 @@ Item {
                 color: root.ink; font.family: root.face; font.pixelSize: 14 * k
                 selectionColor: root.accent
                 clip: true
+                cursorVisible: activeFocus
+                // our own blinking caret (live 12-05: no cursor showed where typing would go)
+                cursorDelegate: Rectangle {
+                    width: 2 * k; radius: 1 * k
+                    color: root.accent
+                    SequentialAnimation on opacity {
+                        loops: Animation.Infinite; running: true
+                        NumberAnimation { to: 1; duration: 0 }
+                        PauseAnimation { duration: 530 }
+                        NumberAnimation { to: 0; duration: 120 }
+                        PauseAnimation { duration: 410 }
+                    }
+                }
                 onAccepted: if (text.trim().length > 0) { popup.send(text.trim(), root.screen); text = "" }
                 Keys.onEscapePressed: text.length > 0 ? popup.focusApp() : popup.dismiss()
                 Keys.onPressed: (event) => {
@@ -268,6 +281,7 @@ Item {
                 }
                 Text {
                     anchors.fill: parent; verticalAlignment: Text.AlignVCenter
+                    z: -1                             // under the caret
                     text: "Ask a question..."
                     color: root.inkFaint; font: input.font
                     visible: input.text.length === 0

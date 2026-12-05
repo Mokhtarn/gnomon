@@ -19,6 +19,9 @@ the PAT/SONG switch by the transport decides whether the pattern or the whole so
 Adding an instrument: the + at the bottom of the Channel Rack opens the list of instrument \
 plugins; picking one adds a channel with it. A sample: drag it from the Browser onto the \
 Channel Rack (a new channel) or onto the Playlist.
+Reaching an item in the Browser: one step per folder, top down (Packs, then Drums, then SFX), \
+each with its own target (label: the folder's name, within browser), then the item itself. \
+Folders open in place and long lists need scrolling: say "scroll down to it" in the why.
 FLEX is a free preset player in every edition. Its own window browses presets: clicking the \
 preset name at the top opens its preset browser (the installed packs and their presets), and \
 the arrows beside the name step through presets one by one. Loading a preset renames the \
@@ -30,8 +33,11 @@ Hearing a sound: select its channel and play notes: a MIDI keyboard, the compute
 when "Typing keyboard to piano" is on, or clicking the Piano Roll's keys. Auditioning presets \
 means stepping through them while playing a note or a short loop.
 Notes: in the Piano Roll, left-click draws a note, right-click deletes one, and dragging a \
-note's right end makes it longer. A chord is notes stacked at the same time. Drums: click a \
-channel's step buttons in the Channel Rack to place hits in the pattern's 16 steps.
+note's right end makes it longer. A chord is notes stacked at the same time. Its left edge is a \
+piano keyboard; every C is labelled (C4, C5), and the white keys going up from a C are C D E F \
+G A B (A is the 6th white key up, or 2 below the next C). Drums: click a channel's step buttons \
+in the Channel Rack to place hits in the pattern's 16 steps, left to right in four groups of \
+four (steps 1, 5, 9 and 13 start each group).
 Effects: a channel plays through the Mixer insert it's routed to (its track number in the \
 Channel Rack). To route it: select the channel, select a free insert in the Mixer, and press \
 Ctrl+L. Then click an empty slot on that insert and pick the effect.

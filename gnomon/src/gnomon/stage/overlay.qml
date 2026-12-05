@@ -448,7 +448,7 @@ Item {
                 property string what: root.v.looking_for ? "“" + root.v.looking_for + "”" : "it"
                 property string where: root.v.looking_in || ""
                 property string line: missed
-                    ? "Couldn't spot " + what + (where ? " — look in " + where + "." : " on screen; the step says where.")
+                    ? "Couldn't spot " + what + (where ? " in " + where : "") + ". Scroll if it's further down; I'll look again."
                     : "Finding " + what + (where ? " in " + where : "") + "…"
                 visible: opacity > 0.01
                 opacity: on ? 1 : 0
@@ -561,6 +561,15 @@ Item {
                     color: root.inkDim; font.family: root.face; font.pixelSize: 13 * k
                     elide: Text.ElideRight
                 }
+                // the step waits for the user: say so once they've paused (live 12-05: it looked stalled)
+                Text {
+                    visible: !!root.v.nudge
+                    width: parent.width
+                    text: (root.v.keep === "Done" ? "Press Done when you're happy with it."
+                                                  : "Press Use this one to keep it, or keep trying.")
+                    color: root.accent; font.family: root.face; font.pixelSize: 13 * k; font.weight: Font.Medium
+                    wrapMode: Text.WordWrap
+                }
                 Flow {                           // wraps when the card is narrow
                     width: parent.width
                     spacing: 10 * k
@@ -595,6 +604,15 @@ Item {
                             font.family: root.face; font.pixelSize: 13 * k; font.weight: Font.DemiBold
                         }
                         MouseArea { id: keepArea; anchors.fill: parent; hoverEnabled: true; onClicked: stage.done() }
+                        // a slow pulse while the card waits on this button
+                        SequentialAnimation on scale {
+                            running: !!root.v.nudge
+                            loops: Animation.Infinite
+                            onRunningChanged: if (!running) keepBtn.scale = 1
+                            NumberAnimation { to: 1.07; duration: 520; easing.type: Easing.OutCubic }
+                            NumberAnimation { to: 1.0; duration: 700; easing.type: Easing.InOutSine }
+                            PauseAnimation { duration: 500 }
+                        }
                     }
                 }
             }

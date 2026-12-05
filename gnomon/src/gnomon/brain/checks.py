@@ -176,9 +176,14 @@ def check(plan: dict, ctx: Context, recipe_id: str = "model_plan") -> Checked:
         label, within, role = t.get("label", ""), t.get("within", ""), t.get("role", "")
         if label:
             _check_target(ctx, label, role, within, names, params, where, add)
+        # no label, but a place: the area itself is outlined ("draw in the Piano Roll", "pick one in
+        # the open gallery"). Live 12-05: these targets were dropped, so nothing showed at all
+        area = not label and _area_within(ctx, within)
         steps.append({"id": s.get("id") or f"step{i}", "caption": s.get("caption", ""), "why": s.get("why", ""),
                       "target": ({"label": label, "role": role or None, "within": within or None,
-                                  "hover": t.get("hover") or [], "describe": ""} if label else None),
+                                  "hover": t.get("hover") or [], "describe": ""} if label else
+                                 {"label": "", "role": "area", "within": within, "hover": [], "describe": ""}
+                                 if area else None),
                       "done_when": done or "False", "hold": bool(s.get("hold", True)) and check_mode == "local",
                       "needs": s.get("needs") or None, "mistakes": good_mistakes, "check": check_mode,
                       "look": bool(s.get("look")) and not explore, "explore": explore,
@@ -299,6 +304,14 @@ def _true_now(src: str, params: dict, ctx: Context) -> bool:
         return bool(Condition(src)(CondContext(facts, dict(facts), values)))
     except ConditionError:
         return False
+
+
+def _area_within(ctx: Context, within: str) -> bool:
+    """A place that can be outlined with no control named: an FL panel, or an open menu or gallery."""
+    within = (within or "").strip()
+    if not within:
+        return False
+    return bool(FL_WITHIN.match(within)) if ctx.app == "fl" else within == "menu"
 
 
 def _check_target(ctx, label, role, within, names, params, where, add) -> None:

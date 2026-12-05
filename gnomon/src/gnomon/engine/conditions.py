@@ -61,6 +61,14 @@ def _contains(container, item):
     return any(_lower(x) == il for x in items)     # exact element, ignoring case
 
 
+def _same(a, b) -> bool:
+    """==: text compares ignoring case and spaces at the ends (live 12-05: a heading typed "min"
+    failed `read.a4 == "Min"` and the user had to retype it); everything else exactly."""
+    if isinstance(a, str) and isinstance(b, str):
+        return a.strip().casefold() == b.strip().casefold()
+    return a == b
+
+
 def _contains_text(container, text):
     """Loose match, only when the plan asks for it: an element (or the text) contains `text`,
     ignoring case. contains_text(mixer.slots, "delay") accepts any delay plugin."""
@@ -246,9 +254,9 @@ class Condition:
                 elif a is None or b is None:
                     ok = isinstance(op, ast.NotEq) and a is not b
                 elif isinstance(op, ast.Eq):
-                    ok = a == b
+                    ok = _same(a, b)
                 elif isinstance(op, ast.NotEq):
-                    ok = a != b
+                    ok = not _same(a, b)
                 else:
                     try:
                         ok = {ast.Lt: a < b, ast.LtE: a <= b, ast.Gt: a > b,

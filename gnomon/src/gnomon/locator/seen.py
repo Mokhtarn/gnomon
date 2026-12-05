@@ -180,6 +180,14 @@ class SeenBoxes:
             return ""
         return "missed" if n >= MAX_PER_STEP or (seq, k) in self._rejected else "searching"
 
+    def retry(self, app: AppInfo, t: Target, seq: int) -> None:
+        """The user scrolled after vision gave up (live 12-05: a sample below the fold of the
+        Browser): one more try on the screen as it is now."""
+        k = key_of(app, t)
+        with self._lock:
+            if self._tries.get((seq, k), 0) >= MAX_PER_STEP:
+                self._tries[(seq, k)] = MAX_PER_STEP - 1
+
     def reject(self, app: AppInfo, t: Target, seq: int) -> None:
         k = key_of(app, t)
         self._rejected.add((seq, k))

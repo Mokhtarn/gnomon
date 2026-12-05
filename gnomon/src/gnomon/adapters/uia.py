@@ -424,6 +424,8 @@ class UiaAdapter(BaseAdapter):
     def _locate(self, target: Target) -> Location | None:
         if self.app is None or target.role == "range":
             return None
+        if not target.label:                               # an area, not a control (12-05)
+            return self._menu_area() if target.within == "menu" else None
         el = self._cache.get(target.label)
         if el is not None:
             loc = self._loc(el, current=True)
@@ -460,6 +462,15 @@ class UiaAdapter(BaseAdapter):
         if hidden is not None:
             return self._way_in(hidden, target.label)
         return None
+
+    def _menu_area(self) -> Location | None:
+        """The open menu or gallery as a region: the largest visible popup window of the app."""
+        pops = [win.rect_of(h) for h in win.top_windows(self.app.pid) if h != self.app.hwnd]
+        pops = [r for r in pops if r[2] - r[0] > 40 and r[3] - r[1] > 40 and win.on_screen(r)]
+        if not pops:
+            return None
+        r = max(pops, key=lambda r: (r[2] - r[0]) * (r[3] - r[1]))
+        return Location(rect=r, precision="region", confidence=0.9, source=self.name)
 
     def _way_in(self, el, label: str) -> Location | None:
         """The target exists but is hidden (a gallery's later rows, Word's Title style): ring

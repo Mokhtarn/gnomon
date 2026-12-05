@@ -95,7 +95,7 @@ function dot(slide, x, y, d, color, name) {
   slide.addShape(pres.shapes.OVAL, { x, y, w: d, h: d, fill: { color }, line: { type: "none" }, objectName: name });
 }
 // Progress: the card's own step dots. Done = grey, current = blue pill, ahead = dark.
-const MAIN = 13;
+const MAIN = 14;
 function progress(slide, i) {
   let x = 0.6;
   for (let k = 0; k < MAIN; k++) {
@@ -107,6 +107,13 @@ function progress(slide, i) {
     });
     x += w + 0.08;
   }
+}
+async function logo(name) {
+  const React = require("react"), RDS = require("react-dom/server"), sharp = require("sharp");
+  const si = require("react-icons/si");
+  if (!si[name]) throw new Error("no icon " + name);
+  const svg = RDS.renderToStaticMarkup(React.createElement(si[name], { color: "#F4F4F5", size: 256 }));
+  return "image/png;base64," + (await sharp(Buffer.from(svg)).png().toBuffer()).toString("base64");
 }
 function arrow(slide, x1, y1, x2, y2, color, name) {
   slide.addShape(pres.shapes.LINE, {
@@ -750,7 +757,7 @@ Safety: Gnomon can't click or type. Plan-declared reads must be read-only proper
 
     const lim = [
       ["One app at a time", "a task can’t span FL and Excel"],
-      ["An adapter per app", "without one: UI Automation and vision, slower and less certain"],
+      ["Speed needs app state", "fast steps and step checks both read it; without it, vision and a ~2 s model check"],
       ["5–20¢ a task", "Opus fast planning; cheaper models planned worse"],
       ["Windows only", "COM, UI Automation, a Windows overlay"],
       ["FL needs a setup", "loopMIDI and Gnomon’s script loaded in FL"],
@@ -769,7 +776,7 @@ Safety: Gnomon can't click or type. Plan-declared reads must be read-only proper
       { x: 2.45, y: 4.6, w: 10.05, h: 0.95, fontSize: 13, color: K.dim, valign: "middle" });
 
     kickerLabel(s, "NEXT", 0.6, 5.8, 3);
-    const next = ["A timed tutorial baseline", "App packs for Blender and AutoCAD", "A cheaper planner", "“Why does my piano sound robotic?”"];
+    const next = ["A timed tutorial baseline", "Adapters for CAD and 3D apps  ›", "A cheaper planner", "“Why does my piano sound robotic?”"];
     next.forEach((t, k) => {
       const x = 0.6 + k * 3.09;
       box(s, x, 6.08, 2.86, 0.55, { rectRadius: 0.27, fill: { color: K.surf }, line: { color: K.line, width: 1 }, objectName: "next " + (k + 1) });
@@ -778,10 +785,65 @@ Safety: Gnomon can't click or type. Plan-declared reads must be read-only proper
 
     progress(s, 11);
     s.addNotes(
-`Limits: one app at a time; it needs an adapter per app (otherwise UI Automation and vision, slower); 5–20 cents a task on Opus fast; Windows only; FL needs loopMIDI and the script; and it guides rather than does, on purpose.
+`Limits: one app at a time; speed and step checks depend on the app exposing its state (where it exposes nothing, vision finds the control and a model checks the step, about 2 s instead of about 60 ms); 5–20 cents a task on Opus fast; Windows only; FL needs loopMIDI and the script; and it guides rather than does, on purpose.
 Privacy, said plainly: every plan sends a screenshot of the app window plus its contents (a sheet's cells, a document's outline) to Anthropic's API. Gnomon doesn't save screenshots (only the lab recorder does), and the question popup can go without one (Screen off), but planning always sends one, and nothing is redacted. The run logs keep typed requests, questions and file paths, locally and git-ignored. A fix would be a redaction pass and a local-only mode, which needs a local model.
-Next: a timed tutorial baseline, app packs for Blender and AutoCAD, a cheaper planner, and diagnosis ("why does my piano sound robotic?").
+Next: a timed tutorial baseline, adapters for CAD and 3D apps (next slide), a cheaper planner, and diagnosis ("why does my piano sound robotic?").
 If asked who built what: Claude Code wrote much of the code; I made the product calls (docs/DECISIONS.md), designed the blind evaluation and ran the live tests.`);
+  }
+
+  // =====================================================================
+  // 10b. Next apps: what each exposes, and the way in
+  // =====================================================================
+  {
+    const s = content("Close");
+    s.addText("11  ·  NEXT APPS", { placeholder: "kicker" });
+    s.addText("Any app that exposes its state can get an adapter", { placeholder: "title" });
+
+    kickerLabel(s, "BUILT", 0.6, 1.98, 2);
+    const built = [["Word", "COM"], ["Excel", "COM"], ["FL Studio", "MIDI script, through loopMIDI"]];
+    let bx = 1.55;
+    built.forEach(([a, b], k) => {
+      const w = k === 2 ? 4.2 : 2.1;
+      box(s, bx, 1.82, w, 0.5, { rectRadius: 0.25, fill: { color: K.good, transparency: 88 }, line: { color: K.good, width: 1, transparency: 40 }, objectName: "built " + a });
+      T(s, [{ text: a + "  ", options: { fontFace: F.semi, color: K.ink } }, { text: b, options: { fontFace: F.mono, color: K.dim, fontSize: 11 } }],
+        { x: bx, y: 1.82, w, h: 0.5, fontSize: 13.5, align: "center", valign: "middle" });
+      bx += w + 0.18;
+    });
+
+    kickerLabel(s, "NEXT  ·  THE WAY IN  ·  WHAT IT CAN READ", 0.6, 2.62, 8);
+    const apps = [
+      ["SiAutocad", "AutoCAD", "COM, like Excel", "drawing, layers, the active command"],
+      ["SiAutodeskrevit", "Revit", ".NET add-in", "model, open view, change events"],
+      ["SiSketchup", "SketchUp", "Ruby extension", "active tool, selection, observers"],
+      ["SiRhinoceros", "Rhino", "RhinoCommon plug-in", "selection, the running command"],
+      ["SiBlender", "Blender", "Python add-on, like FL’s", "mode, selection, the scene"],
+      ["SiAutodeskmaya", "Maya", "commandPort socket", "scene, selection, scriptJob events"],
+      ["SiBitwig", "Bitwig Studio", "controller script, FL’s route", "tracks, devices, transport"],
+      ["SiDavinciresolve", "DaVinci Resolve", "Python scripting API", "page, timeline; no events, so poll"],
+    ];
+    for (let i = 0; i < apps.length; i++) {
+      const [icon, name, route, reads] = apps[i];
+      const x = 0.6 + (i % 4) * 3.07, y = 2.92 + Math.floor(i / 4) * 1.43;
+      box(s, x, y, 2.88, 1.28, { rectRadius: 0.1, objectName: "app " + name });
+      s.addImage({ data: await logo(icon), x: x + 0.2, y: y + 0.2, w: 0.36, h: 0.36, altText: name + " logo", objectName: "logo " + name });
+      T(s, name, { x: x + 0.68, y: y + 0.2, w: 2.1, h: 0.36, fontFace: F.semi, fontSize: 15, valign: "middle" });
+      T(s, route, { x: x + 0.2, y: y + 0.66, w: 2.6, h: 0.26, fontFace: F.mono, fontSize: 10.5, color: K.ring });
+      T(s, reads, { x: x + 0.2, y: y + 0.93, w: 2.6, h: 0.3, fontSize: 11.5, color: K.dim });
+    }
+
+    ring(s, 0.6, 5.88, 12.1, 0.72, H.accent3, "ring on pixels only", 0.12);
+    T(s, "Pixels only", { x: 0.85, y: 5.88, w: 1.8, h: 0.72, fontFace: F.semi, fontSize: 15, color: K.amber, valign: "middle" });
+    T(s, "Third-party plugin windows (VSTs) and remote desktops expose nothing: vision finds the control and a model checks the step, about 2 s each instead of about 60 ms.",
+      { x: 2.6, y: 5.88, w: 9.9, h: 0.72, fontSize: 13, color: K.dim, valign: "middle" });
+
+    progress(s, 12);
+    s.addNotes(
+`Next apps. "Gnomon's speed comes from reading the app, so the question for any new app is what it exposes."
+Built: Word and Excel through COM; FL Studio through its MIDI controller scripting, over loopMIDI. That's the pattern: if FL had no scripting, there'd be no FL adapter.
+CAD: AutoCAD has COM like Excel, with BeginCommand/EndCommand events, so 'which command are you in' is a fact. Revit is a .NET add-in with a DocumentChanged event. SketchUp's Ruby API has observers, including the active tool. Rhino's RhinoCommon plug-ins see selection and commands.
+3D and media: Blender and Maya have full Python access (Maya's commandPort lets another process ask). Bitwig's controller scripts are the same route as FL's. DaVinci Resolve scripts can read the page and timeline but don't push events, so Gnomon would poll.
+Where nothing is exposed (a VST plugin's own window, a remote desktop) Gnomon falls back to vision and model checks: it still works, but each step takes about 2 seconds and is less certain.
+Logos are the makers' trademarks, shown only to name the apps.`);
   }
 
   // =====================================================================

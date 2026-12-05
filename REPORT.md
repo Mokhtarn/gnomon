@@ -53,8 +53,8 @@ All numbers are from live runs on the author's PC (Windows 11, one 1920×1080 sc
 | Vision pointing in FL | precise ring on 36 of 42 targets (35 right, 1 wrong), soft region on 6 | 42 | research/m3-vision-pointing.md |
 | Follow-up memory vs none (the simpler design), same 5 cases | **5/5** with memory, **2/5** without | 5 cases × 2 | research/followup-memory.md |
 | Injection fixture: plans that told the user to do what the cells said | **0/10** (5 with the rule, 5 without); when the user asked for it, **4/4 asked first** | 14 plans | evaluation/security |
-| Baseline: screenshot-and-chat vs Gnomon on matched tasks | **pending** (protocol ready, run tonight) | 1–2 testers | evaluation/USER_TASKS.md §3 |
-| Fresh, held-out cases | **pending** (7 cases frozen before running) | 7 | evaluation/fresh-cases.md |
+| Baseline: screenshot-and-chat vs Gnomon, the same task | median **76 s** by chat vs **29 s** with Gnomon; faster for every tester; 6/6 finished | 3 testers | evaluation/baseline/results-2026-12-05.md |
+| Fresh, held-out cases | **not run** before the deadline (7 cases frozen, for the reviewer to try) | 7 | evaluation/fresh-cases.md |
 
 **How to read 37/61.** These were development and test sessions, by the author and one friend (a novice). Many stops were deliberate, made to move on to the next try, and the logs don't record why. Treat it as a lower bound on completion during development, not a success rate. The fresh-case drill is the cleaner measure.
 
@@ -75,7 +75,7 @@ All numbers are from live runs on the author's PC (Windows 11, one 1920×1080 sc
 
 ## 5. What goes wrong, and what we changed
 
-- **The Failure Matrix** ([evaluation/failure-matrix.md](evaluation/failure-matrix.md)) has 17 failures. Each has its detection, fallback and what the user sees; 8 are tested end to end at the real planner interface.
+- **The Failure Matrix** ([evaluation/failure-matrix.md](evaluation/failure-matrix.md)) has 18 failures. Each has its detection, fallback and what the user sees; 8 are tested end to end at the real planner interface.
 - **The error analysis** ([evaluation/error-analysis.md](evaluation/error-analysis.md)) separates:
   - **adapter faults** (a fact reported `B8#1` instead of `B8`, so a correct plan stalled);
   - **model mistakes** (conditions already true before the user acts, which give a false "done");
@@ -88,7 +88,8 @@ All numbers are from live runs on the author's PC (Windows 11, one 1920×1080 sc
 
 ## 6. Limits
 
-- **The baseline isn't measured yet.** The claim that Gnomon is faster and easier than screenshot-and-chat rests, until the comparison is run, on the per-step latency and the design, not on users.
+- **The baseline is small:** 3 testers, one task, route order not recorded. It points one way (29 s vs 76 s, every tester), but it isn't a controlled study.
+- **A false "done" found live, not fixed:** a condition on a plan-defined read that was already true escaped the local check (Failure Matrix row 18).
 - **Windows only, one app at a time;** a task can't span apps.
 - **Deep support needs an adapter** (Excel 605 lines, Word 411, FL ~990). Other apps get UI Automation and vision: slower and less certain.
 - **Cost:** 5–20 ¢ a task on Opus 5.5 fast. Fine for learning; high for daily use.

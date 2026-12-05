@@ -63,7 +63,7 @@ All commands run from `gnomon/` after `uv sync`. **Every test and offline check 
 - **Threshold, applied to fresh cases ([evaluation/fresh-cases.md](evaluation/fresh-cases.md)):**
   - **accept without review** when Gnomon reports done, every step was fact-confirmed, and the independent final-state check passes;
   - **review needed** when any step was screenshot-checked (`assumed_then_checked > 0` in the trace summary).
-- **Result on the fresh cases:** **PENDING**, the live drill ([evaluation/USER_TASKS.md](evaluation/USER_TASKS.md) §4).
+- **Result on the fresh cases:** **not run** before the deadline; the cases stay frozen for a later run, or for the reviewer to try. The live drill: ([evaluation/USER_TASKS.md](evaluation/USER_TASKS.md) §4).
 - **Level claimed:** 3 now; 4–5 if the fresh drill is run.
 
 ## 3. Agentic design
@@ -116,9 +116,9 @@ All commands run from `gnomon/` after `uv sync`. **Every test and offline check 
 - **Protection from tuning:**
   - the fresh cases were checked against every logged request and the evaluation sets. Three near-duplicates were replaced before freezing;
   - no code is changed during the drill.
-- **Result: PENDING** (the user runs the baseline tonight; n will be 1–2 testers).
-- **Level claimed:** 2 until the baseline is run.
-- **Gap:** n = 1–2 testers; same-person order effects are only partly controlled by the alternation.
+- **Result (12-05 evening, 3 testers, one task each way):** screenshot-and-chat took 1:16, 1:01 and 2:10; Gnomon took 0:25, 0:30 and 0:29. Median **76 s vs 29 s** (2.6×), Gnomon faster for every tester, all 6 attempts finished. The testers said the chat route made the task feel bigger than it was, with a cycle of screenshots and switching back that caused frustration, which they expected to be worse in FL Studio. Details and limits: [evaluation/baseline/results-2026-12-05.md](evaluation/baseline/results-2026-12-05.md).
+- **Level claimed:** 4 (a measured comparison against the simpler way, on users other than the author).
+- **Gap:** n = 3 and one task; route order not recorded; completion judged by eye on Orders.xlsx, not by `check.py`.
 
 ## 5. Task completion
 
@@ -128,7 +128,7 @@ All commands run from `gnomon/` after `uv sync`. **Every test and offline check 
   - "Done" means the engine's `task_done`: the last condition held on live facts, and the goal check passed where there was one.
 - **Not a success rate.** These were development runs, and many stops were deliberate, made to try the next thing. The logs don't record why a task was stopped.
 - **One completed task, end to end:** the trace [evaluation/traces/fl-synth-success](evaluation/traces/fl-synth-success/events.jsonl), described step by step in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §3.
-- **Fresh cases, independently verified:** **PENDING** ([evaluation/fresh-cases.md](evaluation/fresh-cases.md); `check.py` reads the saved workbooks with openpyxl, independent of Gnomon's facts).
+- **Fresh cases, independently verified:** **not run** before the deadline ([evaluation/fresh-cases.md](evaluation/fresh-cases.md); `check.py` reads the saved workbooks with openpyxl, independent of Gnomon's facts).
 - **Level claimed:** 3.
 
 ## 6. Tools, state and interface
@@ -152,7 +152,7 @@ All commands run from `gnomon/` after `uv sync`. **Every test and offline check 
   - Each yields the error the card shows, and nothing wrong reaches the engine.
 - **Stale state:** the watchdog swaps a stalled adapter for a fresh one with a fresh snapshot ([gnomon/tests/test_watchdog.py](gnomon/tests/test_watchdog.py)).
 - **A found and fixed interface error:** the spend cap killed the planning thread silently (live, run `20261205-093646`). Now the user sees "Spending cap reached… Raise GNOMON_BUDGET" (`test_spend_cap_stops_the_call_and_the_user_sees_why`).
-- **Live retest: PENDING** ([evaluation/USER_TASKS.md](evaluation/USER_TASKS.md) §1).
+- **Live retest:** not run (offline test only) ([evaluation/USER_TASKS.md](evaluation/USER_TASKS.md) §1).
 - **Level claimed:** 4–5.
 
 ## 7. Traces and diagnosis
@@ -193,12 +193,12 @@ All commands run from `gnomon/` after `uv sync`. **Every test and offline check 
 
 ## 9. Failure handling
 
-- **The matrix:** [evaluation/failure-matrix.md](evaluation/failure-matrix.md). It has 17 failures, each with its detection, retry or fallback, what the user sees, expected vs observed, and evidence.
+- **The matrix:** [evaluation/failure-matrix.md](evaluation/failure-matrix.md). It has 18 failures, each with its detection, retry or fallback, what the user sees, expected vs observed, and evidence.
 - **Tested end to end offline:** rows 1–8 (and 9, the watchdog, with a fake adapter).
 - **Harder variations:**
   - fast-mode rate limit, then a successful retry;
   - a cut-off mid-stream after steps were already shown (only complete steps kept, no half step);
-  - **live: Wi-Fi off in the middle of a running task, PENDING** (USER_TASKS §5).
+  - **live: Wi-Fi off during a running task:** the task carried on, since steps advance on local facts with no model call (run `20261205-231017`, [results](evaluation/baseline/results-2026-12-05.md)).
 - **Safe recovery and no unintended side effects:** Gnomon can't change the app (criterion 10). Every failure leaves the user's file exactly as the user left it; tested by `test_no_input_injection_anywhere_in_the_app`.
 - **Level claimed:** 4.
 

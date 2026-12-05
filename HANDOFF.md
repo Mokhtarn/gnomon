@@ -136,6 +136,8 @@ A **general-purpose Windows desktop guide.**
     - [Vorec, 2026](https://vorec.ai/blog/copilot-vision)
     - [HTMD](https://www.anoopcnair.com/copilot-vision-get-dual-app-support-highlights/)
   - These come from Microsoft's 2025 posts plus third-party pages. Microsoft's own 2026 support pages weren't read directly.
+- **Gopher, FL Studio's own assistant (found 12-05):** in FL Studio 2025 (the user's version) a chat panel trained on the manual; in FL Studio 2026 agentic, changing the project (levels, plugin parameters, routing) after an Approve prompt. Nothing found says it points at controls or follows the user's clicks. This made "FL has no built-in AI" false: the deck now says built-in AI answers or does it for you. FL 2026 also reportedly has a built-in MCP server, a possible adapter route.
+  - Sources: [MusicRadar, Gopher in FL 2025](https://www.musicradar.com/music-tech/fl-studio-2025-introduces-chatgpt-style-ai-assistant-that-offers-music-production-advice-and-helps-you-use-the-daw), [MusicRadar, agentic Gopher](https://www.musicradar.com/music-tech/you-can-now-control-fl-studio-with-an-ai-chatbot-from-inside-the-daw), [Image-Line manual, Gopher control](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/gopher/gopher_control.htm), [FLAIK (third-party, via FL's MCP server)](https://github.com/sadoway7/flaik).
 - **HeyClicky:** a macOS voice assistant that draws guidance over apps. The Windows version has a waitlist.
   - The user's verdict on the community Windows port ([clicky-windows](https://github.com/Bitshank-2338/clicky-windows)), from 11-02: slow, with ~3–5 s of dead air, and uncoordinated.
   - After Milestone 1, the user called Gnomon "far ahead of heyclicky".

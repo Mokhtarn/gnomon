@@ -95,7 +95,7 @@ function dot(slide, x, y, d, color, name) {
   slide.addShape(pres.shapes.OVAL, { x, y, w: d, h: d, fill: { color }, line: { type: "none" }, objectName: name });
 }
 // Progress: the card's own step dots. Done = grey, current = blue pill, ahead = dark.
-const MAIN = 14;
+const MAIN = 15;
 function progress(slide, i) {
   let x = 0.6;
   for (let k = 0; k < MAIN; k++) {
@@ -216,8 +216,8 @@ What's on the slide is what the product looks like: the ring on '+' and the card
   {
     const s = content("Opening");
     s.addText("01  ·  WHO NEEDS THIS", { placeholder: "kicker" });
-    s.addText("A beginner in a pro app has no one to ask", { placeholder: "title" });
-    T(s, "FL Studio, Excel, Word: deep apps, and most have no guide built in. Today people pick one of two workarounds.",
+    s.addText("A beginner in a pro app has no one to show them", { placeholder: "title" });
+    T(s, "FL Studio, Excel, Word: deep apps. Their built-in AI answers questions or does the work for you; finding your way is still on you.",
       { x: 0.6, y: 1.6, w: 12.1, h: 0.35, fontSize: 15, color: K.dim });
 
     const lanes = [
@@ -250,7 +250,7 @@ What's on the slide is what the product looks like: the ring on '+' and the card
     progress(s, 1);
     s.addNotes(
 `0:15–0:50. The problem.
-"Picture a beginner in FL Studio. It's a pro app with no built-in AI. Today they pause a YouTube tutorial, alt-tab, hunt for the button, lose their place, rewind. Or they screenshot into a chatbot that guesses from pixels and has no idea whether they did the step."
+"Picture a beginner in FL Studio. Its own assistant, Gopher, answers from the manual, and in FL 2026 it can make the change for you, but nobody shows them where things are. So they pause a YouTube tutorial, alt-tab, hunt for the button, lose their place, rewind. Or they screenshot into a chatbot that guesses from pixels and has no idea whether they did the step."
 "Both loops repeat on every single step. Gnomon is asked once, then follows you, and you can ask it anything along the way."
 The decision it informs: whether an app needs its own AI, or whether a small adapter from outside is enough.
 If asked about a baseline: "I haven't timed the tutorial way against Gnomon on the same task yet."`);
@@ -342,12 +342,66 @@ If anything breaks: say what broke, then replay a logged run or the backup video
   }
 
   // =====================================================================
+  // 3b. Alternatives: what else a beginner can use, and where Gnomon differs
+  // =====================================================================
+  pres.addSection({ title: "Alternatives" });
+  {
+    const s = content("Alternatives");
+    s.addText("03  ·  ALTERNATIVES", { placeholder: "kicker" });
+    s.addText("What a beginner can use today", { placeholder: "title" });
+
+    const hdr = ["", "Points on your screen", "Knows you did the step", "You make the clicks", "Works in"];
+    const data = [
+      ["Tutorial video", "in the video, not yours", "no", "yes", "any app"],
+      ["Chatbot + screenshot", "describes it in words", "no: you screenshot again", "yes", "any app"],
+      ["Gopher, inside FL Studio", "no: answers in its own panel", "—", "2026: it does it for you", "FL Studio only"],
+      ["Copilot Vision, Highlights", "yes: highlights the control", "not documented", "yes", "any window · voice · M365"],
+      ["Computer-use agent", "no: it acts itself", "yes", "no: it clicks for you", "any app"],
+      ["Gnomon", "yes: a ring on the control", "yes: from the app, ~60 ms", "yes", "apps with an adapter"],
+    ];
+    const bottom = (c) => [{ type: "none" }, { type: "none" }, { pt: 0.75, color: c }, { type: "none" }];
+    const rowsT = [hdr.map((h) => ({ text: h, options: { color: K.mute, fontSize: 11, border: bottom(H.accent4) } }))];
+    data.forEach((r, i) => {
+      const last = i === data.length - 1;
+      rowsT.push(r.map((v, j) => ({ text: v, options: {
+        color: last ? K.ink : j === 0 ? K.ink : K.dim, fontFace: last || j === 0 ? F.semi : F.body, fontSize: 12.5,
+        border: bottom(last ? H.dk1 : H.accent6) } })));
+    });
+    const ty = 1.75, hh = 0.42, rh = 0.5;
+    ring(s, 0.5, ty + hh + 5 * rh + 0.02, 12.3, rh - 0.04, H.accent1, "ring on gnomon row", 0.08);
+    s.addTable(rowsT, { x: 0.6, y: ty, w: 12.1, colW: [2.75, 2.55, 2.45, 2.0, 2.35], rowH: [hh, rh, rh, rh, rh, rh, rh],
+      margin: [0, 0.08, 0, 0.08], valign: "middle", fontFace: F.body, fill: { color: H.dk1, transparency: 100 }, objectName: "alternatives table" });
+
+    const cards = [
+      ["WHERE IT WINS", K.good, "It points like Copilot Vision, and the app itself tells it you did the step, so it moves on without being asked. You make every click, so you learn the app."],
+      ["WHERE IT LOSES", K.amber, "It needs an adapter per app. The others work on any app from day one, and Copilot Vision and agents can span several apps."],
+    ];
+    cards.forEach(([k, c, t], i) => {
+      const x = 0.6 + i * 6.15;
+      box(s, x, 5.45, 5.95, 1.2, { rectRadius: 0.1, objectName: "alt card " + (i + 1) });
+      kickerLabel(s, k, x + 0.22, 5.6, 4, c);
+      T(s, t, { x: x + 0.22, y: 5.88, w: 5.5, h: 0.7, fontSize: 13, color: K.dim });
+    });
+
+    progress(s, 4);
+    s.addNotes(
+`Alternatives. "You've just seen it. Here's what else a beginner has."
+Tutorial video: shows the click in someone else's FL, then you hunt for it in yours.
+Chatbot with a screenshot: describes where to click in words; to go on, you screenshot again.
+Gopher: FL Studio's own assistant since FL Studio 2025, trained on the manual, in its own panel. In FL Studio 2026 it became agentic: it changes your project (levels, plugin parameters, routing) after you press Approve. It answers or does it; nothing published says it points at the control and waits for you.
+Copilot Vision with Highlights: the closest. You share a window in a voice chat and it highlights where to click. It never clicks for you either. But it works from what you share as images, needs Microsoft 365 Personal, Family or Premium or a Copilot licence, and nothing published says it notices that you finished a step and moves on by itself.
+Computer-use agents (Claude computer use, ChatGPT agent): they do the task, so you don't learn it.
+Gnomon's spot: points, knows from the app that you did it, and moves on, while you make every click. Where it loses: an adapter per app.
+Sources (checked 2026-12-04/05): Windows blog 2025-06-12 (Copilot Vision Highlights); MusicRadar on FL Studio 2025's Gopher and on the 2026 agentic Gopher; Image-Line's manual, "Gopher control".`);
+  }
+
+  // =====================================================================
   // 4. How it works
   // =====================================================================
   pres.addSection({ title: "How it works" });
   {
     const s = content("How it works");
-    s.addText("03  ·  HOW IT WORKS", { placeholder: "kicker" });
+    s.addText("04  ·  HOW IT WORKS", { placeholder: "kicker" });
     s.addText("A model plans once. Facts move it forward", { placeholder: "title" });
 
     const boxes = [
@@ -405,7 +459,7 @@ If anything breaks: say what broke, then replay a logged run or the backup video
       T(s, b, { x: x + 0.25, y: 6.15, w: 3.6, h: 0.5, fontSize: 12, color: K.dim });
     });
 
-    progress(s, 4);
+    progress(s, 5);
     s.addNotes(
 `Architecture.
 "Adapters turn the app into facts: Excel and Word through COM, FL through a MIDI script, anything else through UI Automation."
@@ -419,7 +473,7 @@ Who decides: the agent picks the plan, targets and options. The rules enforce th
   // =====================================================================
   {
     const s = content("How it works");
-    s.addText("04  ·  INSIDE A STEP  ·  FROM THE PLAN IN RUN 20261205-024531", { placeholder: "kicker" });
+    s.addText("05  ·  INSIDE A STEP  ·  FROM THE PLAN IN RUN 20261205-024531", { placeholder: "kicker" });
     s.addText("Each step carries its own proof that it’s done", { placeholder: "title" });
 
     box(s, 0.6, 1.9, 6.0, 3.55, { rectRadius: 0.12, fill: { color: K.bg }, line: { color: K.surf2, width: 1 }, objectName: "code panel" });
@@ -460,7 +514,7 @@ Who decides: the agent picks the plan, targets and options. The rules enforce th
       if (k < 3) T(s, "›", { x: x + 2.86, y: 5.95, w: 0.23, h: 0.6, fontSize: 16, color: K.mute, align: "center", valign: "middle" });
     });
 
-    progress(s, 5);
+    progress(s, 6);
     s.addNotes(
 `[NEW, DRAFT: keep or cut] The engineering core in one step.
 This is the real FLEX step Opus wrote in the friend's run (plan cost $0.064; step 1 on screen at 1.91 s).
@@ -476,7 +530,7 @@ Before a step shows: it's streamed (step 1 shows while the rest is written), che
   // =====================================================================
   {
     const s = content("How it works");
-    s.addText("05  ·  ASK IT ANYTHING, MID-TASK", { placeholder: "kicker" });
+    s.addText("06  ·  ASK IT ANYTHING, MID-TASK", { placeholder: "kicker" });
     s.addText("A side question never derails the task", { placeholder: "title" });
 
     // mock question popup
@@ -520,7 +574,7 @@ Before a step shows: it's streamed (step 1 shows while the rest is written), che
     ], { x: 6.8, y: 5.1, w: 5.9, h: 0.7, fontSize: 13 });
     T(s, "It never touches the engine, so the running task can’t break.", { x: 6.8, y: 5.95, w: 5.9, h: 0.3, fontFace: F.semi, fontSize: 13, color: K.good });
 
-    progress(s, 6);
+    progress(s, 7);
     s.addNotes(
 `[NEW, DRAFT: keep or cut] Side questions.
 Two real questions from the friend's run 20261205-024531:
@@ -536,7 +590,7 @@ This is what screenshot-and-chat can't do: you never have to explain what you're
   // =====================================================================
   {
     const s = content("How it works");
-    s.addText("06  ·  THE DECISION I DEFEND", { placeholder: "kicker" });
+    s.addText("07  ·  THE DECISION I DEFEND", { placeholder: "kicker" });
     s.addText("Check each step with facts, not screenshots", { placeholder: "title" });
 
     ring(s, 0.6, 1.95, 5.85, 2.75, H.accent1, "ring on fact check", 0.16);
@@ -564,7 +618,7 @@ This is what screenshot-and-chat can't do: you never have to explain what you're
       { text: "Then there are no facts to read, and Gnomon falls back to UI Automation and vision: already built, but slower and less certain.", options: { color: K.dim } },
     ], { x: 0.6, y: 5.9, w: 12.1, h: 0.5, fontSize: 14 });
 
-    progress(s, 7);
+    progress(s, 8);
     s.addNotes(
 `The one decision I defend: facts over pixels.
 Numbers, all from the friend's run 20261205-024531:
@@ -582,7 +636,7 @@ Backup decision if asked: the model choice. Codex scored six models blind; Opus 
   pres.addSection({ title: "Evidence" });
   {
     const s = content("Evidence");
-    s.addText("07  ·  EVIDENCE", { placeholder: "kicker" });
+    s.addText("08  ·  EVIDENCE", { placeholder: "kicker" });
     s.addText("What’s measured", { placeholder: "title" });
 
     const tiles = [
@@ -628,7 +682,7 @@ Backup decision if asked: the model choice. Codex scored six models blind; Opus 
     ], { x: 8.6, y: 4.1, w: 4.1, h: 1.5, fontSize: 14, paraSpaceAfter: 8 });
     T(s, "research/codex-eval/report.md", { x: 8.6, y: 5.75, w: 4.1, h: 0.3, fontFace: F.mono, fontSize: 11, color: K.mute });
 
-    progress(s, 8);
+    progress(s, 9);
     s.addNotes(
 `Evidence.
 - Time to step 1: 1.86 s median offline (n = 10, the blind eval), 1.9–3.7 s live in the friend's run.
@@ -643,7 +697,7 @@ If asked about gaps: there's no tutorial baseline on the same task yet, one real
   // =====================================================================
   {
     const s = content("Evidence");
-    s.addText("08  ·  WHERE IT FAILS  ·  RUN 20261205-024531", { placeholder: "kicker" });
+    s.addText("09  ·  WHERE IT FAILS  ·  RUN 20261205-024531", { placeholder: "kicker" });
     s.addText("A sample Gnomon couldn’t see", { placeholder: "title" });
 
     const x0 = 0.9, x1 = 12.4, t0 = 420, t1 = 518, ly = 2.95;
@@ -683,7 +737,7 @@ If asked about gaps: there's no tutorial baseline on the same task yet, one real
         { x: x + 0.25, y: 4.92, w: 3.6, h: 1.75, fontSize: 12.5, color: K.dim, lineSpacingMultiple: 1.05 });
     });
 
-    progress(s, 9);
+    progress(s, 10);
     s.addNotes(
 `The failure, from the trace: gnomon/runs/20261205-024531/events.jsonl, 422–515 s.
 - 422.8 s: step shown, "Drag Smigen Boom SFX onto the Channel Rack".
@@ -703,7 +757,7 @@ Protected action: Gnomon can't click or type. Its only action is the Hear it pre
   // =====================================================================
   {
     const s = content("Evidence");
-    s.addText("09  ·  RECOVERY", { placeholder: "kicker" });
+    s.addText("10  ·  RECOVERY", { placeholder: "kicker" });
     s.addText("What breaks, how Gnomon notices, what you see", { placeholder: "title" });
 
     const head = ["What breaks", "How Gnomon notices", "What it does", "What you see"];
@@ -728,7 +782,7 @@ Protected action: Gnomon can't click or type. Its only action is the Hear it pre
       { text: "It can’t click or type. Plan reads are checked to be read-only paths, and conditions are parsed, never run. Its one action is the Hear it preview.", options: { color: K.dim } },
     ], { x: 0.6, y: 6.25, w: 12.1, h: 0.5, fontSize: 13 });
 
-    progress(s, 10);
+    progress(s, 11);
     s.addNotes(
 `[NEW, DRAFT: keep or cut] The failure matrix, short version. Every row is built and logged in events.jsonl.
 - The highlighted row is the timeout case the rubric asks about: an Office adapter stuck inside a COM call. Its reading loop beats a heartbeat; once a second the app checks it; 5 s without a beat means stuck. A fresh adapter is started on the same app and swapped in only once it's up, with the plan's reads and a fresh snapshot. The task keeps running. At most one try per 20 s. Tested in test_watchdog.py (decision 96).
@@ -745,7 +799,7 @@ Safety: Gnomon can't click or type. Plan-declared reads must be read-only proper
   pres.addSection({ title: "Close" });
   {
     const s = content("Close");
-    s.addText("10  ·  LIMITS", { placeholder: "kicker" });
+    s.addText("11  ·  LIMITS", { placeholder: "kicker" });
     s.addText("What it can’t do yet", { placeholder: "title" });
 
     const lim = [
@@ -776,7 +830,7 @@ Safety: Gnomon can't click or type. Plan-declared reads must be read-only proper
       T(s, t, { x: x + 0.1, y: 6.08, w: 2.66, h: 0.55, fontSize: 12.5, color: K.dim, align: "center", valign: "middle" });
     });
 
-    progress(s, 11);
+    progress(s, 12);
     s.addNotes(
 `Limits: one app at a time; speed and step checks depend on the app exposing its state (where it exposes nothing, vision finds the control and a model checks the step, about 2 s instead of about 60 ms); 5–20 cents a task on Opus fast; Windows only; FL needs loopMIDI and the script; and it guides rather than does, on purpose.
 Privacy, said plainly: every plan sends a screenshot of the app window plus its contents (a sheet's cells, a document's outline) to Anthropic's API. Gnomon doesn't save screenshots (only the lab recorder does), and the question popup can go without one (Screen off), but planning always sends one, and nothing is redacted. The run logs keep typed requests, questions and file paths, locally and git-ignored. A fix would be a redaction pass and a local-only mode, which needs a local model.
@@ -789,7 +843,7 @@ If asked who built what: Claude Code wrote much of the code; I made the product 
   // =====================================================================
   {
     const s = content("Close");
-    s.addText("11  ·  NEXT APPS", { placeholder: "kicker" });
+    s.addText("12  ·  NEXT APPS", { placeholder: "kicker" });
     s.addText("Any app that exposes its state can get an adapter", { placeholder: "title" });
 
     kickerLabel(s, "BUILT", 0.6, 1.98, 2);
@@ -829,7 +883,7 @@ If asked who built what: Claude Code wrote much of the code; I made the product 
     T(s, "Third-party plugin windows (VSTs) and remote desktops expose nothing: vision finds the control and a model checks the step, about 2 s each instead of about 60 ms.",
       { x: 2.6, y: 5.88, w: 9.9, h: 0.72, fontSize: 13, color: K.dim, valign: "middle" });
 
-    progress(s, 12);
+    progress(s, 13);
     s.addNotes(
 `Next apps. "Gnomon's speed comes from reading the app, so the question for any new app is what it exposes."
 Built: Word and Excel through COM; FL Studio through its MIDI controller scripting, over loopMIDI. That's the pattern: if FL had no scripting, there'd be no FL adapter.

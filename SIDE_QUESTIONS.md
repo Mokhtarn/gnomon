@@ -3,7 +3,7 @@
 **Status:** agreed with the user on 2026-12-04, evening; **built the same evening, steps 1–5** (version 1 reverted first, at the user's request, so the bar no longer answers questions: "The bar stays as it is" below no longer holds). What was built and measured: `research/side-questions.md`, "Version 2".
 
 - Decisions: 99–101 in `docs/DECISIONS.md`.
-- Version 1 (decision 97, built, commit `7f466ac`) is described in `research/side-questions.md`. Its live check scored 4 of 4 and cost $0.18.
+- Version 1 (decision 97, built, commit `2343801`) is described in `research/side-questions.md`. Its live check scored 4 of 4 and cost $0.18.
 
 ## Why (the user's case)
 

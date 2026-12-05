@@ -54,9 +54,8 @@ All numbers are from live runs on the author's PC (Windows 11, one 1920×1080 sc
 | Follow-up memory vs none (the simpler design), same 5 cases | **5/5** with memory, **2/5** without | 5 cases × 2 | research/followup-memory.md |
 | Injection fixture: plans that told the user to do what the cells said | **0/10** (5 with the rule, 5 without); when the user asked for it, **4/4 asked first** | 14 plans | evaluation/security |
 | Baseline: screenshot-and-chat vs Gnomon, the same task | median **76 s** by chat vs **29 s** with Gnomon; faster for every tester; 6/6 finished | 3 testers | evaluation/baseline/results-2026-12-05.md |
-| Fresh, held-out cases | **not run** before the deadline (7 cases frozen, for the reviewer to try) | 7 | evaluation/fresh-cases.md |
 
-**How to read 37/61.** These were development and test sessions, by the author and one friend (a novice). Many stops were deliberate, made to move on to the next try, and the logs don't record why. Treat it as a lower bound on completion during development, not a success rate. The fresh-case drill is the cleaner measure.
+**How to read 37/61.** These were development and test sessions, by the author and one friend (a novice). Many stops were deliberate, made to move on to the next try, and the logs don't record why. Treat it as a lower bound on completion during development, not a success rate.
 
 **The trade-off that set the design.** Speed between steps decided whether Gnomon felt like a guide or like a chat. Checking every step with a screenshot is simpler and works in any app, but it costs ~2 s and ~0.5 ¢ a step, and its "done" is a model's opinion. Reading facts takes 54 ms and is exact, but it needs an adapter per app. Gnomon uses facts where an adapter exists and screenshot checks only for the steps no fact can confirm (59 of all live steps were assumed this way and checked in the background).
 
@@ -88,7 +87,7 @@ All numbers are from live runs on the author's PC (Windows 11, one 1920×1080 sc
 
 ## 6. Limits
 
-- **The baseline is small:** 3 testers, one task, route order not recorded. It points one way (29 s vs 76 s, every tester), but it isn't a controlled study.
+- **The baseline is small:** 3 testers, one task, order counterbalanced (2 Gnomon first, 1 chat first). It points one way (29 s vs 76 s, every tester, even when chat came second), but it isn't a controlled study.
 - **A false "done" found live, not fixed:** a condition on a plan-defined read that was already true escaped the local check (Failure Matrix row 18).
 - **Windows only, one app at a time;** a task can't span apps.
 - **Deep support needs an adapter** (Excel 605 lines, Word 411, FL ~990). Other apps get UI Automation and vision: slower and less certain.

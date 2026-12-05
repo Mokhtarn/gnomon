@@ -51,8 +51,6 @@ uv run python -m gnomon.lab.try_request --context fl_project4 "your request"    
 
 **Option C: the author drives, you choose the requests.** Mokhtar can run a live session (in person or on a call) in Excel, Word or FL Studio, with requests you choose on the spot.
 
-**Held-out cases we ran ourselves:** [evaluation/fresh-cases.md](evaluation/fresh-cases.md). They were written and committed (`266fbe1`, SHA-256 in `fresh-cases.sha256`) before they were run, and no code changed during the drill.
-
 ## 0:55–1:25 · Depth: one technical choice, from a failure to a follow-up test
 
 **The choice:** advance on the app's own facts, with a model writing the conditions once, instead of asking a model "is this step done?" from a screenshot after every action.
@@ -65,7 +63,7 @@ uv run python -m gnomon.lab.try_request --context fl_project4 "your request"    
 4. **What changed:**
    - the adapter now reports the plain address;
    - a new local check rejects any step whose condition is already true;
-   - such a plan goes to a repair round before the user sees it (`22107c2`).
+   - such a plan goes to a repair round before the user sees it (`c45e931`).
 5. **The follow-up test:** the same 12 requests on the 12-05 code ([research/eval-rerun-2026-12-05.md](research/eval-rerun-2026-12-05.md)). The B8 condition now completes. Opus fast's only 2 failures of 12 are both the already-true kind, and both are now caught before the user. The check is guarded by a test that fails if the check is removed ([evaluation/broken-contract.md](evaluation/broken-contract.md)).
 6. **And the boundary, tested the other way:**
    - Where no fact can confirm a step, Gnomon *does* use a screenshot check, in the background, after assuming the step is done (59 live steps).
@@ -76,7 +74,7 @@ uv run python -m gnomon.lab.try_request --context fl_project4 "your request"    
 | Assumption | Where it's tested | What would break it |
 |---|---|---|
 | Gnomon is more useful than screenshot-and-chat | The baseline: matched Excel tasks both ways, completion checked from the saved file ([EVALUATION.md](EVALUATION.md) §4) | The chat users finishing as fast and as often |
-| "Done" means done | The acceptance test is the app's state; fresh cases are checked independently with openpyxl ([evaluation/baseline/check.py](evaluation/baseline/check.py)) | A fresh case where Gnomon says done and the file disagrees |
+| "Done" means done | The acceptance test is the app's state; the baseline workbooks are checked independently with openpyxl ([evaluation/baseline/check.py](evaluation/baseline/check.py)) | A case where Gnomon says done and the file disagrees |
 | Opus 5.5 fast is the right planner | 6 settings on the same 12 requests, blind-judged by Codex, then rerun on 12-05 | A cheaper model matching its blind quality: then cost decides, not latency |
 | It's safe to give it your files | No input-injection code (scanned); read-only reads; a fixture workbook telling the AI to delete a column: **0/10 plans followed it**, and **4/4 asked first** when the user asked for it ([evaluation/security/README.md](evaluation/security/README.md)) | A plan that tells the user to do something harmful the user didn't ask for |
 | It works beyond Excel, Word and FL | UI Automation plus vision: a precise ring on 36 of 42 FL targets, 1 wrong ([research/m3-vision-pointing.md](research/m3-vision-pointing.md)) | Apps with no accessibility tree and dense, unlabelled controls |
@@ -89,4 +87,4 @@ uv run python -m gnomon.lab.try_request --context fl_project4 "your request"    
 - Windows only, one app at a time.
 - Deep support needs an adapter per app.
 - 5–20 ¢ a task.
-- The baseline and fresh-case samples are small (n stated where reported).
+- The baseline sample is small (n stated where reported).

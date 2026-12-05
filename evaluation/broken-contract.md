@@ -10,7 +10,7 @@ uv run python ../evaluation/broken_contract.py
 ```
 The script exits with 0 only if every break is caught and the unbroken suite passes. Each break is listed in `BREAKS` at the top of [broken_contract.py](broken_contract.py), as exact original and broken text.
 
-**Result, 2026-12-05 (commit after `210e927`), Windows 11, Python 3.12:**
+**Result, 2026-12-05 (commit after `4a3e236`), Windows 11, Python 3.12:**
 
 | Contract broken | Edit in | Guarding test | Result | pytest on the broken copy |
 |---|---|---|---|---|
@@ -25,6 +25,6 @@ The script exits with 0 only if every break is caught and the unbroken suite pas
 
 **Two of these contracts came from real failures**, so the test is a regression test for a fault seen in a trace:
 - **Spend cap:** run `20261205-093646` (scrubbed copy: [traces/spend-cap-silent-failure](traces/spend-cap-silent-failure/events.jsonl)) shows "add a soft synth" with no plan and no message. The `thread_error` event is `BudgetExceeded`. Fixed in `brain/session.py` (`_plan`).
-- **Already true:** Codex's independent evaluation found plans whose last step was true before the user acted ([research/codex-eval/report.md](../research/codex-eval/report.md), "Every bad plan"). The check was added in `22107c2`. In today's rerun it flagged the only 2 failed Opus-fast plans of 12 ([research/eval-rerun-2026-12-05.md](../research/eval-rerun-2026-12-05.md)).
+- **Already true:** Codex's independent evaluation found plans whose last step was true before the user acted ([research/codex-eval/report.md](../research/codex-eval/report.md), "Every bad plan"). The check was added in `c45e931`. In today's rerun it flagged the only 2 failed Opus-fast plans of 12 ([research/eval-rerun-2026-12-05.md](../research/eval-rerun-2026-12-05.md)).
 
 **Limit:** six hand-picked breaks, not a full mutation test. They show the guarding tests are sensitive to these contracts, not that every contract is guarded.

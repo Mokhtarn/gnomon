@@ -53,10 +53,6 @@ Timing sheet (fill in, or just say the numbers to Claude):
 | | B1 | Gnomon | | | | |
 | | B2 | Chat | | | | |
 
-## 4. Fresh cases: ~25 min, ~$1 (criteria 2, 5, 13; the professor's "trust")
-
-Run the 7 frozen cases in [fresh-cases.md](fresh-cases.md) exactly as written, **without changing any code in between**. Save the Excel ones. For F4–F7, take a screenshot of the final state (Win+Shift+S) and save it to `evaluation/fresh-cases-shots/` (Claude scrubs anything private before committing).
-
 ## 5. One live fault, a harder variation: 5 min, ~$0.10 (criterion 9)
 
 1. Start a task in Excel: `make the order id column bold`. Wait for the first ring.

@@ -64,7 +64,7 @@ Not yet: the Channel Rack highlight in FL (needs FL open once to read its window
 |---|---|---|
 | "sum of this data as a function in a new sheet" | Plan: add a sheet, then type `=SUM(Sales!B2:B7)` and press Enter. Step 1 appeared after 2.9 s. It said done at the first cell commit | **Wrong:** done without knowing the cell's contents |
 | "… in sheet one" | Sheet1 tab, click A1, type the formula. Done when a cell was committed, even by clicking out without typing | **Wrong,** for the same reason |
-| "there's an error" (the cell showed `#NAME?`) | The model guessed "fix the function name": it could see `#NAME?` but not the formula. A step was already true, the repair round fixed the plan, and the shorter repaired plan then "completed" instantly | **Bug** (fixed in `add8ce7`), plus missing facts |
+| "there's an error" (the cell showed `#NAME?`) | The model guessed "fix the function name": it could see `#NAME?` but not the formula. A step was already true, the repair round fixed the plan, and the shorter repaired plan then "completed" instantly | **Bug** (fixed in `f6085b4`), plus missing facts |
 | "still a problem" | Click A1, fix the misspelled name. Same weak completion check | Unclear |
 
 - **Speed:** first step 2.9–4.9 s after Enter. That's slower than in the comparison (1.85 s), because the first requests also carried more context. To look at.

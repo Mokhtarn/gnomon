@@ -44,7 +44,7 @@ The user can ask a question instead of a task, such as "what does SUM do?" or "w
 
 # Version 2: the question popup, answered by Sonnet (built 2026-12-04, evening)
 
-Version 1's code was reverted at the user's request (`b93e8c0`); version 2 replaces it. Plan and reasons: `SIDE_QUESTIONS.md`; decisions 99–100 (101, the Opus comparison, is still only proposed). What changed for the user: questions have their own popup (Ctrl+Alt+W, or the **?** on the card) instead of the command bar, and the answer streams in. The command bar is for doing things again: a question typed there goes to the planner, which has no answer kind any more.
+Version 1's code was reverted at the user's request (`7c710f8`); version 2 replaces it. Plan and reasons: `SIDE_QUESTIONS.md`; decisions 99–100 (101, the Opus comparison, is still only proposed). What changed for the user: questions have their own popup (Ctrl+Alt+W, or the **?** on the card) instead of the command bar, and the answer streams in. The command bar is for doing things again: a question typed there goes to the planner, which has no answer kind any more.
 
 ## What was built
 

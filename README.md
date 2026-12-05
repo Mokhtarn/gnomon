@@ -66,7 +66,7 @@ uv run python -m gnomon.lab.traces ../evaluation/traces/*   # the trace summary 
 |---|---|
 | `gnomon/src/gnomon/` | The app: `adapters/` (Excel, Word, FL, UI Automation, windows), `brain/` (context, planner, checks, vision, questions), `engine/` (the step engine, conditions), `locator/` (pointing), `stage/` (overlay, bar, popup), `lab/` (evaluation tools) |
 | `gnomon/tests/` | 207 tests; replay data in `tests/data/` |
-| `evaluation/` | Submission evidence: traces, Failure Matrix, security, error analysis, broken-contract check, baseline and fresh cases |
+| `evaluation/` | Submission evidence: traces, Failure Matrix, security, error analysis, broken-contract check, baseline |
 | `research/` | Experiments and measurements, including the independent (Codex, blind) planner evaluation in `research/codex-eval/` |
 | `docs/` | Architecture, adapter interface, decisions |
 | `MILESTONE0–3.md`, `PLAN.md` | The plan and each milestone's progress and live runs |

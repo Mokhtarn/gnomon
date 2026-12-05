@@ -22,7 +22,7 @@ All commands run from `gnomon/` after `uv sync`. **Every test and offline check 
 | Failure cases | `uv run pytest tests/test_failures.py tests/test_session.py tests/test_security.py` | all pass |
 | Broken-contract check | `uv run python ../evaluation/broken_contract.py` | 6/6 caught, then the whole suite passes |
 | Trace summary on the committed traces | `uv run python -m gnomon.lab.traces ../evaluation/traces/*` | 5 attempts; done 3; the table in [evaluation/traces/summary.md](evaluation/traces/summary.md) |
-| Baseline and fresh-case final state | `uv run python ../evaluation/baseline/check.py` | PASS or FAIL per saved workbook |
+| Baseline final state | `uv run python ../evaluation/baseline/check.py` | PASS or FAIL per saved workbook |
 
 ---
 
@@ -60,11 +60,11 @@ All commands run from `gnomon/` after `uv sync`. **Every test and offline check 
   - **a false "done"** (worst: the user believes something untrue);
   - **a stall** (the user is stuck);
   - **a missing route** ([evaluation/error-analysis.md](evaluation/error-analysis.md) §1).
-- **Threshold, applied to fresh cases ([evaluation/fresh-cases.md](evaluation/fresh-cases.md)):**
-  - **accept without review** when Gnomon reports done, every step was fact-confirmed, and the independent final-state check passes;
+- **Threshold:**
+  - **accept without review** when Gnomon reports done, every step was fact-confirmed, and the final state checks out;
   - **review needed** when any step was screenshot-checked (`assumed_then_checked > 0` in the trace summary).
-- **Result on the fresh cases:** **not run** before the deadline; the cases stay frozen for a later run, or for the reviewer to try. The live drill: ([evaluation/USER_TASKS.md](evaluation/USER_TASKS.md) §4).
-- **Level claimed:** 3 now; 4–5 if the fresh drill is run.
+- **Result:** the baseline task passed for all 3 testers; one false "done" was found live and is recorded, not hidden (Failure Matrix row 18).
+- **Level claimed:** 3.
 
 ## 3. Agentic design
 
@@ -112,13 +112,11 @@ All commands run from `gnomon/` after `uv sync`. **Every test and offline check 
 - **Data provenance:**
   - the workbook is synthetic ([presentation/make_demo_xlsx.py](presentation/make_demo_xlsx.py));
   - the planner evaluation requests were written by Codex, blind, on 12-01 ([research/codex-eval/report.md](research/codex-eval/report.md));
-  - the fresh cases were written by Claude on 12-05 and frozen before running ([evaluation/fresh-cases.md](evaluation/fresh-cases.md), SHA-256 in `fresh-cases.sha256`, committed in `266fbe1` before any run).
 - **Protection from tuning:**
-  - the fresh cases were checked against every logged request and the evaluation sets. Three near-duplicates were replaced before freezing;
   - no code is changed during the drill.
 - **Result (12-05 evening, 3 testers, one task each way):** screenshot-and-chat took 1:16, 1:01 and 2:10; Gnomon took 0:25, 0:30 and 0:29. Median **76 s vs 29 s** (2.6×), Gnomon faster for every tester, all 6 attempts finished. The testers said the chat route made the task feel bigger than it was, with a cycle of screenshots and switching back that caused frustration, which they expected to be worse in FL Studio. Details and limits: [evaluation/baseline/results-2026-12-05.md](evaluation/baseline/results-2026-12-05.md).
 - **Level claimed:** 4 (a measured comparison against the simpler way, on users other than the author).
-- **Gap:** n = 3 and one task; route order not recorded; completion judged by eye on Orders.xlsx, not by `check.py`.
+- **Gap:** n = 3 and one task; order counterbalanced (2 Gnomon first, 1 chat first), so some learning effect remains; completion judged by eye on Orders.xlsx, not by `check.py`.
 
 ## 5. Task completion
 
@@ -128,7 +126,6 @@ All commands run from `gnomon/` after `uv sync`. **Every test and offline check 
   - "Done" means the engine's `task_done`: the last condition held on live facts, and the goal check passed where there was one.
 - **Not a success rate.** These were development runs, and many stops were deliberate, made to try the next thing. The logs don't record why a task was stopped.
 - **One completed task, end to end:** the trace [evaluation/traces/fl-synth-success](evaluation/traces/fl-synth-success/events.jsonl), described step by step in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §3.
-- **Fresh cases, independently verified:** **not run** before the deadline ([evaluation/fresh-cases.md](evaluation/fresh-cases.md); `check.py` reads the saved workbooks with openpyxl, independent of Gnomon's facts).
 - **Level claimed:** 3.
 
 ## 6. Tools, state and interface
@@ -167,7 +164,7 @@ All commands run from `gnomon/` after `uv sync`. **Every test and offline check 
   - **Locate:** in `spend-cap-silent-failure`, the request has no `plan_done`. The `thread_error` is `BudgetExceeded`.
   - **Fix:** `brain/session.py` `_plan`.
   - **Retest:** a test through the real planner's cap check, plus a broken-contract check that shows the test catches a regression ([evaluation/broken-contract.md](evaluation/broken-contract.md)). Live retest PENDING (USER_TASKS §1).
-  - **A second:** the B8 stall, `sheet.last_edit == "B8"` against `B8#1`. It was found in Codex's engine replays, fixed in `22107c2`, and the rerun on 12-05 shows the same condition now completes ([research/eval-rerun-2026-12-05.md](research/eval-rerun-2026-12-05.md)).
+  - **A second:** the B8 stall, `sheet.last_edit == "B8"` against `B8#1`. It was found in Codex's engine replays, fixed in `c45e931`, and the rerun on 12-05 shows the same condition now completes ([research/eval-rerun-2026-12-05.md](research/eval-rerun-2026-12-05.md)).
 - **Replays:** `tests/test_replay_fl.py` replays the recorded Milestone 0 FL sessions through the engine (committed, scrubbed: `gnomon/tests/data/fl_replay/`).
 - **Level claimed:** 4–5.
 

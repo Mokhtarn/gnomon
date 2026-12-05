@@ -6,7 +6,7 @@ Status: **done 2026-11-30.** Both tasks ran live; see "Live run". FL pointing en
 
 - **Excel:** works end to end. Most steps reached the screen 13–100 ms after the click (slowest 184 ms, when the chart menu opened; about half of that was Excel). You: "WOW the speed and flow".
 - **FL:** works end to end once FL's MIDI output settings were fixed.
-- **Found and fixed during the run** (commits `0178d43`, `d19e583`, `8d4e00f`):
+- **Found and fixed during the run** (commits `d92d8f6`, `e48bf28`, `727298e`):
   - The Excel task looped: inserting a chart selects it, which undid "Select the data". The engine now lets a step finish when its own action undoes an earlier one (within 0.4 s).
   - Excel's chart menu never reported closing. Gnomon now watches the menu's popup window.
   - The card set off toward its resting spot between steps. It now holds its place while the next target is found.

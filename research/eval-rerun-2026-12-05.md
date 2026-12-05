@@ -1,6 +1,6 @@
 # Planner rerun on today's code (2026-12-05, ~13:31–13:37)
 
-**What:** Codex's 12 requests from the independent evaluation of 2026-12-01 (`gnomon/src/gnomon/lab/requests_codex.yaml`), run through the planner as the code stood at commit `0b28f71` (no code changed for this run). All 6 planner settings, one plan per request: 72 plans, **$1.43** (ledger estimate), no API errors.
+**What:** Codex's 12 requests from the independent evaluation of 2026-12-01 (`gnomon/src/gnomon/lab/requests_codex.yaml`), run through the planner as the code stood at commit `4713595` (no code changed for this run). All 6 planner settings, one plan per request: 72 plans, **$1.43** (ledger estimate), no API errors.
 
 **Commands:**
 ```
@@ -22,8 +22,8 @@ Results (git-ignored, local): `gnomon/src/gnomon/lab/compare_runs/20261205-13311
 
 - **Passed checks first try:** the plan had no error from Gnomon's local checks (`brain/checks.py`) before any repair round. In the app, a plan with errors gets one repair round. This run doesn't do the repair, so these are first-try numbers.
 - **Step 1:** n = 11 per setting. The ambiguous "Add reverb to one of these sounds" is answered with a question, which has no step 1.
-- **Opus fast's 2 failed plans** ("Center the report title…", "Make the section headings stand out…"): both have a step whose condition is already true before the user acts. That's the check added after Codex's evaluation (`22107c2`), so it's caught before the user sees the plan.
-- **The B8 case from Codex's evaluation:** today's Opus fast plan uses the same condition, `sheet.last_edit == "B8"`. It now works because the Excel adapter reports the plain address (`22107c2`); on 12-01 it reported `B8#1`.
+- **Opus fast's 2 failed plans** ("Center the report title…", "Make the section headings stand out…"): both have a step whose condition is already true before the user acts. That's the check added after Codex's evaluation (`c45e931`), so it's caught before the user sees the plan.
+- **The B8 case from Codex's evaluation:** today's Opus fast plan uses the same condition, `sheet.last_edit == "B8"`. It now works because the Excel adapter reports the plain address (`c45e931`); on 12-01 it reported `B8#1`.
 
 **Against 12-01** (same requests, then-current code): Opus fast's median step 1 went from 1.86 s to 1.32 s, and it is still the fastest setting.
 

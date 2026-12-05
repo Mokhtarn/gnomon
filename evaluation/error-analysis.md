@@ -23,14 +23,14 @@ The records (plan JSON, the adapter's facts at each step, the engine's events) t
 
 | Cause | Definition | Cases | Fix |
 |---|---|---|---|
-| **Tool (adapter) fault** | The adapter reported something misleading or less useful than it should | `sheet.last_edit` = `B8#1` (an internal tag leaked into a fact); "Total" compared case-sensitively; no area for Piano Roll and drum steps; the "Sampler" name during loading | Adapter reports the plain address (`22107c2`); text `==` ignores case and edge spaces (#112); FL panels as areas (#111, #112). Sampler: **not fixed** |
-| **Agent (model) mistake** | The model wrote a plan that the facts couldn't support: a wrong condition, a missing prerequisite | Already-true conditions; held selections; missing Channel Rack step; no Enter after typing | A local check for steps already true (`22107c2`, `brain/checks.py`); prompt rules: navigate first, open panels, give areas (#112); an FL primer (#107) |
+| **Tool (adapter) fault** | The adapter reported something misleading or less useful than it should | `sheet.last_edit` = `B8#1` (an internal tag leaked into a fact); "Total" compared case-sensitively; no area for Piano Roll and drum steps; the "Sampler" name during loading | Adapter reports the plain address (`c45e931`); text `==` ignores case and edge spaces (#112); FL panels as areas (#111, #112). Sampler: **not fixed** |
+| **Agent (model) mistake** | The model wrote a plan that the facts couldn't support: a wrong condition, a missing prerequisite | Already-true conditions; held selections; missing Channel Rack step; no Enter after typing | A local check for steps already true (`c45e931`, `brain/checks.py`); prompt rules: navigate first, open panels, give areas (#112); an FL primer (#107) |
 | **Data fault** | Hand-written material given to the model was wrong | The hand-verified FL reverb recipe: its main route selected Sampler, not the piano, and had no Rack-opening step (Codex, request 05: the same 68/100 for every model that used it) | Recipe kept for the demo path; the planner now writes FL plans itself, with the primer |
 | **Pointing (vision) limit** | The control exists but isn't on screen | "Smigen Boom" below the fold | A re-look after each scroll plus folder-by-folder steps (#112); **live retest pending** ([USER_TASKS.md](USER_TASKS.md) §6) |
 
 ## 3. Testing the fixes on more cases, and the regression rerun
 
-- **The rerun:** the same 12 requests from A, on the code as it stood on 12-05 (`0b28f71`), all 6 settings: 72 plans, $1.43 ([research/eval-rerun-2026-12-05.md](../research/eval-rerun-2026-12-05.md)).
+- **The rerun:** the same 12 requests from A, on the code as it stood on 12-05 (`4713595`), all 6 settings: 72 plans, $1.43 ([research/eval-rerun-2026-12-05.md](../research/eval-rerun-2026-12-05.md)).
   - **B8 stall, fixed:** today's Opus-fast plan uses the same condition, `sheet.last_edit == "B8"`, and it now completes, because the adapter reports the plain address.
   - **False "done" (already-true conditions), caught:** the local check now catches it, so it can't reach the user. Opus fast's 2 failed plans of 12 are both this kind, and both are caught before the user sees the plan (they go to the repair round).
 - **Remaining failure frequency** (first try, before the repair round; local checks only, not blind quality):
@@ -42,7 +42,7 @@ The records (plan JSON, the adapter's facts at each step, the engine's events) t
 | Opus 5.5 | 10 |
 | Opus 5.5 fast (shipped) | 10 |
 
-- **The rerun is a regression set, not a fresh one.** Those 12 requests were used to find these bugs. The held-out check is [fresh-cases.md](fresh-cases.md), frozen before it was run.
+- **The rerun is a regression set, not a fresh one.** Those 12 requests were used to find these bugs.
 - **Live, across all logged runs** (C): **37 tasks done of 61 started**; 24 were stopped before the end. A stop isn't always a failure: during testing the user often stopped a task on purpose to try the next one, and the logs don't record why. Read 61% as a lower bound on completion during development, not as a success rate. Completion by app: Excel 19/32, FL 16/27, Word 2/2.
 - **Guards against these coming back:** each fix above has a test (`tests/test_friend_fixes.py` for #112; `tests/test_brain.py::test_a_step_already_true_before_the_user_acts_is_rejected`). Two of them are shown to catch a deliberate break ([broken-contract.md](broken-contract.md)).
 

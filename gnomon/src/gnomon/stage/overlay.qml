@@ -439,7 +439,7 @@ Item {
                         Behavior on color { ColorAnimation { duration: 120 } }
                         Text {
                             id: keepText; anchors.centerIn: parent
-                            text: "Use this one"; color: root.ink
+                            text: root.v.keep || "Use this one"; color: root.ink
                             font.family: root.face; font.pixelSize: 13 * k; font.weight: Font.DemiBold
                         }
                         MouseArea { id: keepArea; anchors.fill: parent; hoverEnabled: true; onClicked: stage.done() }

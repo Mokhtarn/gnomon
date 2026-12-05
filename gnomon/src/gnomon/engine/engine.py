@@ -739,8 +739,11 @@ class Engine:
                  on_target=self.on_target, message=self.mistake, amber=self.detour is not None,
                  check=s.check)
         if s.explore:
+            # picking one of several (a track to follow) vs making something by hand (no track):
+            # "Use this one" and Hear it for the first, a plain "Done" for the second (live 12-05)
             v.update(explore=True, options=[self.fmt(o) for o in s.options], now=self._track_value(s),
-                     hear=self.can_preview, hearing=self._hear_key == (r.id, self.pos))
+                     hear=self.can_preview and bool(s.track), hearing=self._hear_key == (r.id, self.pos),
+                     keep="Use this one" if s.track else "Done")
         return v
 
     def _push(self) -> None:

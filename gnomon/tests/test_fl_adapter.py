@@ -59,6 +59,25 @@ def test_channel_names_track_replacement_not_selection():
     assert ch["channel.names"] == ["Sampler", "Volt CleanCrash 05"]     # same index, new sample
 
 
+def test_full_channel_list_sees_moves_and_deletes():
+    """Live 12-05: Alt+Up moved Clarinet 1 above Warm Pad and the index-patched list never saw it."""
+    cur = {"channel.names": ["Kick", "Warm Pad", "Clarinet 1"], "channel.selected": 2,
+           "channel.selected_name": "Clarinet 1", "channel.routes": {"Kick": 1, "Warm Pad": 0, "Clarinet 1": 0}}
+    ch, _ = map_record({"kind": "state", "changed": {"chan_names": ["Kick", "Clarinet 1", "Warm Pad"],
+                                                     "chan_sel": 1}, "removed": []}, cur)
+    assert ch["channel.names"] == ["Kick", "Clarinet 1", "Warm Pad"]
+    assert "channel.routes" not in ch                                   # same tracks, nothing to say
+    cur.update(ch)
+    ch, _ = map_record({"kind": "state", "changed": {"chan_names": ["Kick", "Warm Pad"], "chan_fx": [1, 0]},
+                        "removed": []}, cur)
+    assert ch["channel.names"] == ["Kick", "Warm Pad"]
+    assert ch["channel.routes"] == {"Kick": 1, "Warm Pad": 0}           # the deleted one is gone
+    cur.update(ch)
+    ch, _ = map_record({"kind": "state", "changed": {"chan_names": ["Kick", "Halo Pad"],
+                                                     "chan_sel_name": "Halo Pad"}, "removed": []}, cur)
+    assert ch["channel.routes"] == {"Kick": 1, "Halo Pad": 0}           # renamed by a FLEX preset
+
+
 def _settings(outputs, probe_port="10", enabled="1"):
     return {"version": "FL Studio 25",
             "inputs": {"loopMIDI Port": {"ScriptFolder": "Gnomon Probe", "Port": probe_port, "Enabled": enabled},

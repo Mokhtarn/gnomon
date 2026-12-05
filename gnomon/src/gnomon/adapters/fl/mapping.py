@@ -12,7 +12,7 @@ Keys (all exact):
   reverb.slot, reverb.param.*  the Fruity Reeverb 2 on the selected track and its params (0..1)
   channel.selected, channel.selected_name, channel.selected_track
   channel.routes               {channel name: mixer track}
-  channel.names                channel names by index (changes when a sample is added or replaced)
+  channel.names                every channel's name, in Channel Rack order (moves, deletes, renames)
   transport.playing
 """
 from __future__ import annotations
@@ -50,6 +50,19 @@ def map_state(changed: dict[str, Any], removed: list[str], current: dict[str, An
             params = {f"reverb.param.{n}": val for n, val in (v or {}).items()}
             out.update(params)
             gone += [key for key in current if key.startswith("reverb.param.") and key not in params]
+        elif k == "chan_names" and isinstance(v, list):
+            out["channel.names"] = list(v)                   # the whole list, read from FL each check
+    # every channel's mixer track: the routing table, whole (needs both lists from this script)
+    if "chan_names" in changed or "chan_fx" in changed:
+        names = out.get("channel.names", current.get("channel.names") or [])
+        fx = changed.get("chan_fx")
+        if fx is None:                                       # tracks per index unchanged: rebuild them
+            old = current.get("channel.routes") or {}
+            fx = [old.get(n) for n in (current.get("channel.names") or [])]
+        if isinstance(fx, list) and len(fx) == len(names):
+            routes = {n: t for n, t in zip(names, fx) if n}
+            if routes != current.get("channel.routes"):
+                out["channel.routes"] = routes
     for k in removed:
         if k in SIMPLE:
             gone.append(SIMPLE[k])
@@ -59,9 +72,11 @@ def map_state(changed: dict[str, Any], removed: list[str], current: dict[str, An
             gone += ["mixer.slots", "mixer.slots_used"]
         elif k == "focused_plugin":
             out["plugin.focused"] = None
-    # channel names by index: a changed name on the same index is a new or replaced sample
+    # older scripts send no list: patch the selected channel's name in at its index (misses moves
+    # and deletes, which is why the script now sends chan_names)
     idx = out.get("channel.selected", current.get("channel.selected"))
-    if "channel.selected_name" in out and isinstance(idx, int) and idx >= 0:
+    if ("channel.selected_name" in out and "channel.names" not in out and "chan_names" not in changed
+            and isinstance(idx, int) and idx >= 0):
         names = list(current.get("channel.names") or [])
         names += [None] * (idx + 1 - len(names))
         if names[idx] != out["channel.selected_name"]:

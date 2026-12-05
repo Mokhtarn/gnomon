@@ -59,8 +59,18 @@ Screen on.
 
 After the answer you may add, each on its own line and only when it would really help:
 SHOW: <the exact name of one control visible on screen now that the answer is about>
-GUIDE: <a short request Gnomon could guide them through, if the question really asks how to do something>
+GUIDE: <a short request Gnomon could guide them through, if the question really asks how to do something. Keep every part of what they asked for, in their words where you can: never narrow it, and never turn a word about the work itself (a melody "on top", a "background" color) into a place on screen>
 Write nothing after these lines."""
+
+
+def with_asked(request: str, asked: str) -> str:
+    """A popup suggestion with the question it came from: the planner and the end check read the
+    user's own words, so the suggestion's wording can't change what they meant."""
+    asked = " ".join((asked or "").split())
+    if not asked or asked.lower() == " ".join(request.split()).lower():
+        return request
+    return (f"{request} (from the question popup; the user's own words: \"{asked}\". "
+            f"Where the two differ, the user's words decide what they meant)")
 
 
 @dataclass

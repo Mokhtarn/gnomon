@@ -43,6 +43,8 @@ def clean_say(say: str, limit: int = 120) -> str:
     """One clean sentence for the card. Sonnet once appended junk after the sentence ("...
     styling.sorry, not applied yet.", live run 2)."""
     s = " ".join((say or "").split())
+    s = re.sub(r"</?[a-z_]+>", "", s)                 # stray tags ("...chords.</reasoning_effort>")
+    s = s.rstrip(" }]\"'").strip()                    # JSON leftovers ("...bars 2-4.}", live 12-05)
     m = re.match(r"(.+?[.!?])(?=\s|[a-z]|$)", s)
     s = m.group(1) if m else s
     return s if len(s) <= limit else s[:limit - 1].rsplit(" ", 1)[0] + "..."

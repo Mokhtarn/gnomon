@@ -36,7 +36,7 @@ from gnomon.adapters.office_excel import ExcelAdapter  # noqa: E402
 from gnomon.adapters.office_word import WordAdapter  # noqa: E402
 from gnomon.adapters.uia import UiaAdapter  # noqa: E402
 from gnomon.adapters.winwin import WindowsAdapter  # noqa: E402
-from gnomon.brain.ask import Turn  # noqa: E402
+from gnomon.brain.ask import Turn, with_asked  # noqa: E402
 from gnomon.brain.capture import capture  # noqa: E402
 from gnomon.brain.context import Context, add_knowledge, gather  # noqa: E402
 from gnomon.brain.memory import SessionMemory  # noqa: E402
@@ -298,7 +298,8 @@ class Gnomon:
         elif action == "q_show" and 0 <= args[0] < len(self._turns):
             threading.Thread(target=self._show_me, args=(args[0],), name="show-me", daemon=True).start()
         elif action == "q_guide" and 0 <= args[0] < len(self._turns) and self._turns[args[0]].guide:
-            self._guide(self._turns[args[0]].guide)
+            t = self._turns[args[0]]
+            self._guide(t.guide, t.q)
         elif action == "q_close":
             self._drop_question()
 
@@ -417,25 +418,29 @@ class Gnomon:
             return
         self.stage.set_extras(peek=list(rect), peekExact=exact)
 
-    def _guide(self, text: str) -> None:
-        """Guide me: plan the suggested request, as if it were typed in the bar."""
+    def _guide(self, text: str, asked: str = "") -> None:
+        """Guide me: plan the suggested request, as if it were typed in the bar. `asked` is the
+        question it came from: the planner and the end check read the user's own words too, so
+        a paraphrase can't change the task (live 12-05: "a slow melody on top" became "a sound
+        on a new channel above the warm pad", and the end check wanted the channel moved)."""
         if not self._q_app:
             return
         key, hwnd = self._q_app
         self._ask_seq += 1
         self._ctx = self._prepare(hwnd, key)
-        self.submit(text, self._ctx)
+        self.submit(text, self._ctx, asked=asked)
 
     def _recipes_for(self, key: str) -> list[dict]:
         # the same list on every request: it's part of the cached fact-list block
         return [{"id": r.id, "title": r.title} for r in self.recipes.values() if r.app == key]
 
-    def submit(self, text: str, ctx_future: Future | None = None) -> None:
+    def submit(self, text: str, ctx_future: Future | None = None, asked: str = "") -> None:
         seq = self._ask_seq
         fut = ctx_future or self._ctx
         title = self._title()
         self.stage.show({"mode": "thinking", "seq": 0, "title": title, "caption": text})
-        self._record("request", text=text)
+        self._record("request", text=text, asked=asked)
+        full = with_asked(text, asked)
 
         def work():
             try:
@@ -448,11 +453,11 @@ class Gnomon:
             if self.session is None:
                 self.notice("The planner isn't available", self._brain_error or "Still starting; try again.")
                 return
-            ctx.request = text
-            add_knowledge(ctx, self.adapters, text)
+            ctx.request = full
+            add_knowledge(ctx, self.adapters, full)
             if ctx.knowledge:
                 self._record("knowledge", lines=len(ctx.knowledge), ms=ctx.gather_ms.get("knowledge"))
-            self._request = text
+            self._request = full
             self._model_plan = True
             window = ctx.hwnd or (self.app.hwnd if self.app else 0)
             self.followups.begin(ctx.app, window, text, ctx.facts)

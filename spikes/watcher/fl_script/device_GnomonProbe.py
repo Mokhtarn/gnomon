@@ -220,6 +220,11 @@ def _snapshot():
     if isinstance(chan, int) and chan >= 0:
         snap["chan_sel_name"] = _api("channels", "getChannelName", chan)
         snap["chan_sel_fx"] = _api("channels", "getTargetFxTrack", chan)
+    # every channel's name and mixer track, so moves, deletes and renames show (live 12-05: Alt+Up
+    # moved a channel and the old index-patched list never saw it)
+    count = _api("channels", "channelCount") or 0
+    snap["chan_names"] = [_api("channels", "getChannelName", c) for c in range(count)]
+    snap["chan_fx"] = [_api("channels", "getTargetFxTrack", c) for c in range(count)]
 
     snap["playing"] = _api("transport", "isPlaying")
     return snap

@@ -147,6 +147,12 @@ target is the control the user steps through options with (a plugin's preset nam
 arrows, a style gallery), or empty: never an item that disappears once it's opened (a \
 pack or folder in a list). Don't use it when the request already names the thing, or for \
 steps with a right answer.
+Also use explore for work the user makes by hand, to their own taste, that no fact can show \
+finished: drawing notes or chords, writing a melody, shaping a pattern, laying out a page. \
+Write it as one explore step, never split into steps Gnomon would have to guess are done \
+(no separate "draw" then "stretch" steps): its caption says what to make, its why gives the \
+recipe (the notes to draw, the shape to aim for) and how to do it, options are 2-4 ideas to \
+try or empty, track empty unless a fact shows the work. The button then reads "Done".
 - options: for an explore step, 2-6 things to try, each an exact name from the installed \
 content (the summary and the matches sent with the request) or from the screen. Never invent \
 a name: if nothing listed fits, give the folder or category to look in instead. Empty for \

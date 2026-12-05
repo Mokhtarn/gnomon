@@ -115,6 +115,10 @@ def main():
     check(any(r["kind"] == "state" and r["changed"].get("hint") == state["hint"] for r in recs),
           "hint change reported")
 
+    check(any(r["kind"] == "state" and r["changed"].get("chan_names") == ["Piano"]
+              and r["changed"].get("chan_fx") == [1] for r in main_recs),
+          "every channel's name and track in the state")
+
     state["reverb"] = True
     probe.OnDirtyMixerTrack(1)
     recs = recv_all(socks[probe.PORT])

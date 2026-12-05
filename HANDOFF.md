@@ -423,6 +423,22 @@ The user: "we need ui clean ups. for example when i press ctrl alt g, i cant exi
   - redo the warm-pad task live;
   - the user reads `gnomon/src/gnomon/lab/knowledge_runs/20261205-005858/blind.md` blind.
 
+**Update, 12-05 ~02:30 (decisions 108-110):**
+- **Built and tested live:**
+  - vision boxes kept relative to their panel, and the current step's search runs first (#108);
+  - **Hear it** (#109): 58 plays, none failed. The user built a song base with it (warm pad, chords, clarinet melody) and called the question → Show me → task flow "fantastic".
+- **Run `gnomon/runs/20261205-020238` found 5 problems, all fixed (#110):**
+  - popup tasks carry the user's own words;
+  - the FL script sends every channel's name. **The installed script was updated; FL needs a script reload** (View > Script output > Reload);
+  - hand-made work is an explore step ending on **Done**;
+  - options name their pack;
+  - card text loses JSON leftovers.
+- **159 tests pass.** The cost log stands at **$7.99 of $9.60**.
+- **Still to do from the user's list:**
+  - F: the card can be dragged and collapsed, and moves out of the ring's way;
+  - B: FL's channel rack, piano roll, playlist and browser as panels, so their controls get rings;
+  - G: a "locating" animation while vision searches.
+
 1. **The UI clean-up (§9)**, kept small and safe: stop and dismiss first, looks second. Test with `QT_QPA_PLATFORM=offscreen`, then live with the user.
 2. **The user's FL testing today**, "the strongest selling point". Before it:
    - **Check that no game is in front.** Then start loopMIDI, then FL, then Gnomon.

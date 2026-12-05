@@ -136,7 +136,7 @@ def test_checks_make_an_explore_step_without_a_condition_and_flag_made_up_names(
     assert c.recipe is not None and not c.errors
     s = c.recipe.steps[0]
     assert s.explore and s.check == "explore" and not s.hold and s.track == "channel.selected_name"
-    assert s.options == ["Warm Pad", "PAD Moss Harbor"]
+    assert s.options == ["Warm Pad (General Midi Library)", "PAD Moss Harbor"]     # where to find it
     warn = [i.what for i in c.issues if i.level == "warning"]
     assert any("PAD Moss Harbor" in w and "Warm Pad" not in w.split(":")[-1] for w in warn)
     assert not any("screenshot check" in i.what for i in c.issues if i.where == "step 1")
@@ -201,3 +201,57 @@ def test_the_fl_adapter_sends_the_preview_chord():
     assert list(sent[0].data)[:5] == [0x7D, 0x47, CMD_PREVIEW, 96, 15] and list(sent[0].data)[5:] == [48, 55, 64]
     a._out = None
     assert a.preview() is False
+
+
+# ── live 12-05 fixes ────────────────────────────────────────────────────────
+def test_options_say_their_pack_and_a_pack_says_it_is_one():
+    """"Mobile Synth Pluck, Above Sky" mixed a pack and a preset; the user found neither."""
+    ctx = fl_ctx(content=["FLEX packs installed: Mobile Synth Pluck (35 presets), Olbaid Compendium (120 presets)"],
+                 knowledge=["- FLEX preset, pack \"Olbaid Compendium\" (in FLEX's preset browser): Above Sky, Arrival Intro",
+                            "- Sytrus preset, Pad (Browser > Plugin presets > Generators > Sytrus > Pad): Slow stars"])
+    plan = {"kind": "plan", "title": "melody", "steps": [model_step(
+        explore=True, options=["Above Sky", "Mobile Synth Pluck", "Slow stars", "Warm Pad (GM)"],
+        track="channel.selected_name")]}
+    s = check(plan, ctx).recipe.steps[0]
+    assert s.options == ["Above Sky (Olbaid Compendium)", "Mobile Synth Pluck (pack)",
+                         "Slow stars (Sytrus preset, Pad)", "Warm Pad (GM)"]
+
+
+def test_work_made_by_hand_ends_on_done_with_no_hear_it():
+    """"Draw four chords" flipped to the next step on every click (assumed, then sent back by the
+    screenshot check, 10 times). As an explore step with no track it waits for Done."""
+    steps = [{"id": "draw", "caption": "Draw four chords, one per bar", "done_when": "", "explore": True,
+              "options": ["Am-F-C-G"], "track": ""},
+             {"id": "mixer", "caption": "Open the Mixer", "done_when": '"mixer2" in view.visible'}]
+    eng, stage, clock, assumed = setup(steps)
+    eng.can_preview = True
+    for _ in range(5):
+        eng.on_input("mouse:up", clock.t)
+        clock.t += SETTLE_S * 3
+        eng.tick(clock.t)
+    assert eng.step.id == "draw" and assumed == []
+    v = stage.views[-1]
+    assert v["keep"] == "Done" and v["hear"] is False
+    eng.on_done_clicked()
+    assert eng.step.id == "mixer"
+
+
+def test_a_pick_keeps_use_this_one():
+    eng, stage, clock, _ = setup()
+    change(eng, clock, channel__names=["Kick", "FLEX"], channel__selected_name="FLEX")
+    assert stage.views[-1]["keep"] == "Use this one"
+
+
+def test_a_popup_suggestion_carries_the_users_own_words():
+    from gnomon.brain.ask import with_asked
+    r = with_asked("add a slow melody sound on a new channel above the warm pad",
+                   "i want to add slow melody on top, whats the best sound to put")
+    assert r.startswith("add a slow melody sound") and '"i want to add slow melody on top' in r
+    assert "the user's words decide" in r
+    assert with_asked("add reverb", "") == "add reverb" and with_asked("add reverb", "Add  reverb") == "add reverb"
+
+
+def test_check_text_loses_json_and_tag_leftovers():
+    from gnomon.brain.verify import clean_say
+    assert clean_say("Only one chord (D-F-A) in bar 1 so far; draw three more chords in bars 2-4.}") ==         "Only one chord (D-F-A) in bar 1 so far; draw three more chords in bars 2-4."
+    assert clean_say("Only two chords drawn; need four full chords.</reasoning_effort>") ==         "Only two chords drawn; need four full chords."

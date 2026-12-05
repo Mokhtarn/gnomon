@@ -146,6 +146,9 @@ def check(plan: dict, ctx: Context, recipe_id: str = "model_plan") -> Checked:
             missing = [o for o in options if not _installed(o, ctx)]
             if missing:
                 add("warning", where, f"options not in the installed content or on screen: {missing}")
+            # say where each one is: a preset's pack or folder, or that it is a pack (live 12-05:
+            # "Mobile Synth Pluck, Above Sky" mixed a pack and a preset, and the user found neither)
+            options = [_with_place(o, ctx) for o in options]
         elif not done:
             check_mode = "model"
             add("info", where, "no fact shows it's done: screenshot check")
@@ -232,6 +235,33 @@ def _installed(name: str, ctx: Context) -> bool:
     if n in hay or n in {_clean(c).lower() for c, _ in ctx.controls}:
         return True
     return n in str(ctx.facts).lower()
+
+
+def _place(name: str, ctx: Context) -> str:
+    """Where an installed item is, from the content lines the planner was given: a FLEX preset's
+    pack ('FLEX preset, pack "X" ...: a, b' -> 'X'), a plugin preset's label ('Sytrus preset, Pad'),
+    or "pack" for a pack's own name ('... General Midi Library (222 presets) ...'). "" if unknown."""
+    n = name.strip().lower()
+    for line in ctx.knowledge:
+        head, sep, names = line.lstrip("- ").partition("): ")
+        if not sep:
+            head, sep, names = line.lstrip("- ").partition(": ")
+        if n in {x.strip().lower() for x in names.split(",")}:
+            label = head.split(" (")[0]
+            q = re.search(r'"([^"]+)"', label)
+            return q.group(1) if q else label
+    for line in ctx.content + ctx.knowledge:
+        if re.search(re.escape(n) + r" \(\d+ presets\)", line.lower()):
+            return "pack"
+    return ""
+
+
+def _with_place(option: str, ctx: Context) -> str:
+    """"Above Sky" -> "Above Sky (Olbaid Compendium)": the card says where to look."""
+    if option.endswith(")"):
+        return option                                      # the plan already said where
+    place = _place(option, ctx)
+    return f"{option} ({place})" if place and place.lower() != option.lower() else option
 
 
 def _already_true(steps: list[dict], params: dict, ctx: Context, add) -> None:

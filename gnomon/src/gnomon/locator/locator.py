@@ -121,51 +121,59 @@ class Locator:
     # ── worker ─────────────────────────────────────────────────────────────
     def _run(self) -> None:
         while True:
-            self._wake.wait(TRACK_EVERY_S)
-            self._wake.clear()
-            with self._lock:
-                req, app, adapters = self._req, self.app, list(self.adapters)
-            if req is None or app is None:
+            try:
+                self._tick()
+            except Exception:                         # one bad lookup never ends locating for the session
+                time.sleep(TRACK_EVERY_S)
+
+    def _tick(self) -> None:
+        self._wake.wait(TRACK_EVERY_S)
+        self._wake.clear()
+        with self._lock:
+            req, app, adapters = self._req, self.app, list(self.adapters)
+        if req is None or app is None:
+            return
+        seq, target = req
+        region = ring = None
+        seen = self.seen
+        for a in adapters:
+            try:
+                loc = a.locate(target)
+            except Exception:
+                loc = None
+            if loc is None:
                 continue
-            seq, target = req
-            region = ring = None
-            seen = self.seen
-            for a in adapters:
-                try:
-                    loc = a.locate(target)
-                except Exception:
-                    loc = None
-                if loc is None:
-                    continue
-                if loc.precision == "region" and region is None:
-                    region = loc
-                elif loc.precision == "exact" and ring is None:
-                    ring = loc
-            last = self._last.get("ring")
-            if ring is not None:
-                self._ring_t = time.perf_counter()
-            elif last is not None and last.source not in ("vision", "memory")                     and time.perf_counter() - self._ring_t < MISS_HOLD_S:
-                ring = last                                 # one missed lookup: keep it, don't ask vision
-            if ring is None and USE_MEMORY:
-                ring = self.memory.recall(app, target.label)
-            if ring is None and seen is not None and eligible(target):
-                loc = seen.lookup(app, target, seq, region.rect if region else None)
-                if loc is None:
-                    if time.perf_counter() - self._req_t >= GRACE_S:     # else the next tick (0.12 s) asks
-                        seen.want(app, seq, target, region.rect if region else None, current=True)
-                elif loc.confidence >= 0.75:
-                    ring = loc
-                elif region is None:                        # unsure: only the soft region
-                    region = Location(rect=_grow(loc.rect, 12), precision="region", confidence=0.6, source="vision")
-            if seen is not None:
-                self._look_ahead(app, adapters, seen, seq)
-            with self._lock:
-                if self._req != req:                  # the step changed while we looked
-                    continue
-                for kind, loc in (("region", region), ("ring", ring)):
-                    if kind not in self._last or self._last[kind] != loc:
-                        self._last[kind] = loc
-                        self.post("located", seq, loc, kind)
+            if loc.precision == "region" and region is None:
+                region = loc
+            elif loc.precision == "exact" and ring is None:
+                ring = loc
+        last = self._last.get("ring")
+        if ring is not None:
+            self._ring_t = time.perf_counter()
+        elif last is not None and last.source not in ("vision", "memory")                     and time.perf_counter() - self._ring_t < MISS_HOLD_S:
+            ring = last                                 # one missed lookup: keep it, don't ask vision
+        if ring is None and USE_MEMORY:
+            ring = self.memory.recall(app, target.label)
+        if ring is None and seen is not None and eligible(target):
+            loc = seen.lookup(app, target, seq, region.rect if region else None)
+            if loc is None:
+                if time.perf_counter() - self._req_t >= GRACE_S:     # else the next tick (0.12 s) asks
+                    seen.want(app, seq, target, region.rect if region else None, current=True)
+            elif loc.confidence >= 0.75:
+                ring = loc
+            elif region is None:                        # unsure: only the soft region
+                region = Location(rect=_grow(loc.rect, 12), precision="region", confidence=0.6, source="vision")
+        # what the card says meanwhile (G): "searching", "missed" or ""
+        looking = seen.status(app, target, seq) if ring is None and seen is not None else ""
+        if seen is not None:
+            self._look_ahead(app, adapters, seen, seq)
+        with self._lock:
+            if self._req != req:                  # the step changed while we looked
+                return
+            for kind, loc in (("region", region), ("ring", ring), ("looking", looking)):
+                if kind not in self._last or self._last[kind] != loc:
+                    self._last[kind] = loc
+                    self.post("located", seq, loc, kind)
 
     def _look_ahead(self, app: AppInfo, adapters: list, seen: SeenBoxes, seq: int) -> None:
         with self._lock:

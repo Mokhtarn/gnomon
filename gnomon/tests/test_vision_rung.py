@@ -120,7 +120,8 @@ def test_hover_only_drops_a_vision_ring_on_clear_evidence(monkeypatch):
     loc.app = APP
     dropped = []
     loc.seen = type("S", (), {"reject": lambda self, app, t, seq: dropped.append(t.label),
-                              "lookup": lambda self, *a: None, "want": lambda self, *a, **k: None})()
+                              "lookup": lambda self, *a: None, "want": lambda self, *a, **k: None,
+                              "status": lambda self, *a: ""})()
     loc._req = (5, T)
     loc._last["ring"] = Location((100, 100, 140, 120), "exact", 0.9, "vision")
     monkeypatch.setattr(L.win, "cursor", lambda: (120, 110))
@@ -176,3 +177,56 @@ def test_boxes_saved_before_anchoring_are_not_loaded(tmp_path):
         "rel": [431, 223, 600, 245], "win_size": [1874, 981], "sig": [36] * 96, "sure": True, "t": 1.0,
         "checked": 1.0, "confirmed": True, "source": "vision"}}), encoding="utf-8")
     assert SeenBoxes(find=None, wake=lambda: None, path=p).seen == {}
+
+
+# ── G (12-05): the card's locating line ─────────────────────────────────────
+def test_status_says_searching_then_missed_once_the_tries_are_used(monkeypatch):
+    sb = boxes(monkeypatch)
+    sb.find = lambda *a, **k: Hit(None)
+    monkeypatch.setattr(sb._jobs, "put", lambda job: None)
+    assert sb.status(APP, T, 1) == ""                          # not asked yet: nothing to say
+    sb.want(APP, 1, T, None, current=True)
+    assert sb.status(APP, T, 1) == "searching"                 # in flight
+    sb._inflight.clear()
+    assert sb.status(APP, T, 1) == "searching"                 # a retry is due
+    for _ in range(MAX_PER_STEP):
+        sb.want(APP, 1, T, None, current=True)
+        sb._inflight.clear()
+    assert sb.status(APP, T, 1) == "missed"
+    assert sb.status(APP, T, 2) == ""                          # a new step starts clean
+
+
+def test_status_is_quiet_once_a_box_is_found_and_for_cells(monkeypatch):
+    sb = boxes(monkeypatch)
+    sb.find = lambda *a, **k: Hit(None)
+    monkeypatch.setattr(sb._jobs, "put", lambda job: None)
+    sb.want(APP, 1, T, None, current=True)
+    sb._inflight.clear()
+    sb.seen[key_of(APP, T)] = Seen(rel=(10, 20, 60, 40), win_size=(800, 600), sig=[10] * 96, sure=True)
+    assert sb.status(APP, T, 1) == ""
+    assert sb.status(APP, Target(label="B2", role="cell"), 1) == ""
+
+
+def test_the_card_gets_the_locating_line_only_without_a_ring():
+    from gnomon.core.types import Change, Location
+    from gnomon.engine.engine import Engine
+    from gnomon.engine.recipe import parse
+
+    class Stage:
+        views = []
+
+        def show(self, v):
+            self.views.append(v)
+    st = Stage()
+    eng = Engine(st, clock=lambda: 100.0)
+    eng.on_change(Change(t=100.0, changed={"window.foreground_app": "fl", "menu.open": False}))
+    eng.on_start(parse({"id": "p", "app": "fl", "title": "t", "steps": [
+        {"id": "plus", "caption": "Click the +", "done_when": "menu.open == True",
+         "target": {"label": "+", "role": "button", "within": "channel_rack"}}]}, "test"))
+    eng.on_located(eng.step_seq, "searching", "looking")
+    v = st.views[-1]
+    assert v["looking"] == "searching" and v["looking_for"] == "+" and v["looking_in"] == "the Channel Rack"
+    eng.on_located(eng.step_seq - 1, "missed", "looking")            # an old step's news: ignored
+    assert st.views[-1]["looking"] == "searching"
+    eng.on_located(eng.step_seq, Location(rect=(1, 2, 30, 20), precision="exact", source="vision"), "ring")
+    assert st.views[-1]["looking"] == ""                              # the ring is the answer

@@ -86,6 +86,7 @@ class Engine:
         self.on_target = False
         self.ring: Location | None = None
         self.region: Location | None = None
+        self._looking: tuple[int, str] = (-1, "")  # (step_seq, "searching"/"missed"): the card's locating line
         self.step_seq = 0
         self.view_seq = 0
         self._regress: tuple[int, float] | None = None
@@ -271,7 +272,11 @@ class Engine:
     def on_located(self, seq: int, loc: Location | None, kind: str) -> None:
         if seq != self.step_seq or self.mode != "step":
             return
-        if kind == "region":
+        if kind == "looking":
+            if (seq, loc) != self._looking:
+                self._looking = (seq, loc or "")
+                self._push()
+        elif kind == "region":
             if loc != self.region:
                 self.region = loc
                 self._push()
@@ -737,7 +742,7 @@ class Engine:
                  ring=list(ring.rect) if ring else None,
                  region=list(self.region.rect) if self.region and not self.away else None,
                  on_target=self.on_target, message=self.mistake, amber=self.detour is not None,
-                 check=s.check)
+                 check=s.check, **self._looking_view(s, ring))
         if s.explore:
             # picking one of several (a track to follow) vs making something by hand (no track):
             # "Use this one" and Hear it for the first, a plain "Done" for the second (live 12-05)
@@ -745,6 +750,22 @@ class Engine:
                      hear=self.can_preview and bool(s.track), hearing=self._hear_key == (r.id, self.pos),
                      keep="Use this one" if s.track else "Done")
         return v
+
+    def _looking_view(self, s, ring) -> dict:
+        """The card's locating line (G): only for this step, only while there's no ring."""
+        seq, st = self._looking
+        if ring is not None or seq != self.step_seq or not st or self.away:
+            return {"looking": ""}
+        label = (s.target.label if s.target else "").strip()
+        if ".." in label or len(label) > 32:              # FL's shortened names ("War..ad"): say "it"
+            label = ""
+        where = {"channel_rack": "the Channel Rack", "piano_roll": "the Piano Roll", "playlist": "the Playlist",
+                 "browser": "the Browser", "mixer": "the Mixer", "mixer.slots": "the Mixer's slots",
+                 "mixer.strips": "the Mixer's strips", "toolbar": "the top toolbar", "menu": "the open menu",
+                 "ribbon": "the ribbon"}
+        w = (s.target.within or "") if s.target else ""
+        place = where.get(w) or (w.split(":", 1)[1] + "'s window" if w.startswith("plugin:") else "")
+        return {"looking": st, "looking_for": label, "looking_in": place}
 
     def _push(self) -> None:
         self.view_seq += 1

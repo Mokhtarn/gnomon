@@ -24,6 +24,8 @@ Item {
     property bool hasTask: mode === "step" || mode === "done" || mode === "notice" || mode === "thinking"
                            || mode === "question"
     property bool away: !!v.away
+    // G (12-05): vision is looking for the current target ("searching") or gave up ("missed")
+    property string looking: (mode === "step" && !v.ring) ? (v.looking || "") : ""
     property var ringR: (mode === "step" && v.ring) ? v.ring : null      // [l, t, r, b], window coords
     property var regionR: (mode === "step" && v.region) ? v.region : null
     property var anchorR: ringR || regionR
@@ -49,7 +51,9 @@ Item {
         id: glow
         property var r: root.regionR
         visible: opacity > 0.01
-        opacity: (r && !root.away) ? 1 : 0
+        // no big panel glow while vision looks (the card's "Finding ..." line says so), nor behind
+        // a precise ring (G, 12-05)
+        opacity: (r && !root.away && !root.ringR && (root.looking !== "searching" || !!root.v.on_target)) ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
         x: r ? r[0] - 8 * k : x
         y: r ? r[1] - 8 * k : y
@@ -100,14 +104,10 @@ Item {
         function place() {
             if (!r) { fly = false; return }
             if (!fly) {
-                // enter from the region if there is one, else from a slightly larger ring
-                var s = root.regionR
-                if (s) { x = s[0]; y = s[1]; width = s[2] - s[0]; height = s[3] - s[1] }
-                else {
-                    var cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2
-                    var w = (r[2] - r[0]) * 1.9 + 40 * k, h = (r[3] - r[1]) * 1.9 + 40 * k
-                    x = cx - w / 2; y = cy - h / 2; width = w; height = h
-                }
+                // grow in from the target itself (G, 12-05): no flight from a big panel glow
+                var cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2
+                var w = (r[2] - r[0]) * 0.55 + 2 * pad, h = (r[3] - r[1]) * 0.55 + 2 * pad
+                x = cx - w / 2; y = cy - h / 2; width = w; height = h
                 fly = true
             }
             x = r[0] - pad; y = r[1] - pad
@@ -439,6 +439,88 @@ Item {
                 color: root.ink; font.family: root.face; font.pixelSize: (card.mini ? 15 : 19) * k; font.weight: Font.DemiBold
                 wrapMode: card.mini ? Text.NoWrap : Text.WordWrap
                 elide: card.mini ? Text.ElideRight : Text.ElideNone
+            }
+            // locating (G, 12-05): a quiet shimmer while vision looks; a plain note if it can't find it
+            Item {
+                id: locating
+                property bool on: !card.picker && root.looking !== ""
+                property bool missed: root.looking === "missed"
+                property string what: root.v.looking_for ? "“" + root.v.looking_for + "”" : "it"
+                property string where: root.v.looking_in || ""
+                property string line: missed
+                    ? "Couldn't spot " + what + (where ? " — look in " + where + "." : " on screen; the step says where.")
+                    : "Finding " + what + (where ? " in " + where : "") + "…"
+                visible: opacity > 0.01
+                opacity: on ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                width: parent.width
+                height: on ? 20 * k : 0
+                Behavior on height { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                Row {
+                    spacing: 7 * k
+                    anchors.verticalCenter: parent.verticalCenter
+                    // a small radar: a dot with a ring opening out of it
+                    Item {
+                        width: 12 * k; height: 12 * k
+                        anchors.verticalCenter: parent.verticalCenter
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: 5 * k; height: 5 * k; radius: 2.5 * k
+                            color: locating.missed ? root.inkDim : root.accent
+                        }
+                        Rectangle {
+                            id: sweep
+                            anchors.centerIn: parent
+                            width: 12 * k; height: 12 * k; radius: 6 * k
+                            color: "transparent"; border.width: 1.4 * k; border.color: root.accent
+                            visible: !locating.missed
+                            SequentialAnimation {
+                                running: locating.on && !locating.missed
+                                loops: Animation.Infinite
+                                ParallelAnimation {
+                                    NumberAnimation { target: sweep; property: "scale"; from: 0.3; to: 1.25; duration: 1100; easing.type: Easing.OutCubic }
+                                    NumberAnimation { target: sweep; property: "opacity"; from: 0.9; to: 0; duration: 1100; easing.type: Easing.InQuad }
+                                }
+                            }
+                        }
+                    }
+                    // the text, with a soft band of light passing over it while searching
+                    Item {
+                        width: Math.min(baseText.implicitWidth, locating.width - 20 * k)
+                        height: baseText.implicitHeight
+                        anchors.verticalCenter: parent.verticalCenter
+                        clip: true
+                        Text {
+                            id: baseText
+                            width: parent.width
+                            text: locating.line
+                            color: locating.missed ? root.amber : root.inkDim
+                            font.family: root.face; font.pixelSize: 12.5 * k
+                            elide: Text.ElideRight
+                        }
+                        Item {
+                            id: shimmer
+                            visible: !locating.missed
+                            width: 46 * k; height: parent.height
+                            clip: true
+                            x: -width
+                            NumberAnimation on x {
+                                running: locating.on && !locating.missed
+                                loops: Animation.Infinite
+                                from: -46 * k; to: baseText.width + 46 * k
+                                duration: 1500; easing.type: Easing.InOutSine
+                            }
+                            Text {
+                                x: -shimmer.x
+                                width: baseText.width
+                                text: locating.line
+                                color: root.ink
+                                font.family: root.face; font.pixelSize: 12.5 * k
+                                elide: Text.ElideRight
+                            }
+                        }
+                    }
+                }
             }
             // why
             Text {

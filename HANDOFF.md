@@ -434,10 +434,9 @@ The user: "we need ui clean ups. for example when i press ctrl alt g, i cant exi
   - options name their pack;
   - card text loses JSON leftovers.
 - **159 tests pass.** The cost log stands at **$7.99 of $9.60**.
-- **Still to do from the user's list:**
-  - F: the card can be dragged and collapsed, and moves out of the ring's way;
-  - B: FL's channel rack, piano roll, playlist and browser as panels, so their controls get rings;
-  - G: a "locating" animation while vision searches.
+- **F, B and G built (#111):** the card can be dragged (remembered per app), shrunk, and dodges the ring; FL's
+  Channel Rack, Piano Roll, Playlist and Browser are panels; the card shows "Finding …" while vision looks.
+  **170 tests pass.** Live test pending.
 
 1. **The UI clean-up (§9)**, kept small and safe: stop and dismiss first, looks second. Test with `QT_QPA_PLATFORM=offscreen`, then live with the user.
 2. **The user's FL testing today**, "the strongest selling point". Before it:

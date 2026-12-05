@@ -163,6 +163,23 @@ class SeenBoxes:
             self._n += 1
         (self._jobs if current else self._ahead_jobs).put((0, self._n, _Job(seq, k, t, region, current, app)))
 
+    def status(self, app: AppInfo, t: Target, seq: int) -> str:
+        """For the card while there's no ring (G, 12-05): "searching" while vision is on it (or a
+        retry is due), "missed" once this step's tries are used up with nothing found, "" when
+        vision hasn't been asked or has a box."""
+        if self.find is None or not eligible(t):
+            return ""
+        k = key_of(app, t)
+        with self._lock:
+            if k in self._inflight:
+                return "searching"
+            if k in self.seen and k not in self._stale:
+                return ""
+            n = self._tries.get((seq, k), 0)
+        if n == 0:
+            return ""
+        return "missed" if n >= MAX_PER_STEP or (seq, k) in self._rejected else "searching"
+
     def reject(self, app: AppInfo, t: Target, seq: int) -> None:
         k = key_of(app, t)
         self._rejected.add((seq, k))

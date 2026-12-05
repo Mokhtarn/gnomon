@@ -43,7 +43,11 @@ GRACE_S = 0.25                # accessibility gets this long before vision is as
 MAX_PER_STEP = 3              # vision calls for one step's target (each ~0.01-0.3 cents)
 CROP_PAD = 40                 # screen pixels around a region (FL panel) when cropping to it
 SKIP_ROLES = {"range", "cell", "paragraph", "text", "window"}   # placed by app geometry, not vision
-PATH = Path(os.environ.get("LOCALAPPDATA", ".")) / "Gnomon" / "seen.json"
+# Remembering confirmed boxes across restarts is off (2026-12-05, the user: a remembered box rang
+# the wrong place in Excel). Boxes are still kept within a session while their pixels match.
+# GNOMON_REMEMBER_BOXES=1 turns it back on.
+REMEMBER = os.environ.get("GNOMON_REMEMBER_BOXES") == "1"
+PATH = (Path(os.environ.get("LOCALAPPDATA", ".")) / "Gnomon" / "seen.json") if REMEMBER else None
 
 
 def signature(img: Image.Image) -> list[int]:

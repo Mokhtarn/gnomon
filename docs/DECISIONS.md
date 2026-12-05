@@ -174,3 +174,4 @@ Quotes are the user's own words.
 - **Whether Gnomon may scroll** an app to bring a target into view (default no).
 - **Voice:** a local voice or a cloud voice, and the real-time voice front HeyClicky uses (#9, #19, #33).
 - **Is the 95% bar per pointer or per task?** (#15)
+| 113 | **Remembered vision boxes are off.** Confirmed boxes are no longer saved to or loaded from `seen.json`; boxes are still kept within a session while the window size and the pixel fingerprint under them match. `GNOMON_REMEMBER_BOXES=1` turns it back on | A remembered box rang the wrong place in Excel during the user's 12-05 morning test | The same task after a restart needs vision again (~1 s, a fraction of a cent) | User | **Built** 2026-12-05; 174 tests | this session |

@@ -2,6 +2,8 @@
 
 For a new Claude Code session picking up this project. **Read this whole file first.** It replaces the 2026-12-02 handoff, which is kept verbatim in `research/handoff-2026-12-02.md`. Everything in it that still holds is carried over here. The 2026-11-03 handoff (`research/handoff-2026-11-03.md`) is only history now, apart from its clicky-windows and HeyClicky research.
 
+**Latest (12-05, ~22:20, after the presentation; submission due at midnight):** the presentation went well. Submission prep is committed (`210e927`…`e667049`): top-level `README.md`, `EVALUATION.md` (13 criteria), `REPORT.md`, and `evaluation/` (traces, Failure Matrix, security, error analysis, broken-contract check, baseline and frozen fresh cases). 204 tests. **The user's live tasks are in `evaluation/USER_TASKS.md`**; results go into EVALUATION.md and REPORT.md where marked PENDING. No GitHub remote yet; `gh` isn't installed.
+
 **Start here (12-05, ~04:30, the day of the presentation):**
 - **The presentation is today**, 9:00–15:00 Beirut. **The written submission is due at midnight tonight.**
 - **The user's cut-off:** no more features. Focus on the demo and the presentation; fix more after.

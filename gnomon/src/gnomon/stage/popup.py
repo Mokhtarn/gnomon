@@ -133,6 +133,12 @@ class Popup(QObject):
         self._on_action("q_more", (index,))
 
     @Slot()
+    def newSession(self):
+        """New session: the thread is cleared and later questions start without it."""
+        self._on_action("q_new", ())
+        self.focusInput.emit()
+
+    @Slot()
     def dismiss(self):
         """✕, or Esc with nothing typed."""
         self._close()

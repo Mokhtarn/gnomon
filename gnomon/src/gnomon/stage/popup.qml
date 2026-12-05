@@ -43,11 +43,23 @@ Item {
             }
             Text {
                 anchors.left: mark.right; anchors.leftMargin: 9 * k
-                anchors.right: closeBtn.left; anchors.rightMargin: 8 * k
+                anchors.right: newBtn.visible ? newBtn.left : closeBtn.left; anchors.rightMargin: 8 * k
                 anchors.verticalCenter: parent.verticalCenter
                 text: popup.title || "Questions"
                 color: root.inkDim; font.family: root.face; font.pixelSize: 12.5 * k; font.weight: Font.Medium
                 elide: Text.ElideRight
+            }
+            Rectangle {                                   // New session: forget this popup's questions
+                id: newBtn
+                visible: popup.turns.length > 0 || root.streaming
+                width: newLabel.implicitWidth + 20 * k; height: 24 * k; radius: 12 * k
+                anchors.right: closeBtn.left; anchors.rightMargin: 6 * k; anchors.verticalCenter: parent.verticalCenter
+                color: newArea.containsMouse ? "#3F3F46" : "transparent"
+                border.width: 1; border.color: root.line
+                Text { id: newLabel; anchors.centerIn: parent; text: "New session"
+                       font.family: root.face; font.pixelSize: 11.5 * k; font.weight: Font.Medium
+                       color: newArea.containsMouse ? root.ink : root.inkDim }
+                MouseArea { id: newArea; anchors.fill: parent; hoverEnabled: true; onClicked: popup.newSession() }
             }
             Rectangle {
                 id: closeBtn

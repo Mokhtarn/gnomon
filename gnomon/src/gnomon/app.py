@@ -313,6 +313,12 @@ class Gnomon:
             self._guide(t.guide, t.q)
         elif action == "q_close":
             self._drop_question()
+        elif action == "q_new":                       # New session: forget the popup's thread
+            self._drop_question()
+            self._turns = []
+            self.popup.set_turns([])
+            self.stage.set_extras(asks=0)
+            self._record("questions_cleared")
 
     def _peek_on(self) -> bool:
         return bool(getattr(self.stage, "_extras", {}).get("peek"))

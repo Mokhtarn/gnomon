@@ -220,7 +220,7 @@ What's on the slide is what the product looks like: the ring on '+' and the card
     const lanes = [
       ["Tutorial", "repeats every step", ["Pause the video", "Switch to FL", "Hunt for the button", "Lose your place", "Rewind  ↺"], false],
       ["Chatbot", "repeats every step", ["Take a screenshot", "Paste and explain", "It guesses from pixels", "Do the step", "Screenshot again  ↺"], false],
-      ["Gnomon", "ask questions any time", ["Ask once", "Ring on the control", "You click", "It reads the change", "Next ring, < 30 ms"], true],
+      ["Gnomon", "ask questions any time", ["Ask once", "Ring on the control", "You click", "It reads the change", "Next ring, ~60 ms"], true],
     ];
     lanes.forEach(([name, sub, chips, ours], li) => {
       const y = 2.3 + li * 1.0;
@@ -332,7 +332,7 @@ If anything breaks: say what broke, then replay run 20261205-024531 or the backu
       ["The app", "FL Studio, Excel, Word, or any Windows app"],
       ["Adapters", "read live state as facts: Office COM, an FL MIDI script, UI Automation"],
       ["Planner", "Opus 5.5 fast writes the plan once: steps, each with a check on facts"],
-      ["Local engine", "re-checks facts on every change; next step in ~30 ms, no model call"],
+      ["Local engine", "re-checks facts on every change; next step in ~60 ms, no model call"],
       ["Overlay", "a ring on the control and a card with what and why"],
     ];
     const bw = 2.1, gap = 0.4, by = 1.95, bh = 1.45;
@@ -359,7 +359,7 @@ If anything breaks: say what broke, then replay run 20261205-024531 or the backu
 
     kickerLabel(s, "CALLED ONLY WHEN A FACT CAN’T ANSWER", 0.6, 4.2, 6);
     const helpers = [
-      ["Step check  ·  Sonnet 5.5", "when no fact can tell if a step is done; ~2.7 s, 0.4¢"],
+      ["Step check  ·  Sonnet 5.5", "when no fact can tell if a step is done; ~2.1 s, 0.5¢"],
       ["Vision  ·  Haiku, then Sonnet", "finds a control no adapter can name; median 1.3 s"],
       ["Side questions", "ask what or why mid-task; Show me points at it"],
     ];
@@ -520,19 +520,19 @@ This is what screenshot-and-chat can't do: you never have to explain what you're
     ring(s, 0.6, 1.95, 5.85, 2.75, H.accent1, "ring on fact check", 0.16);
     kickerLabel(s, "WHAT GNOMON DOES", 0.9, 2.2, 5, K.ring);
     T(s, "Read a fact", { x: 0.9, y: 2.5, w: 5, h: 0.4, fontFace: F.semi, fontSize: 18 });
-    T(s, "< 30 ms", { x: 0.9, y: 2.9, w: 5.3, h: 1.0, fontFace: F.light, fontSize: 60 });
-    T(s, "click to next ring  ·  $0  ·  no model call", { x: 0.9, y: 3.92, w: 5.3, h: 0.3, fontSize: 14, color: K.dim });
-    T(s, "measured: 7 ms, 11 ms, 29 ms in the friend’s run", { x: 0.9, y: 4.27, w: 5.3, h: 0.3, fontFace: F.mono, fontSize: 11, color: K.mute });
+    T(s, "56 ms", { x: 0.9, y: 2.9, w: 5.3, h: 1.0, fontFace: F.light, fontSize: 60 });
+    T(s, "median, click to next ring  ·  $0  ·  no model call", { x: 0.9, y: 3.92, w: 5.3, h: 0.3, fontSize: 14, color: K.dim });
+    T(s, "n = 100 advances, every logged run; 90% under 153 ms", { x: 0.9, y: 4.27, w: 5.3, h: 0.3, fontFace: F.mono, fontSize: 11, color: K.mute });
 
     box(s, 6.85, 1.95, 5.85, 2.75, { rectRadius: 0.16, fill: { color: K.surf }, line: { color: K.surf2, width: 1 }, objectName: "screenshot panel" });
     kickerLabel(s, "WHAT A SCREENSHOT AGENT DOES", 7.15, 2.2, 5);
     T(s, "Ask a model about pixels", { x: 7.15, y: 2.5, w: 5, h: 0.4, fontFace: F.semi, fontSize: 18, color: K.dim });
-    T(s, "2.7 s", { x: 7.15, y: 2.9, w: 5.3, h: 1.0, fontFace: F.light, fontSize: 60, color: K.dim });
-    T(s, "per step  ·  0.4¢  ·  a judgment, not a reading", { x: 7.15, y: 3.92, w: 5.3, h: 0.3, fontSize: 14, color: K.dim });
-    T(s, "Gnomon’s own Sonnet step check, same run", { x: 7.15, y: 4.27, w: 5.3, h: 0.3, fontFace: F.mono, fontSize: 11, color: K.mute });
+    T(s, "2.1 s", { x: 7.15, y: 2.9, w: 5.3, h: 1.0, fontFace: F.light, fontSize: 60, color: K.dim });
+    T(s, "median per step  ·  0.5¢  ·  a judgment, not a reading", { x: 7.15, y: 3.92, w: 5.3, h: 0.3, fontSize: 14, color: K.dim });
+    T(s, "Gnomon’s own Sonnet step checks, n = 23", { x: 7.15, y: 4.27, w: 5.3, h: 0.3, fontFace: F.mono, fontSize: 11, color: K.mute });
 
     T(s, [
-      { text: "At least 90× faster, and free, ", options: { color: K.ink } },
+      { text: "About 40× faster, and free, ", options: { color: K.ink } },
       { text: "and exact wherever the app exposes the fact.", options: { color: K.dim } },
     ], { x: 0.6, y: 4.95, w: 12.1, h: 0.4, fontSize: 18 });
 
@@ -546,9 +546,10 @@ This is what screenshot-and-chat can't do: you never have to explain what you're
     s.addNotes(
 `The one decision I defend: facts over pixels.
 Numbers, all from the friend's run 20261205-024531:
-- Fact check: click to next ring 7.1 ms (FLEX step), 11.2 ms (preset step), 28.7 ms (drum step). No model, no cost.
-- Screenshot check: Gnomon's own Sonnet step check took 2,693 ms and $0.0041 for one step.
-2,693 / 28.7 = 94×, so "at least 90×", and free.
+- Fact check: from the user's click to the next ring on screen, median 56 ms over all 100 logged advances (every run, Excel, Word and FL); 90% under 153 ms. FL is fastest: 7.1, 11.2 and 28.7 ms in the friend's run. Excel and Word are slower because Gnomon polls them every 60-120 ms after an action. No model, no cost.
+- Screenshot check: Gnomon's own Sonnet step checks, median 2.1 s and 0.5 cents, n = 23.
+2,106 / 56 ≈ 38×, so "about 40×", and free.
+Recompute: the script in the evidence notes reads every runs/*/events.jsonl (timing events with reason "advance"; step_check events).
 What would change my mind: an app with no readable state. Then there's nothing to read, and Gnomon falls back to UI Automation and vision, which is built but slower.
 Backup decision if asked: the model choice. Codex scored six models blind; Opus fast had the best quality and the fastest first step. It would change if a cheaper model matched it on plan quality.`);
   }
@@ -822,7 +823,7 @@ In the demo run: vision found "+" in 1.15 s and FLEX in 0.79 s.`);
     const rowsC = [
       ["", "Copilot Vision", "Gnomon"],
       ["How it sees the app", "Screenshots of a shared window", "The app’s own state; vision only as a fallback"],
-      ["Notices you finished a step", "Nothing published says so", "Yes, from facts, in ~30 ms"],
+      ["Notices you finished a step", "Nothing published says so", "Yes, from facts, in ~60 ms"],
       ["How you drive it", "Voice-led conversation", "Type once; ring and card"],
       ["Clicks for you", "Never", "Never"],
       ["What it needs", "Microsoft 365 Personal, Family or Premium, or a Copilot licence", "An API key; an adapter for deep apps"],

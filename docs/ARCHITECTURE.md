@@ -61,13 +61,15 @@ The "continue with synth" request from the friend's test, run `20261205-024531` 
 | Side question | "i dont know what a c e are help me out": Sonnet 5.5, with screenshot | first words 1.75 s, $0.025; Show me found the Piano roll by vision |
 | Done | The user presses Done on the last explore step | task cost ≈ $0.09 |
 
+**Across every logged run** (n = 100 advances, Excel, Word and FL): click to next ring median **56 ms**, 90% under 153 ms. FL is fastest (7–29 ms above); Excel and Word are polled every 60–120 ms after an action. A screenshot step check, for comparison: median 2.1 s and 0.5¢ (n = 23).
+
 ## 4. Every model call
 
 | Call | Model | When | Typical | Code |
 |---|---|---|---|---|
 | Plan | Opus 5.5, fast mode, effort low, no thinking | Once per request; again for a repair round, a look step (≤3), a goal not met (≤2), or Reroute | step 1 in 1.9–3.7 s live; 1.86 s median offline (n = 10); $0.05–0.10 | `brain/planner.py` |
 | Repair | same | A streamed step failed the local checks; once | | `brain/checks.py` |
-| Step check | Sonnet 5.5, thinking off | Only for a step whose condition can't be written on exact facts; runs in the background after the step is assumed done | 2.7 s, $0.004 | `brain/verify.py` |
+| Step check | Sonnet 5.5, thinking off | Only for a step whose condition can't be written on exact facts; runs in the background after the step is assumed done | median 2.1 s, $0.005 (n = 23) | `brain/verify.py` |
 | Goal check | Sonnet 5.5 | After the last step when the fact goal fails or there is none | ~1¢ | `brain/verify.py` |
 | Vision | Haiku 5.5, then Sonnet 5.5 only if Haiku isn't sure | A target no adapter can locate; ≤3 asks a step; never for cells, text or windows | median 1.3 s; 32 of 42 found, 1 wrong ring | `brain/vision.py` |
 | Side question | Sonnet 5.5, streamed plain text | Each popup question | first words 1.4–1.75 s; ~2.5¢ | `brain/ask.py` |

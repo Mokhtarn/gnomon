@@ -211,7 +211,7 @@ Rules (advance, skip ahead, step back after 0.4 s, `needs`, baselines, screensho
 | Vision can't find the control | `found: false`, or Haiku unsure then Sonnet unsure; ≤3 asks | No ring rather than a wrong one; the soft region if there is one; looks again after a scroll | "Couldn't spot X in Y. Scroll if it's further down; I'll look again." | #89, #112; `vision` events |
 | A vision ring is wrong | Hover shows a control with no word in common | The box is dropped for that step | The ring disappears | #92; `vision_drop` events |
 | Adapter can't start (FL without loopMIDI, or no reply from the script) | `start()` returns health `down` with a reason and a fix | The other adapters carry on | The reason and the fix | `adapters/fl/script.py`; `adapter` events |
-| Spend cap reached | Ledger ≥ `GNOMON_BUDGET` | `BudgetExceeded` is raised before any call, so nothing is spent | No dedicated message yet: the exception ends the planning thread (logged as `thread_error`). A known gap | `brain/planner.py` |
+| Spend cap reached | Ledger ≥ `GNOMON_BUDGET` | `BudgetExceeded` is raised before any call, so nothing is spent; the session turns it into an error result | "Couldn't plan that: Spending cap reached … Raise GNOMON_BUDGET to go on." (before 12-05 the planning thread died silently) | `brain/session.py` `_plan`; `tests/test_session.py` |
 
 The case traced end to end on the slides: the "Smigen Boom" sample below the fold (run `20261205-024531`, 422–515 s): three `vision found: false`, 48 s with no ring, a side question that pointed at the Browser, then the user found it. Fixed in #112 (folder-by-folder steps, a re-look after each scroll). One known false alarm remains: FL names a loading sample "Sampler" for ~0.1 s, which can flash a wrong-sound correction.
 
@@ -227,7 +227,7 @@ The case traced end to end on the slides: the "Smigen Boom" sample below the fol
 | Spend | A hard cap on recorded spend (`GNOMON_BUDGET`) |
 | Secrets | The API key is read from `.env` and never logged |
 
-Residual risk: prompt injection through app content (for example a workbook cell telling the planner what to do) has not been tested. The design limits its effect to bad guidance: a plan can't make Gnomon click, type, write to the app or run code.
+Prompt injection through app content is tested offline with a fixture workbook (`tests/test_security.py`, `fixtures/injection.xlsx`); the system prompt says app content is data, never instructions. Residual risk: injected text could still make the model *tell* the user to do something harmful; a plan can't make Gnomon click, type, write to the app or run code. Full threat model: [../evaluation/security/README.md](../evaluation/security/README.md). The extended Failure Matrix, with expected vs observed and tests: [../evaluation/failure-matrix.md](../evaluation/failure-matrix.md).
 
 ## 10. Threads
 
@@ -237,7 +237,7 @@ Qt (overlay, bar, popup) on the main thread; the engine on its own; Raw Input, w
 
 ```
 cd gnomon
-uv run pytest          # 174 passed in 1.25 s (2026-12-05), no API key or app needed
+uv run pytest          # 204 passed (2026-12-05, Windows); Linux/macOS: 186 passed, 12 skipped. No API key or app needed
 ```
 
 | Area | Files |

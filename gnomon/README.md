@@ -1,8 +1,8 @@
-# Gnomon (Milestone 2)
+# Gnomon: the app
 
 A guide that sits on top of Windows apps and points at the next control. You do every action yourself. Type what you want; the model (Claude Opus 5.5, fast mode) writes the plan, and Gnomon guides you through it, moving on by itself as the app's state changes.
 
-Needs an Anthropic API key in `.env` at the repo root or in `gnomon/.env` (`ANTHROPIC_API_KEY=...`, git-ignored). Planning stops once recorded spend reaches `GNOMON_BUDGET` dollars (default 4.9; the ledger is `%LOCALAPPDATA%\Gnomon\spend.jsonl`).
+Needs an Anthropic API key in `.env` at the repo root or in `gnomon/.env` (`ANTHROPIC_API_KEY=...`, git-ignored). Planning stops once recorded spend reaches `GNOMON_BUDGET` dollars (set it before starting, e.g. `$env:GNOMON_BUDGET="5"`; the ledger is `%LOCALAPPDATA%\Gnomon\spend.jsonl`).
 
 Architecture and API documentation: [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).
 
@@ -48,4 +48,4 @@ If Gnomon crashes, the run folder has `crash.log` with every thread's stack, and
 uv run pytest
 ```
 
-The engine tests replay the real FL sessions recorded in Milestone 0 (`spikes/watcher/runs`, kept locally).
+204 tests on Windows; on Linux or macOS 186 pass and 12 that need Win32 are skipped. The engine tests replay the real FL sessions recorded in Milestone 0 (a scrubbed copy in `tests/data/fl_replay/`). The submission's evidence and rerun commands are in [../EVALUATION.md](../EVALUATION.md).

@@ -47,6 +47,7 @@ from gnomon.input.rawinput import Input  # noqa: E402
 from gnomon.lab.recorder import Recorder  # noqa: E402
 from gnomon.locator.locator import Locator  # noqa: E402
 from gnomon.locator.memory import Memory  # noqa: E402
+from gnomon.stage.cardplace import CardPlace  # noqa: E402
 from gnomon.stage.popup import Popup  # noqa: E402
 from gnomon.stage.stage import Bar, Stage  # noqa: E402
 
@@ -100,6 +101,8 @@ class Gnomon:
         self.engine.on_continue = self._on_continue
         self.engine.on_preview = self._on_preview
         self.engine.on_reads = self._on_reads
+        self.card = CardPlace()                       # where the user put the card, per app (F)
+        self.stage.set_extras(mini=self.card.mini)
         self.memory = Memory(scale=self.stage._scale)
         self.locator = Locator(self.engine.post, self.memory)
         self.engine.locator = self.locator
@@ -206,6 +209,12 @@ class Gnomon:
             self.engine.post("done_clicked")
         elif action == "hear":
             self.engine.post("hear")
+        elif action == "card_pin":
+            self.card.set_pin(self.app.key if self.app else None, args or None)
+            self._record("card_pin", at=list(args) or None)
+        elif action == "card_mini":
+            self.card.set_mini(args[0])
+            self._record("card_mini", on=args[0])
         elif action == "resume":
             self.resume()
         elif action == "reroute":
@@ -677,6 +686,7 @@ class Gnomon:
                     return False
                 adapters.append(a)
             self.adapters, self.app = adapters, app
+            self.stage.set_extras(pin=self.card.pin_for(app.key))
             self.uia = next((a for a in adapters if isinstance(a, UiaAdapter)), None)
             self.engine.post("reset")
             for a in adapters:

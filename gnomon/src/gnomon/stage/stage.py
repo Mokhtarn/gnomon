@@ -50,8 +50,10 @@ class Stage(QObject):
         self._view: dict = {"mode": "idle"}
         self._tasks: list = []
         # not the engine's: the question popup's state for the card ({asks, asksOpen}) and
-        # Show me's temporary ring ({peek: [l, t, r, b], peekExact})
-        self._extras: dict = {"asks": 0, "asksOpen": False, "peek": None, "peekExact": True}
+        # Show me's temporary ring ({peek: [l, t, r, b], peekExact}); where the user put the card
+        # ({pin: [x, y] or None, overlay coords}) and whether it's shrunk ({mini})
+        self._extras: dict = {"asks": 0, "asksOpen": False, "peek": None, "peekExact": True,
+                              "pin": None, "mini": False}
         self._incoming_extras.connect(self._apply_extras, Qt.QueuedConnection)
         self._shown_seq = 0
         self._reported_seq = 0
@@ -150,6 +152,24 @@ class Stage(QObject):
         """Hear it, on an explore step."""
         self._on_action("hear", ())
 
+    @Slot(float, float)
+    def pinCard(self, x, y):
+        """The user dragged the card here (overlay coords): it stays, for this app."""
+        self._apply_extras({"pin": [round(x), round(y)]})
+        self._on_action("card_pin", (round(x), round(y)))
+
+    @Slot()
+    def unpinCard(self):
+        """Double-click on the card: it follows the target again."""
+        self._apply_extras({"pin": None})
+        self._on_action("card_pin", ())
+
+    @Slot(bool)
+    def setMini(self, on):
+        """The card's shrink button: one line (caption, buttons) or the full card."""
+        self._apply_extras({"mini": bool(on)})
+        self._on_action("card_mini", (bool(on),))
+
     def owns_cursor(self) -> bool:
         """The cursor is over the card: clicks there are on Gnomon, not the app."""
         return self._clickable
@@ -212,8 +232,8 @@ class Stage(QObject):
         root = self.win.rootObject()
         if root is None:
             return
-        over = False
-        if root.property("cardShown"):
+        over = bool(root.property("cardDragging"))
+        if not over and root.property("cardShown"):
             r = root.property("cardRect")
             x, y = win.cursor()
             x -= self.origin.x()

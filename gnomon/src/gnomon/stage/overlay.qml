@@ -42,6 +42,7 @@ Item {
     // card geometry, read by Python for the click-through hit test
     property rect cardRect: Qt.rect(card.x, card.y, card.width, card.height)
     property bool cardShown: card.opacity > 0.05
+    property bool cardDragging: card.dragging            // keep the card clickable mid-drag
 
     // ── region glow: "it's around here" ────────────────────────────────────
     Item {
@@ -216,7 +217,14 @@ Item {
         id: card
         property bool picker: root.mode === "picker"
         property real gap: 18 * k
-        width: Math.max(300 * k, Math.min(440 * k, col.implicitWidth + 36 * k))
+        // F (12-05): the user can move the card (drag anywhere that isn't a button; remembered per
+        // app, double-click to let it follow the target again) and shrink it to one line
+        property var pin: stage.extras.pin || null           // [x, y] the user chose, overlay coords
+        property bool mini: !!stage.extras.mini && !picker
+        property bool dragging: false
+        property real dragX: 0
+        property real dragY: 0
+        width: mini ? 320 * k : Math.max(300 * k, Math.min(440 * k, col.implicitWidth + 36 * k))
         height: col.implicitHeight + 30 * k
         radius: 16 * k
         color: root.cardBg
@@ -226,9 +234,19 @@ Item {
         opacity: (picker || root.hasTask) ? (root.away ? 0.0 : 1.0) : 0.0
         Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
-        // placement: beside the target if there's room, else below or above; otherwise bottom centre
+        // placement: where the user pinned it, unless the ring would be under it; else beside the
+        // target if there's room, below or above; otherwise bottom centre
         property var place: {
             var W = root.width, H = root.height, w = width, h = height, a = root.cardAnchor, g = gap
+            if (pin && !picker) {
+                var px = Math.max(8 * k, Math.min(W - w - 8 * k, pin[0]))
+                var py = Math.max(8 * k, Math.min(H - h - 8 * k, pin[1]))
+                var t = root.ringR || root.cardAnchor
+                var m = 14 * k
+                var covers = t && (t[2] - t[0]) * (t[3] - t[1]) < W * H * 0.2
+                             && px - m < t[2] && px + w + m > t[0] && py - m < t[3] && py + h + m > t[1]
+                if (!covers) return [px, py]
+            }
             if (picker || !a) return [(W - w) / 2, H - h - 96 * k]
             var right = a[2] + g, left = a[0] - g - w, below = a[3] + g, above = a[1] - g - h
             var midY = Math.max(16 * k, Math.min(H - h - 16 * k, (a[1] + a[3]) / 2 - h / 2))
@@ -241,9 +259,39 @@ Item {
             if (above > 16 * k) return [midX, above]
             return [(W - w) / 2, H - h - 96 * k]
         }
-        x: place[0]; y: place[1]
-        Behavior on x { SpringAnimation { spring: 3.6; damping: 0.42; epsilon: 0.3 } }
-        Behavior on y { SpringAnimation { spring: 3.6; damping: 0.42; epsilon: 0.3 } }
+        x: dragging ? dragX : place[0]
+        y: dragging ? dragY : place[1]
+        Behavior on x { enabled: !card.dragging; SpringAnimation { spring: 3.6; damping: 0.42; epsilon: 0.3 } }
+        Behavior on y { enabled: !card.dragging; SpringAnimation { spring: 3.6; damping: 0.42; epsilon: 0.3 } }
+
+        // drag from anywhere on the card; buttons sit above this and keep their clicks
+        MouseArea {
+            id: dragArea
+            anchors.fill: parent
+            enabled: !card.picker
+            cursorShape: card.dragging ? Qt.ClosedHandCursor : Qt.ArrowCursor
+            property real ox: 0
+            property real oy: 0
+            property real sx: 0
+            property real sy: 0
+            onPressed: (m) => {
+                var p = mapToItem(root, m.x, m.y)
+                ox = p.x - card.x; oy = p.y - card.y; sx = p.x; sy = p.y
+            }
+            onPositionChanged: (m) => {
+                var p = mapToItem(root, m.x, m.y)
+                if (!card.dragging && Math.abs(p.x - sx) + Math.abs(p.y - sy) < 4 * k) return
+                if (!card.dragging) { card.dragX = card.x; card.dragY = card.y; card.dragging = true }
+                card.dragX = Math.max(0, Math.min(root.width - card.width, p.x - ox))
+                card.dragY = Math.max(0, Math.min(root.height - card.height, p.y - oy))
+            }
+            onReleased: {
+                if (!card.dragging) return
+                stage.pinCard(card.dragX, card.dragY)
+                card.dragging = false
+            }
+            onDoubleClicked: stage.unpinCard()            // follow the target again
+        }
 
         // a soft slide each time the step changes
         property int stepNo: root.v.step === undefined ? -1 : root.v.step
@@ -283,11 +331,32 @@ Item {
                 Text {
                     anchors.left: dots.visible ? dots.right : parent.left
                     anchors.leftMargin: dots.visible ? 10 * k : 0
-                    anchors.right: askBtn.visible ? askBtn.left : closeBtn.left; anchors.rightMargin: 8 * k
+                    anchors.right: miniBtn.visible ? miniBtn.left : (askBtn.visible ? askBtn.left : closeBtn.left)
+                    anchors.rightMargin: 8 * k
                     anchors.verticalCenter: parent.verticalCenter
                     text: card.picker ? "Gnomon" : (root.v.title || "")
                     color: root.inkDim; font.family: root.face; font.pixelSize: 12 * k
                     elide: Text.ElideRight
+                }
+                // shrink to one line / grow back (F, 12-05)
+                Rectangle {
+                    id: miniBtn
+                    visible: !card.picker && root.mode !== "notice"
+                    anchors.right: askBtn.visible ? askBtn.left : closeBtn.left; anchors.rightMargin: 6 * k
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 22 * k; height: 22 * k; radius: 11 * k
+                    color: miniArea.containsMouse ? "#34343C" : "transparent"
+                    Behavior on color { ColorAnimation { duration: 120 } }
+                    Rectangle {                    // – when full, a small square when shrunk
+                        anchors.centerIn: parent
+                        width: (card.mini ? 9 : 10) * k; height: card.mini ? 9 * k : 1.6 * k
+                        radius: card.mini ? 2 * k : 1 * k
+                        color: card.mini ? "transparent" : (miniArea.containsMouse ? root.ink : root.inkDim)
+                        border.width: card.mini ? 1.4 * k : 0
+                        border.color: miniArea.containsMouse ? root.ink : root.inkDim
+                    }
+                    MouseArea { id: miniArea; anchors.fill: parent; anchors.margins: -3 * k; hoverEnabled: true
+                                onClicked: stage.setMini(!card.mini) }
                 }
                 // Ask a side question (the question popup, decision 99); "Answers (n)" reopens a
                 // closed popup that has answers in it
@@ -367,12 +436,13 @@ Item {
                 visible: !card.picker
                 width: parent.width
                 text: root.v.caption || ""
-                color: root.ink; font.family: root.face; font.pixelSize: 19 * k; font.weight: Font.DemiBold
-                wrapMode: Text.WordWrap
+                color: root.ink; font.family: root.face; font.pixelSize: (card.mini ? 15 : 19) * k; font.weight: Font.DemiBold
+                wrapMode: card.mini ? Text.NoWrap : Text.WordWrap
+                elide: card.mini ? Text.ElideRight : Text.ElideNone
             }
             // why
             Text {
-                visible: !card.picker && text !== ""
+                visible: !card.picker && !card.mini && text !== ""
                 width: parent.width
                 text: root.v.why || ""
                 color: root.inkDim; font.family: root.face; font.pixelSize: 13 * k
@@ -395,7 +465,7 @@ Item {
                 spacing: 8 * k
                 topPadding: 2 * k
                 Text {
-                    visible: (root.v.options || []).length > 0
+                    visible: !card.mini && (root.v.options || []).length > 0
                     width: parent.width
                     text: "Try: " + (root.v.options || []).join("  ·  ")
                     color: root.ink; opacity: 0.88

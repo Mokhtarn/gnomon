@@ -265,13 +265,13 @@ If asked about a baseline: "I haven't timed the tutorial way against Gnomon on t
     s.addImage({ path: path.join(__dirname, "assets", "fl-busy.jpg"), x: 0, y: 0, w: 7.5 * 1280 / 670, h: 7.5,
       sizing: { type: "cover", w: 13.333, h: 7.5 }, altText: "FL Studio: browser, mixer with 16 inserts, playlist, toolbar",
       objectName: "fl screenshot" });
-    box(s, 0.6, 6.35, 5.6, 0.62, { rectRadius: 0.31, fill: { color: K.bg, transparency: 8 },
+    box(s, 0.6, 6.35, 3.95, 0.62, { rectRadius: 0.31, fill: { color: K.bg, transparency: 8 },
       line: { color: K.ring, width: 1.25 }, objectName: "caption pill",
       shadow: { type: "outer", color: "000000", blur: 20, offset: 4, angle: 90, opacity: 0.6 } });
-    T(s, "Now find where to add a soft synth.", { x: 0.85, y: 6.35, w: 5.2, h: 0.62, fontSize: 18, valign: "middle" });
+    T(s, "Where would you click first?", { x: 0.85, y: 6.35, w: 3.6, h: 0.62, fontSize: 18, valign: "middle" });
     s.addNotes(
 `0:50. Let it land. Say nothing for two or three seconds.
-"This is FL Studio. One project, one view. You want a soft synth for an intro. Where do you click?"
+"This is FL Studio. One project, one view. You want to make something. Where do you click first?"
 Pause. "That's the problem. Let me show you Gnomon doing it."`);
   }
 
@@ -281,37 +281,38 @@ Pause. "That's the problem. Let me show you Gnomon doing it."`);
   pres.addSection({ title: "Demo" });
   {
     const s = content("Demo");
-    s.addText("02  ·  WHAT TO TRY", { placeholder: "kicker" });
-    s.addText("Two requests, start to finish, live", { placeholder: "title" });
+    s.addText("02  ·  LIVE", { placeholder: "kicker" });
+    s.addText("Live, on this laptop: FL Studio, then Excel", { placeholder: "title" });
 
-    kickerLabel(s, "TYPED IN THE BAR  ·  CTRL+ALT+G", 0.6, 1.8, 5.4);
-    const reqs = [
-      ["FL STUDIO", "a soft synth for a fading-in intro", "→ a new FLEX channel, playing a preset I picked by ear", 2.12, 0.62],
-      ["EXCEL  ·  presentation/demo/Orders.xlsx", "make the Status column only accept Pending, Shipped or Delivered", "→ every Status cell offers just those three; anything else is refused", 3.55, 0.85],
-    ];
-    reqs.forEach(([app, text, end, y, h], i) => {
-      T(s, app, { x: 0.6, y, w: 5.4, h: 0.25, fontFace: F.mono, fontSize: 10, color: K.dim, charSpacing: 1 });
-      box(s, 0.6, y + 0.3, 5.4, h, { rectRadius: 0.14, line: { color: K.ring, width: 1.25, transparency: 40 }, objectName: "command bar " + (i + 1) });
-      T(s, text, { x: 0.85, y: y + 0.3, w: 5.0, h, fontSize: 15.5, valign: "middle" });
-      T(s, end, { x: 0.6, y: y + 0.38 + h, w: 5.4, h: 0.3, fontSize: 12.5, color: K.dim });
+    kickerLabel(s, "HOW I ASK", 0.6, 1.8, 5.4);
+    const keys = [["Ctrl", 1.1], ["Alt", 1.0], ["G", 0.75]];
+    let kx = 0.6;
+    keys.forEach(([k, w], i) => {
+      box(s, kx, 2.15, w, 0.7, { rectRadius: 0.12, fill: { color: K.surf2 }, line: { color: K.line, width: 1 }, objectName: "key " + k,
+        shadow: { type: "outer", color: "000000", blur: 4, offset: 3, angle: 90, opacity: 0.6 } });
+      T(s, k, { x: kx, y: 2.15, w, h: 0.7, fontFace: F.semi, fontSize: 17, align: "center", valign: "middle" });
+      kx += w;
+      if (i < 2) { T(s, "+", { x: kx, y: 2.15, w: 0.4, h: 0.7, fontSize: 18, color: K.mute, align: "center", valign: "middle" }); kx += 0.4; }
+    });
+    T(s, "then I type what I want, in my own words.", { x: 0.6, y: 3.0, w: 5.4, h: 0.6, fontSize: 14, color: K.dim });
+
+    kickerLabel(s, "TWO APPS", 0.6, 3.85, 5.4);
+    [["FL Studio", "a blank project", "music"], ["Excel", "a sheet of 150 orders", "data"]].forEach(([a, b, c], i) => {
+      const x = 0.6 + i * 2.8;
+      box(s, x, 4.15, 2.6, 1.3, { rectRadius: 0.12, objectName: "app tile " + a });
+      T(s, c.toUpperCase(), { x: x + 0.22, y: 4.3, w: 2.2, h: 0.22, fontFace: F.mono, fontSize: 9.5, color: K.ring, charSpacing: 1.5 });
+      T(s, a, { x: x + 0.22, y: 4.55, w: 2.2, h: 0.4, fontFace: F.semi, fontSize: 18 });
+      T(s, b, { x: x + 0.22, y: 4.97, w: 2.2, h: 0.3, fontSize: 12.5, color: K.dim });
     });
 
-    kickerLabel(s, "RUN IT", 0.6, 5.3, 4);
-    box(s, 0.6, 5.58, 5.4, 0.72, { rectRadius: 0.08, fill: { color: K.bg }, line: { color: K.surf2, width: 1 }, objectName: "command box" });
-    T(s, [
-      { text: "cd gnomon", options: { breakLine: true } },
-      { text: "uv run python -m gnomon" },
-    ], { x: 0.8, y: 5.58, w: 5.0, h: 0.72, fontFace: F.mono, fontSize: 12, color: K.ink, valign: "middle", lineSpacingMultiple: 1.2 });
-    T(s, "If FL breaks: replay run 20261205-024531 (“continue with synth”)", { x: 0.6, y: 6.4, w: 5.4, h: 0.28, fontSize: 11, color: K.mute });
-
-    kickerLabel(s, "WHAT YOU’LL SEE IN FL", 6.6, 1.8, 5);
+    kickerLabel(s, "WHAT TO WATCH FOR", 6.6, 1.8, 5);
     const steps = [
-      ["Ask", "it asks one clarifying question first"],
-      ["Ring on +", "I click; it moves on by itself"],
-      ["Ring on FLEX", "vision finds it on FL’s own UI"],
-      ["Explore presets", "Hear it plays each one; I choose"],
-      ["Side question", "“what does this do?”, then Show me"],
-      ["Done", "I confirm; it never decides for me"],
+      ["Ask", "it may ask one question first"],
+      ["Ring", "on the next control to click"],
+      ["I click", "it moves on by itself: no Next button"],
+      ["Look", "where the app can’t say, vision finds it"],
+      ["Ask anything", "a side question mid-task, then Show me"],
+      ["Done", "I confirm; it never clicks for me"],
     ];
     rule(s, 6.79, 2.35, 6.79, 5.45, K.line, 1, "step line");
     ring(s, 6.52, 2.72, 6.18, 0.52, H.accent1, "ring on step 2", 0.1);
@@ -332,20 +333,12 @@ Pause. "That's the problem. Let me show you Gnomon doing it."`);
 
     progress(s, 3);
     s.addNotes(
-`0:50–4:00. Switch to the live screen now.
-Staged beforehand: loopMIDI, then FL with an empty project and the Gnomon script reloaded. Gnomon started, one warm-up request done. No game running, notifications off.
-1. Ctrl+Alt+G, type: a soft synth for a fading-in intro. Answer its question.
-2. Ring on "+". Click it. SAY ALOUD: "I didn't press next. It read the app."
-3. FLEX: vision found it.
-4. Preset explore step: press Hear it, pick one by ear.
-5. Ask a side question ("what does this knob do?"), press Show me.
-6. Press Done.
-Then Excel (about 45 s): switch to Orders.xlsx, Ctrl+Alt+G, type: make the Status column only accept Pending, Shipped or Delivered.
-Expected route: select the Status cells, Data tab, Data Validation, Allow: List, Source: Pending,Shipped,Delivered, OK. SAY: "I didn't know this feature was called Data Validation. I described what I wanted."
-Prove it: click a Status cell, open its dropdown, or type "Lost" and watch Excel refuse it.
-DRY-RUN THIS FIRST (untested, ~10 cents). If the dialog rings misbehave, swap to: "when I scroll down I lose track of which column is which" (View, Freeze Panes, Freeze Top Row; then scroll).
+`0:50–4:00. Switch to the live screen. Gnomon is already running.
+Staged beforehand: loopMIDI, then FL with an empty project and the Gnomon script reloaded; Excel with presentation/demo/Orders.xlsx open. One warm-up request done. No game running, notifications off.
+FL: Ctrl+Alt+G, type the request. Answer its question if it asks one. Click the ringed control. SAY ALOUD: "I didn't press next. It read the app." When a ring comes from vision, point that out. If there's a sound choice, use Hear it and pick by ear. Ask one side question mid-task and press Show me. Press Done.
+Excel (about 45 s): switch to Orders.xlsx, Ctrl+Alt+G, type the request. Prove the result in the sheet afterwards.
 Three points to land: it moves on by itself · it never clicks for you · you can ask it anything mid-task.
-If anything breaks: say what broke, then replay run 20261205-024531 or the backup video. A failure handled calmly is evidence too.`);
+If anything breaks: say what broke, then replay a logged run or the backup video. A failure handled calmly is evidence too.`);
   }
 
   // =====================================================================

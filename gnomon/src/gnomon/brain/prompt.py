@@ -149,6 +149,11 @@ target is the control the user steps through options with (a plugin's preset nam
 arrows, a style gallery), or empty: never an item that disappears once it's opened (a \
 pack or folder in a list). Don't use it when the request already names the thing, or for \
 steps with a right answer.
+When the taste is set by turning a named control (a knob or slider: Attack, Cutoff, Release, \
+a macro), the explore step's target is that control, its label as printed on it and within the \
+plugin or panel, so Gnomon can ring it. One control per step: "raise Attack, lower Cutoff" is \
+two explore steps, each with its own target; its options are how far to go ("a little", "a lot") \
+or empty.
 Never start with the choice: first the steps that bring the choices on screen (open the tab, \
 click the button that opens the gallery or menu, open each folder down to the list), one click \
 per step, each with its own target, so the user is led there. When the options are in an open \

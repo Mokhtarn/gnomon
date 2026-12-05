@@ -296,7 +296,7 @@
 {"t": 1191675.5353264, "kind": "change", "source": "uia", "cause": "hover", "changed": {"hover.label": "chart_data", "hover.role": "other", "hover.rect": [28, 883, 1152, 923], "hover.class": "ExcelBookTabControl"}, "removed": []}
 {"t": 1191675.7409922, "kind": "change", "source": "uia", "cause": "hover", "changed": {"hover.label": "Status Bar", "hover.rect": [28, 923, 1928, 950], "hover.class": "NetUInetpane"}, "removed": []}
 {"t": 1191675.927065, "kind": "change", "source": "uia", "cause": "hover", "changed": {"hover.label": "chart_data.xlsx - Excel", "hover.rect": [19, 61, 1937, 959], "hover.class": "XLMAIN"}, "removed": []}
-{"t": 1191676.152816, "kind": "change", "source": "win.windows", "cause": "event:foreground", "changed": {"window.foreground_app": "code", "window.foreground_title": "Handoff file next steps - Gnomon - Visual Studio Code"}, "removed": []}
+{"t": 1191676.152816, "kind": "change", "source": "win.windows", "cause": "event:foreground", "changed": {"window.foreground_app": "code", "window.foreground_title": ""}, "removed": []}
 {"t": 1191676.1535744, "kind": "away", "app": "code"}
 {"t": 1191676.1536332, "kind": "view", "mode": "step", "title": "Add a bold, boxed Mode row", "total": 7, "away": true, "step": 5, "caption": "Open the Borders dropdown", "why": "All border styles live in this menu.", "ring": null, "region": null, "on_target": false, "message": null, "amber": false, "check": "local", "seq": 57}
 {"t": 1191677.0129664, "kind": "change", "source": "win.windows", "cause": "event:foreground", "changed": {"window.foreground_app": "explorer", "window.foreground_title": ""}, "removed": []}
@@ -531,7 +531,7 @@
 {"t": 1191698.3729166, "kind": "change", "source": "uia", "cause": "hover", "changed": {"hover.label": "Status Bar", "hover.rect": [28, 923, 1928, 950], "hover.class": "NetUInetpane"}, "removed": []}
 {"t": 1191698.4109719, "kind": "change", "source": "uia", "cause": "hover", "changed": {"hover.label": "chart_data.xlsx - Excel", "hover.rect": [19, 61, 1937, 959], "hover.class": "XLMAIN"}, "removed": []}
 {"t": 1191700.0321928, "kind": "change", "source": "win.windows", "cause": "event:foreground", "changed": {"window.foreground_app": "explorer", "window.foreground_title": ""}, "removed": []}
-{"t": 1191700.1835417, "kind": "change", "source": "win.windows", "cause": "event:foreground", "changed": {"window.foreground_app": "searchhost", "window.foreground_title": "Search"}, "removed": []}
+{"t": 1191700.1835417, "kind": "change", "source": "win.windows", "cause": "event:foreground", "changed": {"window.foreground_app": "searchhost", "window.foreground_title": ""}, "removed": []}
 {"t": 1191702.8640598, "kind": "change", "source": "win.windows", "cause": "event:foreground", "changed": {"window.foreground_app": "explorer", "window.foreground_title": ""}, "removed": []}
 {"t": 1191703.2319877, "kind": "change", "source": "uia", "cause": "hover", "changed": {"hover.label": "G3", "hover.role": "cell", "hover.rect": [598, 452, 678, 476], "hover.class": "XLSpreadsheetCell"}, "removed": []}
 {"t": 1191703.5348541, "kind": "change", "source": "uia", "cause": "hover", "changed": {"hover.label": "G2", "hover.rect": [598, 428, 678, 452]}, "removed": []}
@@ -618,13 +618,13 @@
 {"t": 1191736.2218049, "kind": "view", "mode": "idle", "seq": 103}
 {"t": 1191737.3039668, "kind": "change", "source": "uia", "cause": "hover", "changed": {"hover.label": "Status Bar", "hover.role": "other", "hover.rect": [0, 993, 1920, 1020], "hover.class": "NetUInetpane"}, "removed": []}
 {"t": 1191737.3699336, "kind": "change", "source": "uia", "cause": "hover", "changed": {"hover.label": "Document1 - Word", "hover.rect": [-9, -9, 1929, 1029], "hover.class": "OpusApp"}, "removed": []}
-{"t": 1191738.0682121, "kind": "change", "source": "win.windows", "cause": "event:foreground", "changed": {"window.foreground_app": "discord", "window.foreground_title": "#blackhole | Saida Wal Jewar - Discord"}, "removed": []}
+{"t": 1191738.0682121, "kind": "change", "source": "win.windows", "cause": "event:foreground", "changed": {"window.foreground_app": "discord", "window.foreground_title": ""}, "removed": []}
 {"t": 1191738.6889103, "kind": "change", "source": "uia", "cause": "hover", "changed": {"hover.label": "Status Bar", "hover.rect": [0, 993, 1920, 1020], "hover.class": "NetUInetpane"}, "removed": []}
 {"t": 1191738.7849826, "kind": "change", "source": "uia", "cause": "hover", "changed": {"hover.label": "Document1 - Word", "hover.rect": [-9, -9, 1929, 1029], "hover.class": "OpusApp"}, "removed": []}
 {"t": 1191739.1479203, "kind": "change", "source": "win.windows", "cause": "event:foreground", "changed": {"window.foreground_app": "explorer", "window.foreground_title": ""}, "removed": []}
-{"t": 1191739.5932652, "kind": "change", "source": "win.windows", "cause": "event:foreground", "changed": {"window.foreground_app": "code", "window.foreground_title": "Handoff file next steps - Gnomon - Visual Studio Code"}, "removed": []}
+{"t": 1191739.5932652, "kind": "change", "source": "win.windows", "cause": "event:foreground", "changed": {"window.foreground_app": "code", "window.foreground_title": ""}, "removed": []}
 {"t": 1191739.6015288, "kind": "change", "source": "win.windows", "cause": "event:foreground", "changed": {"window.foreground_app": "explorer", "window.foreground_title": ""}, "removed": []}
-{"t": 1191750.01085, "kind": "change", "source": "win.windows", "cause": "event:foreground", "changed": {"window.foreground_app": "code", "window.foreground_title": "Handoff file next steps - Gnomon - Visual Studio Code"}, "removed": []}
+{"t": 1191750.01085, "kind": "change", "source": "win.windows", "cause": "event:foreground", "changed": {"window.foreground_app": "code", "window.foreground_title": ""}, "removed": []}
 {"t": 1191750.0899633, "kind": "change", "source": "win.windows", "cause": "event:foreground", "changed": {"window.foreground_app": "explorer", "window.foreground_title": ""}, "removed": []}
 {"t": 1191759.1320249, "kind": "change", "source": "uia", "cause": "hover", "changed": {"hover.label": "", "hover.rect": [1899, 98, 1920, 993], "hover.class": "NetUIScrollBar"}, "removed": []}
 {"t": 1191760.8110906, "kind": "change", "source": "uia", "cause": "hover", "changed": {"hover.label": "Document1", "hover.rect": [0, 98, 1899, 993], "hover.class": "_WwG"}, "removed": []}

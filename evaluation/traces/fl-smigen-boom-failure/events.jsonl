@@ -5,7 +5,7 @@
 {"t": 18921.4425606, "kind": "adapter", "name": "fl.script", "status": "ok", "reason": ""}
 {"t": 18921.4462679, "kind": "adapter", "name": "fl.panels", "status": "ok", "reason": ""}
 {"t": 18921.446802, "kind": "adapter", "name": "fl.content", "status": "ok", "reason": ""}
-{"t": 18947.7702341, "kind": "change", "source": "win.windows", "cause": "event:foreground", "changed": {"window.foreground_app": "fl", "window.foreground_title": "FL Studio 2025"}, "removed": []}
+{"t": 18947.7702341, "kind": "change", "source": "win.windows", "cause": "event:foreground", "changed": {"window.foreground_app": "fl", "window.foreground_title": ""}, "removed": []}
 {"t": 18947.7707688, "kind": "request", "text": "i ant to create an intro to an eleveating song. it stars fading in and then bbom", "asked": ""}
 {"t": 18947.7750083, "kind": "knowledge", "lines": 6, "ms": 3.8}
 {"t": 18950.3988299, "kind": "plan_done", "plan": "plan4", "error": null, "timings": {"first_event": 2275.9, "first_text": 2276.1, "header": 2545.7, "total": 2613.2, "speed": 1.0}, "cost": 0.08206, "answer": "question", "json": {"kind": "question", "question": "Which part of the intro should we build first?", "choices": ["Add a pad sound that fades in", "Add a riser leading into the drop", "Make the drums hit at the boom"], "recipe": "", "title": "Build an uplifting intro", "params": [], "watch": [], "reads": [], "steps": [], "goal_when": "", "mistakes": [], "recap": ""}}

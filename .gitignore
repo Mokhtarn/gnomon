@@ -7,7 +7,11 @@ __pycache__/
 spikes/**/runs/
 gnomon/runs/
 # planner context recordings (screenshots of your apps): local only
-gnomon/src/gnomon/lab/contexts/
+gnomon/src/gnomon/lab/contexts/*
+# three scrubbed contexts of the test files are committed, for trying a request without the apps
+!gnomon/src/gnomon/lab/contexts/excel_sales/
+!gnomon/src/gnomon/lab/contexts/fl_project4/
+!gnomon/src/gnomon/lab/contexts/word_report/
 gnomon/src/gnomon/lab/compare_runs/
 gnomon/src/gnomon/lab/blind/
 __pycache__/

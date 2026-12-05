@@ -8,6 +8,7 @@ EECE 503P/798S, Fall 2026, **application path**. One-person team: Mokhtar Nasser
 
 | If you want… | Read |
 |---|---|
+| **A two-hour review route** (rerun, try your own request, the depth story, assumptions to challenge) | [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) |
 | The evidence for each of the 13 rubric criteria, with rerun commands | [EVALUATION.md](EVALUATION.md) |
 | The report (problem, design, results, limits) | [REPORT.md](REPORT.md) |
 | Architecture and API documentation | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), then [docs/adapter-interface.md](docs/adapter-interface.md) |
@@ -15,6 +16,7 @@ EECE 503P/798S, Fall 2026, **application path**. One-person team: Mokhtar Nasser
 | The Failure Matrix and the security analysis | [evaluation/failure-matrix.md](evaluation/failure-matrix.md), [evaluation/security/README.md](evaluation/security/README.md) |
 | Traces (scrubbed run logs) and their summary | [evaluation/traces/](evaluation/traces/), [evaluation/trace-summary-all-runs.md](evaluation/trace-summary-all-runs.md) |
 | The slides | [presentation/Gnomon.pptx](presentation/Gnomon.pptx) |
+| Engineering practices and their impact | [evaluation/engineering-practices.md](evaluation/engineering-practices.md) |
 
 ## Check it in 2 minutes (any OS, no API key, no apps)
 
@@ -23,10 +25,13 @@ Needs Python 3.12 and [uv](https://docs.astral.sh/uv/).
 ```
 cd gnomon
 uv sync
+uv run python ../evaluation/reproduce.py        # everything below in one go, compared with the report: 6/6 match
 uv run pytest                                   # Windows: 204 passed. Linux/macOS: 186 passed, 12 skipped (need Win32)
 uv run python ../evaluation/broken_contract.py  # 6 contracts broken one at a time; each is caught by its test
 uv run python -m gnomon.lab.traces ../evaluation/traces/*   # the trace summary on the committed traces
 ```
+
+**Try your own request without the apps** (needs an Anthropic key in `gnomon/.env`; ~$0.05): `uv run python -m gnomon.lab.try_request "make the June sales stand out"`. It plans the request against a saved Excel context and prints each step, the condition that ends it, and the local checks' verdict. `--context word_report` and `--context fl_project4` do the same for Word and FL.
 
 ## Run the app (Windows 10/11)
 

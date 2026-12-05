@@ -1,0 +1,628 @@
+{
+ "app": "excel",
+ "title": "chart_data.xlsx - Excel",
+ "request": "",
+ "facts": {
+  "window.foreground_app": "excel",
+  "workbook.name": "chart_data.xlsx",
+  "sheet.name": "Sales",
+  "selection.range": "A1",
+  "sheet.used_range": "A1:B7",
+  "sheet.charts": 0,
+  "tab.selected": "Home",
+  "menu.open": false
+ },
+ "catalog": [
+  {
+   "key": "window.foreground_app",
+   "type": "str",
+   "meaning": "app in front: excel, fl, word, or another exe name",
+   "exact": true
+  },
+  {
+   "key": "window.foreground_title",
+   "type": "str",
+   "meaning": "title of the window in front",
+   "exact": true
+  },
+  {
+   "key": "workbook.name",
+   "type": "str",
+   "meaning": "the active workbook",
+   "exact": true
+  },
+  {
+   "key": "sheet.name",
+   "type": "str",
+   "meaning": "the active sheet",
+   "exact": true
+  },
+  {
+   "key": "selection.range",
+   "type": "str",
+   "meaning": "selected cells, e.g. \"A1:B7\"; None if a chart is selected",
+   "exact": true
+  },
+  {
+   "key": "sheet.used_range",
+   "type": "str",
+   "meaning": "the sheet's used range",
+   "exact": true
+  },
+  {
+   "key": "sheet.charts",
+   "type": "int",
+   "meaning": "charts on the active sheet",
+   "exact": true
+  },
+  {
+   "key": "sheet.last_edit",
+   "type": "str",
+   "meaning": "last edited cells, changes on every edit",
+   "exact": true
+  },
+  {
+   "key": "hover.label",
+   "type": "str",
+   "meaning": "name of the control under the mouse",
+   "exact": true
+  },
+  {
+   "key": "hover.role",
+   "type": "str",
+   "meaning": "its type: button, tab, cell, ...",
+   "exact": true
+  },
+  {
+   "key": "hover.rect",
+   "type": "rect",
+   "meaning": "its screen rectangle",
+   "exact": true
+  },
+  {
+   "key": "tab.selected",
+   "type": "str",
+   "meaning": "the selected tab (in Office: the ribbon tab)",
+   "exact": true
+  },
+  {
+   "key": "menu.open",
+   "type": "bool",
+   "meaning": "a menu or dropdown is open",
+   "exact": true
+  },
+  {
+   "key": "menu.name",
+   "type": "str",
+   "meaning": "the open menu's name",
+   "exact": true
+  }
+ ],
+ "pointing": [
+  "target {label: \"<A1-style address, e.g. B2:B7 or C9>\", role: \"range\"}: the exact cells. Use for anything on the sheet: data to select, a cell to type in.",
+  "target {label: \"<exact name from the Controls list>\", within: \"ribbon\"}: a ribbon tab or button. A ribbon button is only on screen while its tab is selected, so select the tab first.",
+  "target {label: \"<exact name>\", within: \"menu\"}: an item in an open menu, dropdown or gallery. Only findable once that menu is open, so open it in the step before.",
+  "target {label: \"<exact name>\"} with no within: any other named control in the window or a dialog.",
+  "hover: the same exact names; the ring turns green when the control under the mouse has that name."
+ ],
+ "controls": [
+  [
+   "‪chart_data.xlsx‬  -  Saved to this PC",
+   "menu_item"
+  ],
+  [
+   "Mokhtar Nasser (Student),Account Error",
+   "menu_item"
+  ],
+  [
+   "Minimize",
+   "button"
+  ],
+  [
+   "Maximize",
+   "button"
+  ],
+  [
+   "Close",
+   "button"
+  ],
+  [
+   "System",
+   "menu_item"
+  ],
+  [
+   "Type to search and use the up and down arrow keys to navigate",
+   "menu_item"
+  ],
+  [
+   "AutoSave",
+   "button"
+  ],
+  [
+   "Save",
+   "button"
+  ],
+  [
+   "Undo",
+   "button"
+  ],
+  [
+   "Undo",
+   "split_button"
+  ],
+  [
+   "More Options",
+   "menu_item"
+  ],
+  [
+   "Redo",
+   "button"
+  ],
+  [
+   "Redo",
+   "split_button"
+  ],
+  [
+   "Customize Quick Access Toolbar",
+   "menu_item"
+  ],
+  [
+   "Microsoft search",
+   "edit"
+  ],
+  [
+   "File Tab",
+   "button"
+  ],
+  [
+   "Home",
+   "tab"
+  ],
+  [
+   "Insert",
+   "tab"
+  ],
+  [
+   "Draw",
+   "tab"
+  ],
+  [
+   "Page Layout",
+   "tab"
+  ],
+  [
+   "Formulas",
+   "tab"
+  ],
+  [
+   "Data",
+   "tab"
+  ],
+  [
+   "Review",
+   "tab"
+  ],
+  [
+   "View",
+   "tab"
+  ],
+  [
+   "Automate",
+   "tab"
+  ],
+  [
+   "Help",
+   "tab"
+  ],
+  [
+   "Comments",
+   "button"
+  ],
+  [
+   "Share",
+   "menu_item"
+  ],
+  [
+   "Home",
+   "group"
+  ],
+  [
+   "Clipboard",
+   "group"
+  ],
+  [
+   "Paste",
+   "button"
+  ],
+  [
+   "Paste",
+   "split_button"
+  ],
+  [
+   "Cut",
+   "button"
+  ],
+  [
+   "Font",
+   "group"
+  ],
+  [
+   "Alignment",
+   "group"
+  ],
+  [
+   "Number",
+   "group"
+  ],
+  [
+   "Styles",
+   "group"
+  ],
+  [
+   "Conditional Formatting",
+   "menu_item"
+  ],
+  [
+   "Format as Table",
+   "menu_item"
+  ],
+  [
+   "Cell Styles",
+   "menu_item"
+  ],
+  [
+   "Cells",
+   "group"
+  ],
+  [
+   "Insert",
+   "split_button"
+  ],
+  [
+   "Insert Cells",
+   "button"
+  ],
+  [
+   "Delete",
+   "split_button"
+  ],
+  [
+   "Delete Cells...",
+   "button"
+  ],
+  [
+   "Format",
+   "menu_item"
+  ],
+  [
+   "Editing",
+   "group"
+  ],
+  [
+   "AutoSum",
+   "split_button"
+  ],
+  [
+   "Sum",
+   "button"
+  ],
+  [
+   "Sort & Filter",
+   "menu_item"
+  ],
+  [
+   "Find & Select",
+   "menu_item"
+  ],
+  [
+   "Sensitivity",
+   "group"
+  ],
+  [
+   "Sensitivity",
+   "menu_item"
+  ],
+  [
+   "Add-ins",
+   "group"
+  ],
+  [
+   "Add‑ins",
+   "button"
+  ],
+  [
+   "Font",
+   "combobox"
+  ],
+  [
+   "Open",
+   "button"
+  ],
+  [
+   "Font Size",
+   "combobox"
+  ],
+  [
+   "Increase Font Size",
+   "button"
+  ],
+  [
+   "Decrease Font Size",
+   "button"
+  ],
+  [
+   "Top Align",
+   "button"
+  ],
+  [
+   "Middle Align",
+   "button"
+  ],
+  [
+   "Bottom Align",
+   "button"
+  ],
+  [
+   "Orientation",
+   "menu_item"
+  ],
+  [
+   "Wrap Text",
+   "button"
+  ],
+  [
+   "Number Format",
+   "combobox"
+  ],
+  [
+   "Font",
+   "edit"
+  ],
+  [
+   "Font Size",
+   "edit"
+  ],
+  [
+   "Number Format",
+   "edit"
+  ],
+  [
+   "Copy",
+   "button"
+  ],
+  [
+   "Copy",
+   "split_button"
+  ],
+  [
+   "Fill",
+   "menu_item"
+  ],
+  [
+   "Bold",
+   "button"
+  ],
+  [
+   "Italic",
+   "button"
+  ],
+  [
+   "Underline",
+   "button"
+  ],
+  [
+   "Underline",
+   "split_button"
+  ],
+  [
+   "Borders",
+   "split_button"
+  ],
+  [
+   "Bottom Border",
+   "button"
+  ],
+  [
+   "Fill Color",
+   "split_button"
+  ],
+  [
+   "Fill Color RGB(255, 255, 0)",
+   "button"
+  ],
+  [
+   "Font Color",
+   "split_button"
+  ],
+  [
+   "Font Color RGB(255, 0, 0)",
+   "button"
+  ],
+  [
+   "Align Left",
+   "button"
+  ],
+  [
+   "Center",
+   "button"
+  ],
+  [
+   "Align Right",
+   "button"
+  ],
+  [
+   "Decrease Indent",
+   "button"
+  ],
+  [
+   "Increase Indent",
+   "button"
+  ],
+  [
+   "Merge & Center",
+   "button"
+  ],
+  [
+   "Merge & Center",
+   "split_button"
+  ],
+  [
+   "Accounting Number Format",
+   "button"
+  ],
+  [
+   "Accounting Number Format",
+   "split_button"
+  ],
+  [
+   "Percent Style",
+   "button"
+  ],
+  [
+   "Comma Style",
+   "button"
+  ],
+  [
+   "Increase Decimal",
+   "button"
+  ],
+  [
+   "Decrease Decimal",
+   "button"
+  ],
+  [
+   "Format Painter",
+   "button"
+  ],
+  [
+   "Clear",
+   "menu_item"
+  ],
+  [
+   "Ribbon Display Options",
+   "menu_item"
+  ],
+  [
+   "Office Clipboard...",
+   "button"
+  ],
+  [
+   "Format Cell Font",
+   "button"
+  ],
+  [
+   "Format Cell Alignment",
+   "button"
+  ],
+  [
+   "Format Cell Number",
+   "button"
+  ],
+  [
+   "Formula Bar",
+   "edit"
+  ],
+  [
+   "Name Box",
+   "combobox"
+  ],
+  [
+   "Name Box",
+   "edit"
+  ],
+  [
+   "Line up",
+   "button"
+  ],
+  [
+   "Page down",
+   "button"
+  ],
+  [
+   "Line down",
+   "button"
+  ],
+  [
+   "Scroll Left",
+   "button"
+  ],
+  [
+   "Scroll Right",
+   "button"
+  ],
+  [
+   "Sales",
+   "tab"
+  ],
+  [
+   "Add Sheet",
+   "button"
+  ],
+  [
+   "Column left",
+   "button"
+  ],
+  [
+   "Page right",
+   "button"
+  ],
+  [
+   "Column right",
+   "button"
+  ],
+  [
+   "Cell Mode Ready",
+   "text"
+  ],
+  [
+   "Accessibility Checker Accessibility: Good to go",
+   "button"
+  ],
+  [
+   "Normal",
+   "button"
+  ],
+  [
+   "Page Layout",
+   "button"
+  ],
+  [
+   "Page Break Preview",
+   "button"
+  ],
+  [
+   "Zoom Out",
+   "button"
+  ],
+  [
+   "Zoom In",
+   "button"
+  ],
+  [
+   "Zoom 100%",
+   "text"
+  ]
+ ],
+ "recipes": [
+  {
+   "id": "excel_chart",
+   "title": "Make a column chart of this data"
+  }
+ ],
+ "image_size": [
+  1280,
+  599
+ ],
+ "window_rect": [
+  46,
+  60,
+  1964,
+  958
+ ],
+ "image_scale": 0.6673618352450469,
+ "gather_ms": {
+  "screenshot": 412.1,
+  "controls": 345.7,
+  "total": 757.8
+ }
+}

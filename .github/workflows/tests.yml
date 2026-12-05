@@ -1,0 +1,21 @@
+# Every push and pull request: the whole suite, the broken-contract check and the reproduction
+# check, on Windows (where Gnomon runs) and Linux (where a reviewer may run it). No API key used.
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: gnomon
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync
+      - run: uv run pytest -q
+      - run: uv run python ../evaluation/broken_contract.py
+      - run: uv run python ../evaluation/reproduce.py

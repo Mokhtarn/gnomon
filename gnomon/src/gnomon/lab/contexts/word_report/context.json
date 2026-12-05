@@ -1,0 +1,403 @@
+{
+ "app": "word",
+ "title": "report.docx - Word",
+ "request": "",
+ "facts": {
+  "window.foreground_app": "word",
+  "document.name": "report.docx",
+  "document.length": 380,
+  "selection.text": "",
+  "selection.start": 0,
+  "selection.end": 0,
+  "selection.style": "Normal",
+  "selection.font": "Aptos",
+  "selection.size": 11.0,
+  "selection.bold": false,
+  "selection.italic": false,
+  "selection.align": "left",
+  "document.paragraphs": 6,
+  "document.tables": 0,
+  "document.page_numbers": 0,
+  "document.body_font": "Aptos",
+  "paragraph.styles": [
+   "Normal",
+   "Normal",
+   "Normal",
+   "Normal",
+   "Normal",
+   "Normal"
+  ],
+  "paragraph.texts": [
+   "Quarterly Sales Report",
+   "This report summarises sales for the first half of the year.",
+   "Highlights",
+   "March was the strongest month, driven by the spring campaign",
+   "Next steps",
+   "We will expand the campaign to two new regions in the third "
+  ],
+  "menu.open": false
+ },
+ "catalog": [
+  {
+   "key": "window.foreground_app",
+   "type": "str",
+   "meaning": "app in front: excel, fl, word, or another exe name",
+   "exact": true
+  },
+  {
+   "key": "window.foreground_title",
+   "type": "str",
+   "meaning": "title of the window in front",
+   "exact": true
+  },
+  {
+   "key": "document.name",
+   "type": "str",
+   "meaning": "the open document",
+   "exact": true
+  },
+  {
+   "key": "document.paragraphs",
+   "type": "int",
+   "meaning": "number of paragraphs",
+   "exact": true
+  },
+  {
+   "key": "document.tables",
+   "type": "int",
+   "meaning": "number of tables",
+   "exact": true
+  },
+  {
+   "key": "document.length",
+   "type": "int",
+   "meaning": "characters in the body; changes on every edit",
+   "exact": true
+  },
+  {
+   "key": "document.page_numbers",
+   "type": "int",
+   "meaning": "page numbers in the headers and footers (0 = none)",
+   "exact": true
+  },
+  {
+   "key": "document.body_font",
+   "type": "str",
+   "meaning": "font of the whole body, \"\" when mixed",
+   "exact": true
+  },
+  {
+   "key": "paragraph.styles",
+   "type": "list[str]",
+   "meaning": "style of each of the first 20 paragraphs, paragraph.styles[0] is the first",
+   "exact": true
+  },
+  {
+   "key": "paragraph.texts",
+   "type": "list[str]",
+   "meaning": "text of the first 20 paragraphs (60 characters)",
+   "exact": true
+  },
+  {
+   "key": "selection.text",
+   "type": "str",
+   "meaning": "selected text (100 characters), \"\" for a plain cursor",
+   "exact": true
+  },
+  {
+   "key": "selection.start",
+   "type": "int",
+   "meaning": "selection start, in characters",
+   "exact": true
+  },
+  {
+   "key": "selection.end",
+   "type": "int",
+   "meaning": "selection end, in characters",
+   "exact": true
+  },
+  {
+   "key": "selection.style",
+   "type": "str",
+   "meaning": "style of the paragraph the selection is in",
+   "exact": true
+  },
+  {
+   "key": "selection.font",
+   "type": "str",
+   "meaning": "font name, None when mixed",
+   "exact": true
+  },
+  {
+   "key": "selection.size",
+   "type": "float",
+   "meaning": "font size, None when mixed",
+   "exact": true
+  },
+  {
+   "key": "selection.bold",
+   "type": "bool",
+   "meaning": "bold, None when mixed",
+   "exact": true
+  },
+  {
+   "key": "selection.italic",
+   "type": "bool",
+   "meaning": "italic, None when mixed",
+   "exact": true
+  },
+  {
+   "key": "selection.align",
+   "type": "str",
+   "meaning": "paragraph alignment: left, center, right, justify",
+   "exact": true
+  },
+  {
+   "key": "hover.label",
+   "type": "str",
+   "meaning": "name of the control under the mouse",
+   "exact": true
+  },
+  {
+   "key": "hover.role",
+   "type": "str",
+   "meaning": "its type: button, tab, cell, ...",
+   "exact": true
+  },
+  {
+   "key": "hover.rect",
+   "type": "rect",
+   "meaning": "its screen rectangle",
+   "exact": true
+  },
+  {
+   "key": "tab.selected",
+   "type": "str",
+   "meaning": "the selected tab (in Office: the ribbon tab)",
+   "exact": true
+  },
+  {
+   "key": "menu.open",
+   "type": "bool",
+   "meaning": "a menu or dropdown is open",
+   "exact": true
+  },
+  {
+   "key": "menu.name",
+   "type": "str",
+   "meaning": "the open menu's name",
+   "exact": true
+  }
+ ],
+ "pointing": [
+  "target {label: \"<a few exact words from the document>\", role: \"text\"}: those words on the page (the first place they occur)",
+  "target {label: \"<paragraph number, 1 = first>\", role: \"paragraph\"}: that whole paragraph",
+  "target {label: \"<exact name from the Controls list>\", within: \"ribbon\"}: a ribbon tab or button. A ribbon button is only on screen while its tab is selected, so select the tab first.",
+  "target {label: \"<exact name>\", within: \"menu\"}: an item in an open menu, dropdown or gallery. Only findable once that menu is open, so open it in the step before.",
+  "target {label: \"<exact name>\"} with no within: any other named control in the window or a dialog.",
+  "hover: the same exact names; the ring turns green when the control under the mouse has that name."
+ ],
+ "controls": [
+  [
+   "‪report.docx‬  -  Saved to this PC",
+   "menu_item"
+  ],
+  [
+   "Mokhtar Nasser (Student),Account Error",
+   "menu_item"
+  ],
+  [
+   "Minimize",
+   "button"
+  ],
+  [
+   "Maximize",
+   "button"
+  ],
+  [
+   "Close",
+   "button"
+  ],
+  [
+   "System",
+   "menu_item"
+  ],
+  [
+   "Customize Quick Access Toolbar",
+   "menu_item"
+  ],
+  [
+   "Type to search and use the up and down arrow keys to navigate",
+   "menu_item"
+  ],
+  [
+   "AutoSave",
+   "button"
+  ],
+  [
+   "Save",
+   "button"
+  ],
+  [
+   "Can't Undo",
+   "button"
+  ],
+  [
+   "Can't Undo",
+   "split_button"
+  ],
+  [
+   "More Options",
+   "menu_item"
+  ],
+  [
+   "Can't Repeat",
+   "button"
+  ],
+  [
+   "Microsoft search",
+   "edit"
+  ],
+  [
+   "File Tab",
+   "button"
+  ],
+  [
+   "Home",
+   "tab"
+  ],
+  [
+   "Insert",
+   "tab"
+  ],
+  [
+   "Design",
+   "tab"
+  ],
+  [
+   "Layout",
+   "tab"
+  ],
+  [
+   "References",
+   "tab"
+  ],
+  [
+   "Mailings",
+   "tab"
+  ],
+  [
+   "Review",
+   "tab"
+  ],
+  [
+   "View",
+   "tab"
+  ],
+  [
+   "Help",
+   "tab"
+  ],
+  [
+   "Comments",
+   "button"
+  ],
+  [
+   "Editing",
+   "combobox"
+  ],
+  [
+   "Share",
+   "menu_item"
+  ],
+  [
+   "Header -Section 1-",
+   "edit"
+  ],
+  [
+   "Page 1 content",
+   "edit"
+  ],
+  [
+   "Page Number Page 1 of 1",
+   "button"
+  ],
+  [
+   "Word Count 67 words",
+   "text"
+  ],
+  [
+   "Coauthoring Mode",
+   "button"
+  ],
+  [
+   "Spelling and Grammar Check Errors",
+   "button"
+  ],
+  [
+   "Language English (United States)",
+   "button"
+  ],
+  [
+   "Text Predictions Text Predictions: Off",
+   "button"
+  ],
+  [
+   "Accessibility Checker Accessibility: Good to go",
+   "button"
+  ],
+  [
+   "Focus",
+   "button"
+  ],
+  [
+   "Read Mode",
+   "button"
+  ],
+  [
+   "Print Layout",
+   "button"
+  ],
+  [
+   "Web Layout",
+   "button"
+  ],
+  [
+   "Zoom Out (Ctrl -)",
+   "button"
+  ],
+  [
+   "Zoom Out",
+   "button"
+  ],
+  [
+   "Zoom In",
+   "button"
+  ],
+  [
+   "Zoom In (Ctrl +)",
+   "button"
+  ],
+  [
+   "Zoom 100%",
+   "button"
+  ]
+ ],
+ "recipes": [],
+ "image_size": [
+  1280,
+  680
+ ],
+ "window_rect": [
+  267,
+  107,
+  1741,
+  890
+ ],
+ "image_scale": 0.8683853459972863,
+ "gather_ms": {
+  "screenshot": 94.6,
+  "controls": 225.5,
+  "total": 320.2
+ }
+}

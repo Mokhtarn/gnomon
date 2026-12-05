@@ -1,0 +1,203 @@
+{
+ "app": "fl",
+ "title": "Project_4.flp - FL Studio 2025",
+ "request": "",
+ "facts": {
+  "window.foreground_app": "fl",
+  "channel.routes": {
+   "Sampler": 0,
+   "Grand Piano": 0
+  },
+  "channel.names": [
+   "Sampler",
+   "Grand Piano"
+  ],
+  "view.focused": [
+   "mixer"
+  ],
+  "view.visible": [
+   "mixer",
+   "playlist",
+   "browser"
+  ],
+  "view.caption": "Mixer - Master",
+  "plugin.focused": null,
+  "mixer.selected": 0,
+  "mixer.selected_name": "Master",
+  "mixer.slots": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "mixer.slots_used": 0,
+  "channel.selected": 0,
+  "channel.selected_name": "Sampler",
+  "channel.selected_track": 0,
+  "transport.playing": 0,
+  "menu.open": false,
+  "view.shown": [
+   "mixer"
+  ]
+ },
+ "catalog": [
+  {
+   "key": "window.foreground_app",
+   "type": "str",
+   "meaning": "app in front: excel, fl, word, or another exe name",
+   "exact": true
+  },
+  {
+   "key": "window.foreground_title",
+   "type": "str",
+   "meaning": "title of the window in front",
+   "exact": true
+  },
+  {
+   "key": "view.visible",
+   "type": "list[str]",
+   "meaning": "open FL windows: mixer, channel_rack, playlist, piano_roll, browser, plugin",
+   "exact": true
+  },
+  {
+   "key": "view.focused",
+   "type": "list[str]",
+   "meaning": "the focused FL window(s)",
+   "exact": true
+  },
+  {
+   "key": "view.caption",
+   "type": "str",
+   "meaning": "caption of the focused FL window",
+   "exact": true
+  },
+  {
+   "key": "hover.label",
+   "type": "str",
+   "meaning": "FL's hint bar: the control under the mouse, or what just happened",
+   "exact": true
+  },
+  {
+   "key": "plugin.focused",
+   "type": "str",
+   "meaning": "name of the focused plugin window",
+   "exact": true
+  },
+  {
+   "key": "mixer.selected",
+   "type": "int",
+   "meaning": "selected mixer track (0 = Master)",
+   "exact": true
+  },
+  {
+   "key": "mixer.selected_name",
+   "type": "str",
+   "meaning": "its name",
+   "exact": true
+  },
+  {
+   "key": "mixer.slots",
+   "type": "list[str]",
+   "meaning": "effects in its 10 slots, None = empty",
+   "exact": true
+  },
+  {
+   "key": "mixer.slots_used",
+   "type": "int",
+   "meaning": "how many slots are filled",
+   "exact": true
+  },
+  {
+   "key": "reverb.param.<name>",
+   "type": "float",
+   "meaning": "params (0..1) of a Fruity Reeverb 2 on the selected track",
+   "exact": true
+  },
+  {
+   "key": "channel.selected",
+   "type": "int",
+   "meaning": "selected channel",
+   "exact": true
+  },
+  {
+   "key": "channel.selected_name",
+   "type": "str",
+   "meaning": "its name",
+   "exact": true
+  },
+  {
+   "key": "channel.selected_track",
+   "type": "int",
+   "meaning": "mixer track it's routed to",
+   "exact": true
+  },
+  {
+   "key": "channel.routes",
+   "type": "dict",
+   "meaning": "channel name -> mixer track",
+   "exact": true
+  },
+  {
+   "key": "channel.names",
+   "type": "list[str]",
+   "meaning": "channel names by index",
+   "exact": true
+  },
+  {
+   "key": "transport.playing",
+   "type": "int",
+   "meaning": "1 while playing",
+   "exact": true
+  },
+  {
+   "key": "menu.open",
+   "type": "bool",
+   "meaning": "an FL popup menu is open",
+   "exact": true
+  },
+  {
+   "key": "view.shown",
+   "type": "list[str]",
+   "meaning": "FL panels open out on screen and usable (mixer)",
+   "exact": true
+  }
+ ],
+ "pointing": [
+  "FL controls can't be pointed at individually; the target's `within` picks a panel to highlight, and the caption must say where in it to click. Panels:",
+  "within \"toolbar\": the top toolbars (Mixer, Channel Rack, Piano Roll, Playlist buttons, tempo, transport)",
+  "within \"mixer\": the whole Mixer window",
+  "within \"mixer.strips\": the Mixer's track strips (Master, Insert 1, Insert 2, ...)",
+  "within \"mixer.slots\": the selected track's 10 effect slots, right side of the Mixer",
+  "within \"menu\": the open popup menu (e.g. the plugin list after clicking a slot)",
+  "within \"plugin:<plugin name>\": that plugin's window, e.g. plugin:Fruity Reeverb 2",
+  "hover: FL's hint bar text for the control (a trailing * matches any ending, e.g. \"Wet level*\"); the highlight turns green when the mouse is on it."
+ ],
+ "controls": [],
+ "recipes": [
+  {
+   "id": "fl_reverb",
+   "title": "Add reverb to the piano"
+  }
+ ],
+ "image_size": [
+  1280,
+  670
+ ],
+ "window_rect": [
+  57,
+  39,
+  1931,
+  1020
+ ],
+ "image_scale": 0.6830309498399146,
+ "gather_ms": {
+  "screenshot": 103.0,
+  "total": 103.1
+ }
+}

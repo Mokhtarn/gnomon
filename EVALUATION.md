@@ -16,6 +16,8 @@ All commands run from `gnomon/` after `uv sync`. **Every test and offline check 
 
 | Quick rerun | Command | Expected |
 |---|---|---|
+| **Everything below, compared with this report** | `uv run python ../evaluation/reproduce.py` | `6/6 match` |
+| Any request, planned against a saved app context (key needed, ~$0.05) | `uv run python -m gnomon.lab.try_request "<request>"` | the plan, each step's condition, the checks' verdict |
 | Whole test suite | `uv run pytest` | 204 passed on Windows; on Linux/macOS 186 passed, 12 skipped (need Win32) |
 | Failure cases | `uv run pytest tests/test_failures.py tests/test_session.py tests/test_security.py` | all pass |
 | Broken-contract check | `uv run python ../evaluation/broken_contract.py` | 6/6 caught, then the whole suite passes |
@@ -258,4 +260,5 @@ All commands run from `gnomon/` after `uv sync`. **Every test and offline check 
   - live latencies vary with the network and API load, so expect a first step within ±1 s of the medians above;
   - plan contents vary between runs (one sample per request), which is why outcomes are judged by final state.
 - **On a non-Windows machine:** `uv run pytest` gives 186 passed, 12 skipped. The 12 need Win32 APIs and are skipped by `tests/conftest.py`. This was checked on Windows by blocking the Windows-only modules: `uv run python ../evaluation/check_non_windows.py`. The trace summary, the broken-contract check and `baseline/check.py` are plain Python. The app itself needs Windows.
-- **Level claimed:** 3–4.
+- **The reviewer's rerun:** `uv run python ../evaluation/reproduce.py` reruns the main test (the whole suite), the failure cases, the trace numbers and the broken-contract check, and compares each with this report: 6/6 match on 2026-12-05. CI runs it on Windows and Linux on every push (`.github/workflows/tests.yml`).
+- **Level claimed:** 4 (5 once an independent reviewer has run it).

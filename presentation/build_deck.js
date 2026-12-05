@@ -157,12 +157,8 @@ async function main() {
     const s = hero("Opening");
     T(s, "EECE 503P  ·  AGENTIC SYSTEMS  ·  5 DEC 2026", { x: 0.8, y: 1.15, w: 6, h: 0.3, fontFace: F.mono, fontSize: 11, color: K.ring, charSpacing: 2 });
     T(s, "Gnomon", { x: 0.8, y: 1.45, w: 6, h: 1.3, fontFace: F.light, fontSize: 72 });
-    T(s, [
-      { text: "They look at pixels.", options: { color: K.dim, breakLine: true } },
-      { text: "Gnomon reads the app.", options: { color: K.ink } },
-    ], { x: 0.8, y: 2.9, w: 6.2, h: 1.2, fontFace: F.light, fontSize: 28 });
     T(s, "A guide that sits on top of pro apps, rings the next control, and moves on the moment you’ve done it. You make every click.",
-      { x: 0.8, y: 4.3, w: 5.95, h: 1.0, fontSize: 15, color: K.dim, lineSpacingMultiple: 1.15 });
+      { x: 0.8, y: 3.0, w: 5.95, h: 1.6, fontFace: F.light, fontSize: 24, color: K.dim, lineSpacingMultiple: 1.1 });
     T(s, "Mokhtar Nasser", { x: 0.8, y: 5.95, w: 5, h: 0.3, fontFace: F.semi, fontSize: 14 });
     T(s, "Application path  ·  solo", { x: 0.8, y: 6.27, w: 5, h: 0.3, fontSize: 12, color: K.mute });
 
@@ -260,26 +256,29 @@ If asked about a baseline: "I haven't timed the tutorial way against Gnomon on t
   {
     const s = content("Demo");
     s.addText("02  ·  WHAT TO TRY", { placeholder: "kicker" });
-    s.addText("One request, start to finish, live in FL Studio", { placeholder: "title" });
+    s.addText("Two requests, start to finish, live", { placeholder: "title" });
 
-    kickerLabel(s, "THE REQUEST", 0.6, 1.8, 4);
-    box(s, 0.6, 2.1, 1.3, 0.36, { rectRadius: 0.06, fill: { color: K.surf2 }, line: { color: K.line, width: 1 }, objectName: "keycap" });
-    T(s, "Ctrl+Alt+G", { x: 0.6, y: 2.1, w: 1.3, h: 0.36, fontFace: F.mono, fontSize: 11, align: "center", valign: "middle" });
-    box(s, 0.6, 2.6, 5.4, 0.7, { rectRadius: 0.14, line: { color: K.ring, width: 1.25, transparency: 40 }, objectName: "command bar" });
-    T(s, "a soft synth for a fading-in intro", { x: 0.85, y: 2.6, w: 5.0, h: 0.7, fontSize: 17, valign: "middle" });
+    kickerLabel(s, "TYPED IN THE BAR  ·  CTRL+ALT+G", 0.6, 1.8, 5.4);
+    const reqs = [
+      ["FL STUDIO", "a soft synth for a fading-in intro", "→ a new FLEX channel, playing a preset I picked by ear", 2.12, 0.62],
+      ["EXCEL  ·  presentation/demo/Orders.xlsx", "make the Status column only accept Pending, Shipped or Delivered", "→ every Status cell offers just those three; anything else is refused", 3.55, 0.85],
+    ];
+    reqs.forEach(([app, text, end, y, h], i) => {
+      T(s, app, { x: 0.6, y, w: 5.4, h: 0.25, fontFace: F.mono, fontSize: 10, color: K.dim, charSpacing: 1 });
+      box(s, 0.6, y + 0.3, 5.4, h, { rectRadius: 0.14, line: { color: K.ring, width: 1.25, transparency: 40 }, objectName: "command bar " + (i + 1) });
+      T(s, text, { x: 0.85, y: y + 0.3, w: 5.0, h, fontSize: 15.5, valign: "middle" });
+      T(s, end, { x: 0.6, y: y + 0.38 + h, w: 5.4, h: 0.3, fontSize: 12.5, color: K.dim });
+    });
 
-    kickerLabel(s, "EXPECTED FINAL STATE", 0.6, 3.6, 4);
-    T(s, "A new FLEX channel in the Channel Rack, playing a preset I picked by ear.", { x: 0.6, y: 3.9, w: 5.4, h: 0.75, fontSize: 16, lineSpacingMultiple: 1.1 });
-
-    kickerLabel(s, "RUN IT", 0.6, 4.85, 4);
-    box(s, 0.6, 5.15, 5.4, 0.78, { rectRadius: 0.08, fill: { color: K.bg }, line: { color: K.surf2, width: 1 }, objectName: "command box" });
+    kickerLabel(s, "RUN IT", 0.6, 5.3, 4);
+    box(s, 0.6, 5.58, 5.4, 0.72, { rectRadius: 0.08, fill: { color: K.bg }, line: { color: K.surf2, width: 1 }, objectName: "command box" });
     T(s, [
       { text: "cd gnomon", options: { breakLine: true } },
       { text: "uv run python -m gnomon" },
-    ], { x: 0.8, y: 5.15, w: 5.0, h: 0.78, fontFace: F.mono, fontSize: 12, color: K.ink, valign: "middle", lineSpacingMultiple: 1.2 });
-    T(s, "If live breaks: replay run 20261205-024531 (“continue with synth”)", { x: 0.6, y: 6.08, w: 5.4, h: 0.3, fontSize: 11, color: K.mute });
+    ], { x: 0.8, y: 5.58, w: 5.0, h: 0.72, fontFace: F.mono, fontSize: 12, color: K.ink, valign: "middle", lineSpacingMultiple: 1.2 });
+    T(s, "If FL breaks: replay run 20261205-024531 (“continue with synth”)", { x: 0.6, y: 6.4, w: 5.4, h: 0.28, fontSize: 11, color: K.mute });
 
-    kickerLabel(s, "WHAT YOU’LL SEE", 6.6, 1.8, 4);
+    kickerLabel(s, "WHAT YOU’LL SEE IN FL", 6.6, 1.8, 5);
     const steps = [
       ["Ask", "it asks one clarifying question first"],
       ["Ring on +", "I click; it moves on by itself"],
@@ -315,6 +314,10 @@ Staged beforehand: loopMIDI, then FL with an empty project and the Gnomon script
 4. Preset explore step: press Hear it, pick one by ear.
 5. Ask a side question ("what does this knob do?"), press Show me.
 6. Press Done.
+Then Excel (about 45 s): switch to Orders.xlsx, Ctrl+Alt+G, type: make the Status column only accept Pending, Shipped or Delivered.
+Expected route: select the Status cells, Data tab, Data Validation, Allow: List, Source: Pending,Shipped,Delivered, OK. SAY: "I didn't know this feature was called Data Validation. I described what I wanted."
+Prove it: click a Status cell, open its dropdown, or type "Lost" and watch Excel refuse it.
+DRY-RUN THIS FIRST (untested, ~10 cents). If the dialog rings misbehave, swap to: "when I scroll down I lose track of which column is which" (View, Freeze Panes, Freeze Top Row; then scroll).
 Three points to land: it moves on by itself · it never clicks for you · you can ask it anything mid-task.
 If anything breaks: say what broke, then replay run 20261205-024531 or the backup video. A failure handled calmly is evidence too.`);
   }
@@ -771,15 +774,13 @@ If asked who built what: Claude Code wrote much of the code; I made the product 
     T(s, "A pro app doesn’t need its own AI to get a guide. 400 to 1,000 lines of adapter per app make one instant and certain.",
       { x: 0.8, y: 1.7, w: 11.2, h: 1.3, fontFace: F.light, fontSize: 30, lineSpacingMultiple: 1.1 });
     T(s, "Word 411 lines  ·  Excel 605  ·  FL Studio ~990", { x: 0.8, y: 3.2, w: 8, h: 0.3, fontFace: F.mono, fontSize: 11, color: K.mute });
-    T(s, "They look at pixels.", { x: 0.8, y: 4.25, w: 8, h: 0.75, fontFace: F.light, fontSize: 40, color: K.dim });
-    ring(s, 0.62, 5.05, 6.15, 0.85, H.accent1, "ring on closing line", 0.12);
-    T(s, "Gnomon reads the app.", { x: 0.8, y: 5.07, w: 6.0, h: 0.8, fontFace: F.light, fontSize: 40, valign: "middle" });
-    T(s, "Questions", { x: 10.2, y: 6.45, w: 2.5, h: 0.35, fontFace: F.semi, fontSize: 14, color: K.dim, align: "right" });
+    ring(s, 0.62, 4.6, 3.6, 0.95, H.accent1, "ring on questions", 0.14);
+    T(s, "Questions", { x: 0.62, y: 4.6, w: 3.6, h: 0.95, fontFace: F.light, fontSize: 40, align: "center", valign: "middle" });
 
     s.addNotes(
 `Close.
 "The decision this changes: a pro app doesn't need its own AI to get a guide. A few hundred lines of adapter, 400 to 1,000 per app, make one instant and certain."
-"They look at pixels. Gnomon reads the app."
+Then: "Questions?"
 Q&A: for a fresh case, steer to Excel (presentation/demo/Orders.xlsx) and let him type it.
 If asked about Copilot Vision with Highlights: the closest competitor. It also points while you click and never clicks for you. But it works from screenshots of a shared window, is voice-led, needs Microsoft 365 Personal, Family or Premium or a Copilot licence, and nothing published says it notices that you finished a step and moves on by itself.
 If asked how Gnomon finds a control: cheapest first. Accessibility names and Office cells, then FL's panels, then boxes kept from earlier looks, then vision (Haiku, Sonnet only if unsure, at most 3 looks, a ring only when sure), and look-ahead finds the next step's control while you do this one.`);

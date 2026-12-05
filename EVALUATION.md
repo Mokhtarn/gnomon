@@ -39,7 +39,6 @@ All commands run from `gnomon/` after `uv sync`. **Every test and offline check 
 - **Its cost:** time and switching on every step. The chat can't see what the user did, so after each step the user must screenshot and ask again.
 - **Documented cases:**
   - **The friend's session** (a real novice, run `20261205-024531`, 12-05, Excel then FL): 7 problems noted, each fixed under decision 112 ([docs/DECISIONS.md](docs/DECISIONS.md)). The "Smigen Boom" case is traced end to end in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §8.
-  - **The proposal's user story ("Lina")**, in [PLAN.md](PLAN.md). Its timings are estimates.
 - **Published evidence on who faces this:**
   - [Adobe "Tech skills confessions" survey](https://www.adobe.com/acrobat/resources/tech-skills-confessions.html) (1,000 US employees): 71% of tech-role employees learn from YouTube, and 55% stay late to learn skills they've pretended to know.
   - [STL skills survey](https://www.stl-training.co.uk/b/stl-skills-survey-uk-businesses-display-it-skills-gap/): half of UK office workers say they can't fully use Excel, PowerPoint and Word (method not published).

@@ -11,7 +11,7 @@ Every decision on Gnomon since the project started, **oldest first**: what was d
 
 **Sources:** entries up to 2026-12-01 were reconstructed on 2026-12-02 from:
 - the session transcripts (the first session ran from `EECE503P\C5`, session 3312b59a)
-- `PLAN.md`, the milestone files, `research/`
+- `research/`
 - the commit history and Claude's project memory
 
 Quotes are the user's own words.

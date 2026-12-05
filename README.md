@@ -71,7 +71,6 @@ uv run python -m gnomon.lab.traces ../evaluation/traces/*   # the trace summary 
 | `evaluation/` | Submission evidence: traces, Failure Matrix, security, error analysis, broken-contract check, baseline |
 | `research/` | Experiments and measurements, including the independent (Codex, blind) planner evaluation in `research/codex-eval/` |
 | `docs/` | Architecture, adapter interface, decisions |
-| `MILESTONE0–3.md`, `PLAN.md` | The plan and each milestone's progress and live runs |
 | `spikes/` | Milestone 0 measurement code |
 
 ## How it was built

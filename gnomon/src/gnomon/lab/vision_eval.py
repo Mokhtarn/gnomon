@@ -1,4 +1,4 @@
-"""Score vision pointing on the labelled set (MILESTONE3.md, step 2).
+"""Score vision pointing on the labelled set (docs/ARCHITECTURE.md, step 2).
 
 A point is right when the centre of the model's box falls inside the true box. A ring is shown
 only when the model says it's sure, so the numbers that matter are:

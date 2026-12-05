@@ -1,6 +1,6 @@
 """What the planner sees: request, screenshot, facts, fact catalogue, pointing help, controls.
 
-Gathered while you type (MILESTONE2.md, "What the model sees"), and saved as a recording so
+Gathered while you type (docs/ARCHITECTURE.md, "What the model sees"), and saved as a recording so
 planner runs can be replayed without the apps open: <dir>/context.json + <dir>/screen.jpg.
 Nothing here says which adapter a fact came from.
 

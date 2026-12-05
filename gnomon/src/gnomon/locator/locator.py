@@ -4,7 +4,7 @@ For the current target, cheapest first:
   1. region adapters        -> the soft glow at once ("it's in the slot column")
   2. exact adapters         -> the precise ring (accessibility by name, Excel cells)
   3. kept or remembered box -> the precise ring, while the pixels under it still match (seen.py)
-  4. cloud vision           -> after GRACE_S, when nothing above answered (seen.py, MILESTONE3.md)
+  4. cloud vision           -> after GRACE_S, when nothing above answered (seen.py, docs/ARCHITECTURE.md)
 Then it keeps tracking the target (~8 Hz) so the ring follows windows that move,
 and posts only changes back to the engine.
 

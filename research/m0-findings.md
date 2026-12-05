@@ -87,7 +87,7 @@ Measured 2026-11-29 on this laptop (Windows 11 build 26200, 2560×1440 screen at
 
 ## Surprises
 
-1. **FL 2025 blocks sockets and files in scripts.** PLAN.md's fallback (the file) is blocked too. MIDI SysEx works and is faster than needed.
+1. **FL 2025 blocks sockets and files in scripts.** the original plan's fallback (the file) is blocked too. MIDI SysEx works and is faster than needed.
 2. **Windows' new MIDI service can leave loopMIDI ports dead**: listed, but passing no data. The fix is restarting the "Windows MIDI Service". Gnomon's FL setup needs a self-test and a clear fix message for this.
 3. **FL routes script output to the first output port with the matching number.** A leftover number on Microsoft MIDI Mapper swallowed everything. Setup must check this.
 4. **Word has no edit event**, and reading the selection triggers selection events. Fixed with document-level polling, plus reading the style only right after a click.
@@ -95,7 +95,7 @@ Measured 2026-11-29 on this laptop (Windows 11 build 26200, 2560×1440 screen at
 6. **FL narrates its own undo** in the hint bar. That gives a free "what just happened" signal.
 7. **A UDP socket leak in MSI Center** broke all local networking during setup (fixed by ending the process). It's unrelated to Gnomon, but a reminder that the local transport needs a health check.
 
-## Risks from PLAN.md
+## Risks from the original plan
 
 | Risk | Status |
 |---|---|
@@ -107,12 +107,12 @@ Measured 2026-11-29 on this laptop (Windows 11 build 26200, 2560×1440 screen at
 
 ## What this changes for Milestone 1
 
-1. **FL pointing comes from vision, narrowed by panel rectangles and checked by the hint bar.** PLAN.md listed "FL's highlight calls" first; those only cover mixer tracks and channel-rack cells, and their visibility is unconfirmed. Milestone 1 can't stay model-free on FL if it points at slots or knobs. Options: (a) pre-measure the reverb recipe's targets once, remembered as positions relative to the panel, valid for one window layout; or (b) bring a minimal vision locate call into Milestone 1. **Recommendation: (a) for Milestone 1, then the real vision locator in Milestone 3.** The hint bar check catches a wrong remembered position at once.
+1. **FL pointing comes from vision, narrowed by panel rectangles and checked by the hint bar.** the original plan listed "FL's highlight calls" first; those only cover mixer tracks and channel-rack cells, and their visibility is unconfirmed. Milestone 1 can't stay model-free on FL if it points at slots or knobs. Options: (a) pre-measure the reverb recipe's targets once, remembered as positions relative to the panel, valid for one window layout; or (b) bring a minimal vision locate call into Milestone 1. **Recommendation: (a) for Milestone 1, then the real vision locator in Milestone 3.** The hint bar check catches a wrong remembered position at once.
 2. **Hover is a state key, not a query.** Accessibility can look up any point, but FL only reports the real cursor. Both fit one shape: every adapter publishes `hover.label` (and `hover.rect` when known) as the mouse moves. The engine compares it to the target. See `docs/adapter-interface.md`.
 3. **Keep the tree walk off the critical path:** cache the accessibility tree per window, refresh it on structure events, and use point lookups for hover.
 4. **Recipes must allow "open the container first" steps** (Word's collapsed ribbon, FL's mixer, the plugin picker menu).
 5. **FL setup needs a health check:** ping the script, then run the loopMIDI loopback test with a fix message for the MIDI service problem and the port-number clash.
-6. **The input hook:** these spikes used a low-level mouse hook without trouble. PLAN.md's switch to Raw Input still stands for the product, because a Python hook stalls the mouse whenever Python is busy.
+6. **The input hook:** these spikes used a low-level mouse hook without trouble. the original plan's switch to Raw Input still stands for the product, because a Python hook stalls the mouse whenever Python is busy.
 
 ## Not measured (and why)
 

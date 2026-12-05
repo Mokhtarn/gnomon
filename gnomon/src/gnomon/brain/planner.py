@@ -1,6 +1,6 @@
 """The planner call: context in, recipe out, streamed so step 1 can be shown early.
 
-Model settings are chosen for speed (MILESTONE2.md, "Model and speed"); which model Gnomon
+Model settings are chosen for speed (docs/ARCHITECTURE.md, "Model and speed"); which model Gnomon
 uses is decided by measurement (lab/compare.py), not assumed.
 """
 from __future__ import annotations
@@ -170,7 +170,7 @@ class Planner:
 
     def _request(self, ctx: Context, repair: tuple[str, list[str]] | None = None) -> dict:
         """repair = (the previous answer's JSON, the problems found in it): one more turn asking
-        for the corrected plan (MILESTONE2.md, the repair round)."""
+        for the corrected plan (docs/ARCHITECTURE.md, the repair round)."""
         content: list[dict] = []
         if ctx.image:
             content.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",

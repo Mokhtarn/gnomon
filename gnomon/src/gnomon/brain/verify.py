@@ -1,6 +1,6 @@
 """Screenshot checks: steps no fact can confirm, and the finished request (the goal check).
 
-Step check (MILESTONE2.md, step 4): Gnomon moves on as soon as the user has acted and paused
+Step check (docs/ARCHITECTURE.md, step 4): Gnomon moves on as soon as the user has acted and paused
 (the engine's SETTLE_S); this check runs meanwhile on a fresh screenshot. If it says the step
 isn't done, the engine steps back gently with the one-line hint.
 

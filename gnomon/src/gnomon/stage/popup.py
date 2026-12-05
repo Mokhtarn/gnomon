@@ -1,4 +1,4 @@
-"""The question popup (decision 99, SIDE_QUESTIONS.md): a window of its own holding this session's
+"""The question popup (decision 99, docs/ARCHITECTURE.md): a window of its own holding this session's
 side questions and their answers, with its own input field.
 
 - Frameless, always on top, kept out of screen captures (vision and the question's own

@@ -3,7 +3,7 @@
 Stored relative to the deepest real window under the point (for FL: the panel), with
 that window's class chain and size. Recalled only if a window with the same class
 chain has exactly the same size now; any resize or layout change invalidates it and
-the locator falls back to the region. That's option (a) from MILESTONE1.md, with its guard.
+the locator falls back to the region. That's option (a) from docs/ARCHITECTURE.md, with its guard.
 """
 from __future__ import annotations
 

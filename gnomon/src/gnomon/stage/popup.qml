@@ -1,6 +1,6 @@
 import QtQuick
 
-// The question popup (SIDE_QUESTIONS.md): the session's side questions and answers, newest at
+// The question popup (docs/ARCHITECTURE.md): the session's side questions and answers, newest at
 // the bottom, with the input under them. Drag by the header, resize from the corner grip.
 // Enter sends; Esc gives the keyboard back to the app (closes when nothing is typed).
 Item {

@@ -1,4 +1,4 @@
-"""The vision rung of the locator ladder (MILESTONE3.md): boxes found by cloud vision.
+"""The vision rung of the locator ladder (docs/ARCHITECTURE.md): boxes found by cloud vision.
 
 Vision is slow (about 1 s) next to accessibility (milliseconds), so it is kept off the path
 between steps:

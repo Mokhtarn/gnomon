@@ -1,4 +1,4 @@
-"""Labelled targets for vision pointing (MILESTONE3.md, step 1), from apps that name their controls.
+"""Labelled targets for vision pointing (docs/ARCHITECTURE.md, step 1), from apps that name their controls.
 
 For each app window: its pixels (PrintWindow: the window draws itself, so it doesn't need to be
 in front and nothing pops up) and the named controls Windows accessibility reports, with their

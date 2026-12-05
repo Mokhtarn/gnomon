@@ -1,4 +1,4 @@
-"""One request, from submit to a running plan (MILESTONE2.md, "How a request flows").
+"""One request, from submit to a running plan (docs/ARCHITECTURE.md, "How a request flows").
 
   stream the plan -> every step is checked as it arrives and handed to the engine at once
                      (step 1 shows while the rest is still being written)

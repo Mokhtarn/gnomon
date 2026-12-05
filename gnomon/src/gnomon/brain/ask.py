@@ -1,4 +1,4 @@
-"""Side questions, version 2 (decisions 99-100, SIDE_QUESTIONS.md): a question asked in the popup
+"""Side questions, version 2 (decisions 99-100, docs/ARCHITECTURE.md): a question asked in the popup
 is answered by Sonnet, as plain text streamed into the popup.
 
 Why a call of its own: the popup is an explicit "this is a question", so nothing has to decide

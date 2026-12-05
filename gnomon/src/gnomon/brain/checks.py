@@ -1,4 +1,4 @@
-"""Local checks on a plan from the model, before anything is shown (MILESTONE2.md, step 4).
+"""Local checks on a plan from the model, before anything is shown (docs/ARCHITECTURE.md, step 4).
 
 Turns the model's answer into an engine Recipe and lists what's wrong with it:
   error    the plan can't run as written (a condition doesn't compile, an unknown fact,

@@ -4,7 +4,7 @@ It never knows which adapter a key came from, and it never calls an adapter
 directly: changes arrive on its queue, views go to the stage, locate requests go
 to the locator, whose answers come back on the queue.
 
-Step rules (MILESTONE1.md, and the off-script decisions from 2026-11-03):
+Step rules (docs/ARCHITECTURE.md, and the off-script decisions from 2026-11-03):
 - Advance at once when the current step's `done_when` holds.
 - Skip ahead when a later step's `done_when` holds (different route, already done).
 - Step back when an earlier `hold` step stops holding for longer than GRACE_S

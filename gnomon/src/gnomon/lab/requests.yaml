@@ -1,4 +1,4 @@
-# Test requests for the planner (MILESTONE2.md, "Evaluation"). Each runs against a recorded
+# Test requests for the planner (docs/ARCHITECTURE.md, "Evaluation"). Each runs against a recorded
 # context (gnomon/lab/contexts/<context>). `expect` is what a correct plan does, for judging.
 
 - context: excel_sales

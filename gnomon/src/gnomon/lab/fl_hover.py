@@ -1,4 +1,4 @@
-"""FL labels for vision scoring, from a hover session (MILESTONE3.md, step 1).
+"""FL labels for vision scoring, from a hover session (docs/ARCHITECTURE.md, step 1).
 
 Windows can't see inside FL, so the true answer comes from FL itself: you hover over controls,
 FL's hint bar names each one, and this records where your mouse was. It follows Gnomon's run log

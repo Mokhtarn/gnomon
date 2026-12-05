@@ -282,7 +282,7 @@ class UiaAdapter(BaseAdapter):
             self.publish({"menu.open": False}, "menu_gone", now())
 
     def _subscribe_generic(self, root) -> None:
-        """Focus and value changes, for apps with no adapter of their own (MILESTONE3.md, step 6)."""
+        """Focus and value changes, for apps with no adapter of their own (docs/ARCHITECTURE.md, step 6)."""
         import ctypes
         from comtypes import COMObject
         U, adapter = self.U, self

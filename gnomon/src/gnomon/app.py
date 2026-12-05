@@ -284,7 +284,7 @@ class Gnomon:
         threading.Thread(target=prepare, name="prepare", daemon=True).start()
         return fut
 
-    # ── side questions: the popup (decisions 99-100, SIDE_QUESTIONS.md) ────
+    # ── side questions: the popup (decisions 99-100, docs/ARCHITECTURE.md) ────
     def open_questions(self) -> None:
         """Ctrl+Alt+W or the card's ?: open the popup with focus. Pressed again while it has
         focus, it closes."""

@@ -1,4 +1,4 @@
-"""Cloud vision pointing (MILESTONE3.md): "where on this screenshot is X?" -> a box.
+"""Cloud vision pointing (docs/ARCHITECTURE.md): "where on this screenshot is X?" -> a box.
 
 One call on the app's image (downscaled like the planner's screenshot), optionally followed by a
 zoomed second look: a full-resolution crop around the first answer, asked again. The box comes

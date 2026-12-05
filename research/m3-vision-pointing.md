@@ -3,7 +3,7 @@
 **Question:** given a screenshot of an app and a control's name, which Claude setup returns its box quickly, cheaply, and without putting a ring on the wrong thing?
 
 **Answer:** Haiku 5.5 first, then Sonnet 5.5 only when Haiku isn't sure. This setup:
-- pointed at 32 of 42 targets;
+- pointed at 36 of 42 targets, 35 of them correctly (the other 6 get the soft region);
 - put **1 ring on the wrong control** (2%);
 - took a median 1.3 s;
 - cost about 0.09 cents a target.
@@ -36,9 +36,9 @@ The grading is geometric, so no model judged another.
 | Haiku 5.5 | + zoomed look | 31/42 | 28/42 | **2/42 (5%)** | 2.1 s | 0.02 cents |
 | Sonnet 5.5 | first look | 37/42 | 35/42 | **1/42 (2%)** | 1.8 s | 0.26 cents |
 | Sonnet 5.5 | + zoomed look | 37/42 | 35/42 | **1/42 (2%)** | 3.3 s | 0.52 cents |
-| **Haiku, then Sonnet if unsure** | first looks | | **32/42** | **1/42 (2%)** | **1.3 s** | **0.09 cents** |
+| **Haiku, then Sonnet if unsure** | first looks | 37/42 | **36/42** | **1/42 (2%)** | **1.3 s** | **0.09 cents** |
 
-The cascade row was computed from the same calls as the rows above, not run separately.
+The cascade row was computed from the same calls as the rows above, not run separately: Haiku was sure on 28 (all right); of its 14 unsure, Sonnet was sure on 8 (7 right, 1 wrong) and unsure on 6. Recounted on 2026-12-05 from the raw results; it was first reported here as 32/42, a miscount.
 
 **Settings:**
 - the screenshot was downscaled to 1280 px on the long side, as for the planner;

@@ -587,7 +587,7 @@ Backup decision if asked: the model choice. Codex scored six models blind; Opus 
 
     const tiles = [
       ["1.9 s", "to the first step, live", "1.86 s median offline, n = 10"],
-      ["32 / 42", "controls found by vision", "1 wrong ring (2%)  ·  median 1.3 s"],
+      ["36 / 42", "precise rings from vision", "35 right  ·  1 wrong (2%)  ·  1.3 s"],
       ["~10¢", "for the whole synth task", "one plan; most steps free"],
       ["174", "automated tests pass", "uv run pytest"],
     ];
@@ -632,7 +632,7 @@ Backup decision if asked: the model choice. Codex scored six models blind; Opus 
     s.addNotes(
 `Evidence.
 - Time to step 1: 1.86 s median offline (n = 10, the blind eval), 1.9–3.7 s live in the friend's run.
-- Vision: 32 of 42 targets found, 1 wrong ring (2%), median 1.3 s.
+- Vision: on 42 labelled targets it put a precise ring on 36: 35 right, 1 wrong (2%). The other 6 it wasn't sure of, so Gnomon showed a soft region instead of a ring. Median 1.3 s.
 - The synth task cost about 10 cents in total. 174 tests.
 - Planner: Codex wrote 12 new requests and scored all 72 plans blind before unblinding (research/codex-eval/report.md). Opus fast: best quality, fewest bad plans, fastest first step. It's also the most expensive per plan, which is the trade-off I accepted for speed.
 If asked about gaps: there's no tutorial baseline on the same task yet, one real user, and prompt injection isn't tested. "The design limits the damage: Gnomon can't click or type. Its only action is the Hear it preview."`);

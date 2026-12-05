@@ -71,7 +71,7 @@ The "continue with synth" request from the friend's test, run `20261205-024531` 
 | Repair | same | A streamed step failed the local checks; once | | `brain/checks.py` |
 | Step check | Sonnet 5.5, thinking off | Only for a step whose condition can't be written on exact facts; runs in the background after the step is assumed done | median 2.1 s, $0.005 (n = 23) | `brain/verify.py` |
 | Goal check | Sonnet 5.5 | After the last step when the fact goal fails or there is none | ~1¢ | `brain/verify.py` |
-| Vision | Haiku 5.5, then Sonnet 5.5 only if Haiku isn't sure | A target no adapter can locate; ≤3 asks a step; never for cells, text or windows | median 1.3 s; 32 of 42 found, 1 wrong ring | `brain/vision.py` |
+| Vision | Haiku 5.5, then Sonnet 5.5 only if Haiku isn't sure | A target no adapter can locate; ≤3 asks a step; never for cells, text or windows | median 1.3 s; a precise ring on 36 of 42 targets (35 right, 1 wrong), a soft region on the other 6 | `brain/vision.py` |
 | Side question | Sonnet 5.5, streamed plain text | Each popup question | first words 1.4–1.75 s; ~2.5¢ | `brain/ask.py` |
 
 Why these models: the planner was chosen by a blind evaluation (Codex scored 72 plans from six model settings on 12 unseen requests): Opus 5.5 fast had the best quality (96.1/100), the fewest bad plans (2/12) and the fastest first step (1.86 s), at the highest cost per plan ($0.048). Full method and tables: [research/codex-eval/report.md](../research/codex-eval/report.md).

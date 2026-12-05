@@ -56,7 +56,7 @@ Quotes are the user's own words.
 
 | # | Decision | Why | Trade-off / cost | Who | Status | Source |
 |---|---|---|---|---|---|---|
-| 25 | **A fresh expert plan** from Fable, ignoring the old plan, aiming for "smooth, fast, usable, valuable, and impressive" | The user wanted a clean look | — | User | Done (`PLAN.md`) | session b42596b2 |
+| 25 | **A fresh expert plan** from Fable, ignoring the old plan, aiming for a smooth, fast and useful product | The user wanted a clean look | — | User | Done (`PLAN.md`) | session b42596b2 |
 | 26 | **Keep the old plan**: "please tell me you didnt axe the old plan?" | Keep history | — | User | Holds (now in `research/`) | session b42596b2 |
 | 27 | **General purpose, not FL-only.** "Fine if it's a bit slower on random stuff", "very smooth polished on like excel, word, fl, blender" | FL was only the first test app | Wider scope | User | **Holds** (app list in #33) | session b42596b2 |
 | 28 | **Three sources of app knowledge:** accessibility, app packs (each app's own interface), and cloud vision as the fallback. Closed-loop pointing (locate, hover check, state check). Visual first, quiet by default. A locator ladder, cheapest first. Plan once, check locally. Record and replay from day one. First slice on two apps (Excel and FL) | General-purpose coverage at a good speed | Vision is slower on unknown apps | Agreed | **Holds** | `PLAN.md` |
@@ -67,7 +67,7 @@ Quotes are the user's own words.
 
 | # | Decision | Why | Trade-off / cost | Who | Status | Source |
 |---|---|---|---|---|---|---|
-| 31 | **Pluggable adapters** behind one interface. "The model is agnostic to it": the core and the model never see which adapter answered | Swap app knowledge without touching the core | Facts need neutral names | User | **Holds** | session 58cc171f, `PLAN.md` changes |
+| 31 | **Pluggable adapters** behind one interface. The core and the model never see which adapter answered | Swap app knowledge without touching the core | Facts need neutral names | User | **Holds** | session 58cc171f, `PLAN.md` changes |
 | 32 | **Vision checks run in the background.** The next step shows at once; step back gently if the check fails | Don't make the user wait | A wrong step can show briefly | User | **Holds** (built in #55) | `PLAN.md` changes |
 | 33 | **Voice off** (text only; voice later). Caption wording is a placeholder. **Apps: Excel, Word, FL** (Blender isn't installed) | Focus | — | User | **Holds** | `PLAN.md` changes |
 | 34 | **Advance locally only on well-defined state.** If anything goes off plan, send a fresh screenshot plus state to the model. The concern: purely local advancing could feel rigid | Speed where state is exact, correctness where it isn't | Weakly defined steps are slower | User | **Holds**, but the live test showed weak conditions get through (#67–#69) | session 58cc171f |
@@ -83,7 +83,7 @@ Quotes are the user's own words.
 
 | # | Decision | Why | Trade-off / cost | Who | Status | Source |
 |---|---|---|---|---|---|---|
-| 42 | **Milestone 1 approved ("go"):** overlay, engine and two hand-written recipes, no model. The amber state, not red, for detours | Feel first, model later | — | User | Done | `MILESTONE1.md` |
+| 42 | **Milestone 1 approved:** overlay, engine and two hand-written recipes, no model. The amber state, not red, for detours | Feel first, model later | — | User | Done | `MILESTONE1.md` |
 | 43 | **One process, not two** (accessibility on its own thread) | The overlay showed no stalls | Split later if stalls appear | Claude | Holds | `MILESTONE1.md` |
 | 44 | **Recipes get `needs`, and `hold: false` for momentary steps** | Without them, the replay bounced between steps | More concepts for recipe writers (and the model) | Claude | **Holds** | `MILESTONE1.md` |
 | 45 | **How to explain things to the user:** technical terms are fine, define the Windows- and project-specific ones, no function or variable names | Too hand-wavy, then too detailed | — | User | **Holds** | session 2bd6cba2 |

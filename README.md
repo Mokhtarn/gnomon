@@ -36,6 +36,8 @@ uv run python -m gnomon.lab.traces ../evaluation/traces/*   # the trace summary 
 
 ## Run the app (Windows 10/11)
 
+**Want a guided try with demo files and chosen tasks? See [DEMO.md](DEMO.md).** In Excel and Word, pin the ribbon first (Ctrl+F1) so Gnomon can point at its buttons.
+
 1. **Key:** put `ANTHROPIC_API_KEY=sk-ant-...` in `gnomon/.env` (git-ignored).
 2. **Spend cap:** Gnomon stops calling the API when its recorded spend reaches `GNOMON_BUDGET` dollars. The ledger is `%LOCALAPPDATA%\Gnomon\spend.jsonl`. Set the cap before starting, e.g. `$env:GNOMON_BUDGET="5"` in PowerShell.
 3. `cd gnomon`, then `uv run python -m gnomon`.

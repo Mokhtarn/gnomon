@@ -355,7 +355,8 @@ If anything breaks: say what broke, then replay a logged run or the backup video
       ["Tutorial video", "in the video, not yours", "no", "yes", "any app"],
       ["Chatbot + screenshot", "describes it in words", "no: you screenshot again", "yes", "any app"],
       ["Gopher, inside FL Studio", "no: answers in its own panel", "—", "2026: it does it for you", "FL Studio only"],
-      ["Copilot Vision, Highlights", "yes: highlights the control", "not documented", "yes", "any window · voice · M365"],
+      ["HeyClicky", "yes: its cursor flies there", "no: looks only when you ask", "yes", "any app · voice"],
+      ["Copilot Vision, Highlights", "yes: highlights the control", "usually not: you ask again", "yes", "any window · voice · M365"],
       ["Computer-use agent", "no: it acts itself", "yes", "no: it clicks for you", "any app"],
       ["Gnomon", "yes: a ring on the control", "yes: from the app, ~60 ms", "yes", "apps with an adapter"],
     ];
@@ -367,20 +368,20 @@ If anything breaks: say what broke, then replay a logged run or the backup video
         color: last ? K.ink : j === 0 ? K.ink : K.dim, fontFace: last || j === 0 ? F.semi : F.body, fontSize: 12.5,
         border: bottom(last ? H.dk1 : H.accent6) } })));
     });
-    const ty = 1.75, hh = 0.42, rh = 0.5;
-    ring(s, 0.5, ty + hh + 5 * rh + 0.02, 12.3, rh - 0.04, H.accent1, "ring on gnomon row", 0.08);
-    s.addTable(rowsT, { x: 0.6, y: ty, w: 12.1, colW: [2.75, 2.55, 2.45, 2.0, 2.35], rowH: [hh, rh, rh, rh, rh, rh, rh],
+    const ty = 1.7, hh = 0.4, rh = 0.46;
+    ring(s, 0.5, ty + hh + 6 * rh + 0.02, 12.3, rh - 0.04, H.accent1, "ring on gnomon row", 0.08);
+    s.addTable(rowsT, { x: 0.6, y: ty, w: 12.1, colW: [2.75, 2.55, 2.45, 2.0, 2.35], rowH: [hh, rh, rh, rh, rh, rh, rh, rh],
       margin: [0, 0.08, 0, 0.08], valign: "middle", fontFace: F.body, fill: { color: H.dk1, transparency: 100 }, objectName: "alternatives table" });
 
     const cards = [
-      ["WHERE IT WINS", K.good, "It points like Copilot Vision, and the app itself tells it you did the step, so it moves on without being asked. You make every click, so you learn the app."],
-      ["WHERE IT LOSES", K.amber, "It needs an adapter per app. The others work on any app from day one, and Copilot Vision and agents can span several apps."],
+      ["WHERE IT WINS", K.good, "HeyClicky and Copilot point too, but look only when you ask: after each click you ask again. Gnomon reads the app, so it knows the step is done and moves on in ~60 ms, and it catches a wrong click."],
+      ["WHERE IT LOSES", K.amber, "It needs an adapter per app. HeyClicky, Copilot and agents work on any app from day one, and can span several apps."],
     ];
     cards.forEach(([k, c, t], i) => {
       const x = 0.6 + i * 6.15;
-      box(s, x, 5.45, 5.95, 1.2, { rectRadius: 0.1, objectName: "alt card " + (i + 1) });
-      kickerLabel(s, k, x + 0.22, 5.6, 4, c);
-      T(s, t, { x: x + 0.22, y: 5.88, w: 5.5, h: 0.7, fontSize: 13, color: K.dim });
+      box(s, x, 5.58, 5.95, 1.15, { rectRadius: 0.1, objectName: "alt card " + (i + 1) });
+      kickerLabel(s, k, x + 0.22, 5.7, 4, c);
+      T(s, t, { x: x + 0.22, y: 5.96, w: 5.5, h: 0.7, fontSize: 13, color: K.dim });
     });
 
     progress(s, 4);
@@ -389,10 +390,12 @@ If anything breaks: say what broke, then replay a logged run or the backup video
 Tutorial video: shows the click in someone else's FL, then you hunt for it in yours.
 Chatbot with a screenshot: describes where to click in words; to go on, you screenshot again.
 Gopher: FL Studio's own assistant since FL Studio 2025, trained on the manual, in its own panel. In FL Studio 2026 it became agentic: it changes your project (levels, plugin parameters, routing) after you press Approve. It answers or does it; nothing published says it points at the control and waits for you.
-Copilot Vision with Highlights: the closest. You share a window in a voice chat and it highlights where to click. It never clicks for you either. But it works from what you share as images, needs Microsoft 365 Personal, Family or Premium or a Copilot licence, and nothing published says it notices that you finished a step and moves on by itself.
+HeyClicky: hold a key and talk; your words and a screenshot go to Claude, its cursor flies to the control and it answers out loud. It looks only while you hold the key, so after each step you ask again. (The user tried it: it pointed correctly, decently fast but not instant.)
+Copilot Vision with Highlights: the closest big one. Microsoft's support page: vision runs only during a voice chat (microphone needed), you share a window, it "might highlight parts of the screen, but it won't click, type, or scroll", it analyses "the visual content", and it needs Microsoft 365 Personal, Family or Premium or a Copilot licence. A hands-on review (Windows Central, mid-2025) found it "usually doesn't understand if you completed the task": it guides like phone tech support, so you ask again after each step.
+So the difference: they point, but look only when asked. Gnomon reads the app, so it knows the moment you did the step, moves on in about 60 ms, and catches a wrong click. The price is an adapter per app; that's the decision on the next slides.
 Computer-use agents (Claude computer use, ChatGPT agent): they do the task, so you don't learn it.
 Gnomon's spot: points, knows from the app that you did it, and moves on, while you make every click. Where it loses: an adapter per app.
-Sources (checked 2026-12-04/05): Windows blog 2025-06-12 (Copilot Vision Highlights); MusicRadar on FL Studio 2025's Gopher and on the 2026 agentic Gopher; Image-Line's manual, "Gopher control".`);
+Sources (checked 2026-12-04/05): Microsoft support, "Get started with vision in Microsoft Copilot"; Windows Central, "I've tried Copilot Vision"; github.com/farzaa/clicky (HeyClicky's open-source origin); Windows blog 2025-06-12 (Copilot Vision Highlights); MusicRadar on FL Studio 2025's Gopher and on the 2026 agentic Gopher; Image-Line's manual, "Gopher control".`);
   }
 
   // =====================================================================

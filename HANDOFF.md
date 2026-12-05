@@ -130,6 +130,7 @@ A **general-purpose Windows desktop guide.**
     - Sessions don't carry over, and "switching windows quickly can confuse it".
     - It needs Microsoft 365 Personal, Family or Premium, or a Copilot licence.
     - **Nothing published says it detects that you finished a step and moves on by itself.** There are no latency or accuracy figures, and no independent tests were found.
+    - **Update 12-05:** Microsoft's support page ("Get started with vision in Microsoft Copilot") says vision runs only during a voice chat, "might highlight parts of the screen, but it won't click, type, or scroll", and analyses "the visual content". A hands-on review ([Windows Central](https://www.windowscentral.com/software-apps/windows-11/ive-tried-copilot-vision-it-felt-creepy-yet-somewhat-useful-heres-my-take), mid-2025) found it "usually doesn't understand if you completed the task": you ask again after each step. The deck's alternatives slide says "usually not: you ask again". HeyClicky ([open-source origin](https://github.com/farzaa/clicky)): push-to-talk, transcript + screenshot to Claude, POINT tags move its cursor; looks only while the key is held.
   - **Sources:**
     - [Windows blog, 2025-06-12](https://blogs.windows.com/windowsexperience/2025/06/12/copilot-vision-on-windows-with-highlights-now-available-in-us/)
     - [Microsoft learning center](https://www.microsoft.com/en-us/windows/learning-center/two-must-try-ai-tools-that-simplify-tasks)

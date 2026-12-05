@@ -741,17 +741,23 @@ Safety: Gnomon can't click or type. Plan-declared reads must be read-only proper
       T(s, b, { x: x + 0.22, y: y + 0.55, w: 3.5, h: 0.45, fontSize: 12.5, color: K.dim });
     });
 
-    kickerLabel(s, "NEXT", 0.6, 4.85, 3);
+    ring(s, 0.6, 4.6, 12.1, 0.95, H.accent3, "ring on privacy", 0.12);
+    T(s, "Privacy", { x: 0.85, y: 4.6, w: 1.6, h: 0.95, fontFace: F.semi, fontSize: 16, color: K.amber, valign: "middle" });
+    T(s, "Every plan sends a screenshot of the app window and its contents (cells, the document outline) to Anthropic’s API. Gnomon keeps no screenshots, and questions can go without one; planning can’t, and nothing is redacted. Run logs keep what you typed, on this PC only.",
+      { x: 2.45, y: 4.6, w: 10.05, h: 0.95, fontSize: 13, color: K.dim, valign: "middle" });
+
+    kickerLabel(s, "NEXT", 0.6, 5.8, 3);
     const next = ["A timed tutorial baseline", "App packs for Blender and AutoCAD", "A cheaper planner", "“Why does my piano sound robotic?”"];
     next.forEach((t, k) => {
       const x = 0.6 + k * 3.09;
-      box(s, x, 5.15, 2.86, 0.6, { rectRadius: 0.3, fill: { color: K.surf }, line: { color: K.line, width: 1 }, objectName: "next " + (k + 1) });
-      T(s, t, { x: x + 0.1, y: 5.15, w: 2.66, h: 0.6, fontSize: 12.5, color: K.dim, align: "center", valign: "middle" });
+      box(s, x, 6.08, 2.86, 0.55, { rectRadius: 0.27, fill: { color: K.surf }, line: { color: K.line, width: 1 }, objectName: "next " + (k + 1) });
+      T(s, t, { x: x + 0.1, y: 6.08, w: 2.66, h: 0.55, fontSize: 12.5, color: K.dim, align: "center", valign: "middle" });
     });
 
     progress(s, 10);
     s.addNotes(
 `Limits: one app at a time; it needs an adapter per app (otherwise UI Automation and vision, slower); 5–20 cents a task on Opus fast; Windows only; FL needs loopMIDI and the script; and it guides rather than does, on purpose.
+Privacy, said plainly: every plan sends a screenshot of the app window plus its contents (a sheet's cells, a document's outline) to Anthropic's API. Gnomon doesn't save screenshots (only the lab recorder does), and the question popup can go without one (Screen off), but planning always sends one, and nothing is redacted. The run logs keep typed requests, questions and file paths, locally and git-ignored. A fix would be a redaction pass and a local-only mode, which needs a local model.
 Next: a timed tutorial baseline, app packs for Blender and AutoCAD, a cheaper planner, and diagnosis ("why does my piano sound robotic?").
 If asked who built what: Claude Code wrote much of the code; I made the product calls (docs/DECISIONS.md), designed the blind evaluation and ran the live tests.`);
   }
@@ -774,70 +780,9 @@ If asked who built what: Claude Code wrote much of the code; I made the product 
 `Close.
 "The decision this changes: a pro app doesn't need its own AI to get a guide. A few hundred lines of adapter, 400 to 1,000 per app, make one instant and certain."
 "They look at pixels. Gnomon reads the app."
-Q&A: for a fresh case, steer to Excel (the most tested app) and let him type it. The backup slide after this one has the Copilot Vision comparison.`);
-  }
-
-  // =====================================================================
-  // Backup: the pointing ladder
-  // =====================================================================
-  pres.addSection({ title: "Backup" });
-  {
-    const s = content("Backup");
-    s.addText("BACKUP  ·  FINDING THE CONTROL", { placeholder: "kicker" });
-    s.addText("The pointing ladder, cheapest rung first", { placeholder: "title" });
-    const rungs = [
-      ["Exact adapters", "UI Automation by name; Office cells and text", "instant"],
-      ["Regions", "FL’s panels: Channel Rack, Mixer, Piano Roll, Browser", "instant, soft area"],
-      ["Kept and remembered boxes", "kept while a 12×8-pixel fingerprint under the box still matches; boxes you hovered are saved", "instant"],
-      ["Cloud vision", "Haiku 5.5, then Sonnet only if Haiku isn’t sure; at most 3 looks a step; a ring only on a sure answer", "median 1.3 s"],
-      ["Look-ahead", "the next step’s control is searched while you do this one", "hides the wait"],
-    ];
-    ring(s, 0.6 + 3 * 0.3, 1.95 + 3 * 0.86, 12.1 - 3 * 0.3, 0.7, H.accent1, "ring on vision rung", 0.1);
-    rungs.forEach(([a, b, t], i) => {
-      const x = 0.6 + i * 0.3, y = 1.95 + i * 0.86, w = 12.1 - i * 0.3;
-      if (i !== 3) box(s, x, y, w, 0.7, { rectRadius: 0.1, objectName: "rung " + (i + 1) });
-      dot(s, x + 0.2, y + 0.2, 0.3, i === 3 ? K.ring : K.surf2, "rung num " + (i + 1));
-      T(s, String(i + 1), { x: x + 0.2, y: y + 0.2, w: 0.3, h: 0.3, fontFace: F.semi, fontSize: 12, align: "center", valign: "middle" });
-      T(s, a, { x: x + 0.7, y, w: 2.7, h: 0.7, fontFace: F.semi, fontSize: 15, valign: "middle" });
-      T(s, b, { x: x + 3.4, y, w: w - 5.4, h: 0.7, fontSize: 12.5, color: K.dim, valign: "middle" });
-      T(s, t, { x: x + w - 1.9, y, w: 1.7, h: 0.7, fontFace: F.mono, fontSize: 11, color: i === 3 ? K.ring : K.mute, align: "right", valign: "middle" });
-    });
-    T(s, [
-      { text: "A wrong ring is dropped on hover: ", options: { fontFace: F.semi, color: K.ink } },
-      { text: "your mouse is on it and the app names a control with no word in common with the target. Measured: 32 of 42 controls found, 1 wrong ring.", options: { color: K.dim } },
-    ], { x: 0.6, y: 6.3, w: 12.1, h: 0.5, fontSize: 13 });
-    s.addNotes(
-`Only if asked how Gnomon finds a control (decisions 88-92, 108; locator/locator.py, every 0.12 s).
-Cheapest first: exact adapters (UI Automation names, Office cells), FL's panels as soft areas, kept or remembered vision boxes (valid while the window keeps its size and a 12x8 pixel fingerprint under the box matches; hovered boxes saved to seen.json), then cloud vision after a 0.25 s grace: Haiku first, Sonnet only when Haiku isn't sure, at most 3 looks a step, ring only on a sure answer. Look-ahead finds the next step's control while you do this one.
-In the demo run: vision found "+" in 1.15 s and FLEX in 0.79 s.`);
-  }
-
-  // =====================================================================
-  // 10. Backup: Copilot Vision
-  // =====================================================================
-  {
-    const s = content("Backup");
-    s.addText("BACKUP  ·  IF ASKED", { placeholder: "kicker" });
-    s.addText("Against Copilot Vision with Highlights", { placeholder: "title" });
-
-    const rowsC = [
-      ["", "Copilot Vision", "Gnomon"],
-      ["How it sees the app", "Screenshots of a shared window", "The app’s own state; vision only as a fallback"],
-      ["Notices you finished a step", "Nothing published says so", "Yes, from facts, in ~60 ms"],
-      ["How you drive it", "Voice-led conversation", "Type once; ring and card"],
-      ["Clicks for you", "Never", "Never"],
-      ["What it needs", "Microsoft 365 Personal, Family or Premium, or a Copilot licence", "An API key; an adapter for deep apps"],
-    ];
-    const tb = rowsC.map((r, i) => r.map((v, j) => ({ text: v, options: {
-      color: i === 0 ? (j === 2 ? K.ring : K.mute) : j === 0 ? K.ink : j === 2 ? K.ink : K.dim,
-      fontFace: i === 0 || j === 0 ? F.semi : F.body, fontSize: i === 0 ? 12 : 14,
-      border: [{ type: "none" }, { type: "none" }, { pt: 0.75, color: H.accent6 }, { type: "none" }] } })));
-    ring(s, 8.4, 1.88, 4.2, 4.1, H.accent1, "ring on gnomon column", 0.14);
-    s.addTable(tb, { x: 0.6, y: 1.95, w: 12.0, colW: [3.4, 4.4, 4.2], rowH: [0.45, 0.72, 0.72, 0.72, 0.62, 0.72], margin: [0, 0.12, 0, 0.12], valign: "middle", fontFace: F.body, objectName: "copilot table" });
-    T(s, "Sources: Windows blog, 12 Jun 2025; Microsoft learning center. Microsoft’s 2026 support pages not read directly.",
-      { x: 0.6, y: 6.25, w: 12.1, h: 0.3, fontSize: 11, color: K.mute });
-    s.addNotes(
-`Only if asked about Copilot. Copilot Vision with Highlights is the closest competitor: it also points while you click, and it never clicks either. The difference: nothing published says it detects that you finished a step and moves on by itself; there are no latency or accuracy figures. Excel is our weakest differentiator because Copilot lives there; FL Studio, Blender and AutoCAD have no built-in AI and rich scripting APIs.`);
+Q&A: for a fresh case, steer to Excel (presentation/demo/Orders.xlsx) and let him type it.
+If asked about Copilot Vision with Highlights: the closest competitor. It also points while you click and never clicks for you. But it works from screenshots of a shared window, is voice-led, needs Microsoft 365 Personal, Family or Premium or a Copilot licence, and nothing published says it notices that you finished a step and moves on by itself.
+If asked how Gnomon finds a control: cheapest first. Accessibility names and Office cells, then FL's panels, then boxes kept from earlier looks, then vision (Haiku, Sonnet only if unsure, at most 3 looks, a ring only when sure), and look-ahead finds the next step's control while you do this one.`);
   }
 
   await pres.writeFile({ fileName: OUT });

@@ -61,7 +61,7 @@ The grading handouts are in `course/` (local only, git-ignored): `grading-slides
 
 The user's edits at ~05:00: no "Not measured yet" on slides, "it would change if" keeps only "no readable state" (vision getting fast is obvious), no "My part" (solo), more engineering, mention side questions.
 
-Main (12): title · who needs this · demo · how it works · **inside a step** (the real FLEX step) · **side questions** · the decision (facts, < 30 ms vs 2.7 s) · evidence · where it fails (Smigen Boom) · **recovery** (Failure Matrix) · limits · close. Backup: the pointing ladder · Copilot Vision. The three bold ones are drafts for the user to keep or cut. The title slide's notes carry the minute-by-minute timing.
+Main (12): title · who needs this · demo · how it works · **inside a step** (the real FLEX step) · **side questions** · the decision (facts, < 30 ms vs 2.7 s) · evidence · where it fails (Smigen Boom) · **recovery** (Failure Matrix) · limits · close. No backup slides (removed 12-05 ~09:45 at the user's request; their Q&A points are in the close slide's notes). Privacy is a gap on the limits slide. The three bold ones are drafts for the user to keep or cut. The title slide's notes carry the minute-by-minute timing.
 
 Architecture and API documentation for the session: `docs/ARCHITECTURE.md`.
 

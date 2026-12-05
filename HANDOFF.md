@@ -25,9 +25,9 @@ For a new Claude Code session picking up this project. **Read this whole file fi
 - **Explanations:** technical terms are fine, but define Windows- or project-specific ones. Explain mechanisms (what a thing is, what we get from it, how it's used), not function names, unless asked.
 - **Ask before** writing outside `Gnomon\`, installing software, or anything outward-facing.
   - Two installs are pending approval: **py-spy**, for a stack dump if Excel's adapter freezes again, and **`winrt-Windows.Media.Ocr`**, for the OCR rung.
-- **Games:** the user plays League of Legends on this PC, and **the League client was running on 12-04.** Never pop windows or overlays, start Gnomon, or take screenshots while a game is in front. Check the foreground app first.
+- **Full-screen apps:** never pop windows or overlays, start Gnomon, or take screenshots while a full-screen app is in front. Check the foreground app first.
 - **API key:** in `Gnomon\.env` (git-ignored). The planner reads it itself. **Never open, print or copy it.**
-- **The user's Excel** is a long-running process, which may have no window; on 12-03 it was PID 22500. **Never stop it.**
+- **The user's Excel** is a long-running process, which may have no window; **Never stop it.**
 - **Privacy:** never put the user's name or email in requests to outside services.
 - **Don't grade your own model family unblinded.** Claude once scored Opus highest and a blind Codex evaluation found that scoring biased (§7). For model choices, use a geometric or independent check.
 - **Write graded documents for an agent reader** (in memory). Each claim gets a number, the sample size, the conditions, the raw data path and a rerun command. The documents state gaps outright and use the rubric's own words. The report and poster are for the professor: plain, leading with usefulness.
@@ -485,7 +485,7 @@ The user: "we need ui clean ups. for example when i press ctrl alt g, i cant exi
 
 1. **The UI clean-up (§9)**, kept small and safe: stop and dismiss first, looks second. Test with `QT_QPA_PLATFORM=offscreen`, then live with the user.
 2. **The user's FL testing today**, "the strongest selling point". Before it:
-   - **Check that no game is in front.** Then start loopMIDI, then FL, then Gnomon.
+   - **Check that no full-screen app is in front.** Then start loopMIDI, then FL, then Gnomon.
    - Things to try:
      - the reverb task and the user's own FL tasks;
      - side questions ("what does this knob do?");

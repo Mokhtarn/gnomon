@@ -1,0 +1,378 @@
+{"t": 1795971331.9853935, "src": "listener", "kind": "start", "fl_pids": [30632]}
+{"t": 1795971332.650756, "src": "fl", "kind": "idle_rate", "per_s": 17.5, "recv_t": 1795971332.650756, "via": "udp"}
+{"t": 1795971337.7054067, "src": "fl", "kind": "idle_rate", "per_s": 17.4, "recv_t": 1795971337.7069182, "via": "udp"}
+{"t": 1795971342.7121801, "src": "fl", "kind": "idle_rate", "per_s": 16.8, "recv_t": 1795971342.713186, "via": "udp"}
+{"t": 1795971347.713459, "src": "fl", "kind": "idle_rate", "per_s": 17.2, "recv_t": 1795971347.7140057, "via": "udp"}
+{"t": 1795971352.7302732, "src": "fl", "kind": "idle_rate", "per_s": 16.9, "recv_t": 1795971352.7322965, "via": "udp"}
+{"t": 1795971357.7407289, "src": "fl", "kind": "idle_rate", "per_s": 18.0, "recv_t": 1795971357.7407289, "via": "udp"}
+{"t": 1795971362.7884471, "src": "fl", "kind": "idle_rate", "per_s": 17.4, "recv_t": 1795971362.7894595, "via": "udp"}
+{"t": 1795971367.8172395, "src": "fl", "kind": "idle_rate", "per_s": 17.7, "recv_t": 1795971367.8172395, "via": "udp"}
+{"t": 1795971372.817296, "src": "fl", "kind": "idle_rate", "per_s": 17.8, "recv_t": 1795971372.818355, "via": "udp"}
+{"t": 1795971377.8306878, "src": "fl", "kind": "idle_rate", "per_s": 18.0, "recv_t": 1795971377.8306878, "via": "udp"}
+{"t": 1795971382.831438, "src": "fl", "kind": "idle_rate", "per_s": 17.8, "recv_t": 1795971382.831438, "via": "udp"}
+{"t": 1795971387.8584192, "src": "fl", "kind": "idle_rate", "per_s": 17.9, "recv_t": 1795971387.8594236, "via": "udp"}
+{"t": 1795971392.858902, "src": "fl", "kind": "idle_rate", "per_s": 17.8, "recv_t": 1795971392.8594103, "via": "udp"}
+{"t": 1795971397.9073713, "src": "fl", "kind": "idle_rate", "per_s": 17.8, "recv_t": 1795971397.9073713, "via": "udp"}
+{"t": 1795971402.9340355, "src": "fl", "kind": "idle_rate", "per_s": 17.9, "recv_t": 1795971402.9355445, "via": "udp"}
+{"t": 1795971407.9695404, "src": "fl", "kind": "idle_rate", "per_s": 17.7, "recv_t": 1795971407.9695404, "via": "udp"}
+{"t": 1795971412.977317, "src": "fl", "kind": "idle_rate", "per_s": 17.4, "recv_t": 1795971412.977317, "via": "udp"}
+{"t": 1795971413.3099234, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971413.3119645, "via": "udp"}
+{"t": 1795971413.3655448, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Insert 6"}, "removed": [], "recv_t": 1795971413.3665488, "via": "udp"}
+{"t": 1795971413.422059, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Insert 15"}, "removed": [], "recv_t": 1795971413.422059, "via": "udp"}
+{"t": 1795971413.4767642, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Insert 18"}, "removed": [], "recv_t": 1795971413.4767642, "via": "udp"}
+{"t": 1795971416.6771011, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Mute / solo"}, "removed": [], "recv_t": 1795971416.6786034, "via": "udp"}
+{"t": 1795971416.8448763, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Panning: Centered"}, "removed": [], "recv_t": 1795971416.8458815, "via": "udp"}
+{"t": 1795971417.3624735, "src": "mouse", "kind": "down", "button": "left", "x": 346, "y": 628, "fl": true, "window": {"hwnd": "0x380968", "class": "TFruityLoopsMainForm", "title": "Project_4.flp - FL Studio 2025", "rect": [0, 0, 2560, 1392]}}
+{"t": 1795971417.3649821, "src": "win", "kind": "foreground", "fl": true, "hwnd": "0x380968", "class": "TFruityLoopsMainForm", "title": "Project_4.flp - FL Studio 2025", "rect": [0, 0, 2560, 1392]}
+{"t": 1795971417.375513, "src": "fl", "kind": "dirty_mixer_track", "index": -1, "recv_t": 1795971417.3765185, "via": "udp"}
+{"t": 1795971417.444714, "src": "fl", "kind": "refresh", "flags": 263, "names": ["HW_Dirty_Mixer_Sel", "HW_Dirty_Mixer_Display", "HW_Dirty_Mixer_Controls", "HW_Dirty_LEDs"], "recv_t": 1795971417.446283, "via": "udp"}
+{"t": 1795971417.9976926, "src": "fl", "kind": "idle_rate", "per_s": 17.5, "recv_t": 1795971417.9981964, "via": "udp"}
+{"t": 1795971422.9968014, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Insert 2"}, "removed": [], "recv_t": 1795971422.9983187, "via": "udp"}
+{"t": 1795971423.0526567, "src": "fl", "kind": "idle_rate", "per_s": 18.0, "recv_t": 1795971423.0541887, "via": "udp"}
+{"t": 1795971423.0541887, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Insert 5"}, "removed": [], "recv_t": 1795971423.0541887, "via": "udp"}
+{"t": 1795971423.109272, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Insert 12"}, "removed": [], "recv_t": 1795971423.1097758, "via": "udp"}
+{"t": 1795971423.164861, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Insert 18"}, "removed": [], "recv_t": 1795971423.1658652, "via": "udp"}
+{"t": 1795971423.330976, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "FX slot 2 options"}, "removed": [], "recv_t": 1795971423.3319824, "via": "udp"}
+{"t": 1795971423.6083605, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "FX slot 1 options"}, "removed": [], "recv_t": 1795971423.609365, "via": "udp"}
+{"t": 1795971423.909166, "src": "mouse", "kind": "down", "button": "left", "x": 2361, "y": 161, "fl": true, "window": {"hwnd": "0x380968", "class": "TFruityLoopsMainForm", "title": "Project_4.flp - FL Studio 2025", "rect": [0, 0, 2560, 1392]}}
+{"t": 1795971423.9208775, "src": "win", "kind": "create", "fl": true, "hwnd": "0xd0c48", "class": "TQuickPopupMenuWindow", "title": "", "rect": [2327, 173, 2559, 635]}
+{"t": 1795971423.9208775, "src": "win", "kind": "create", "fl": true, "hwnd": "0x3d0b56", "class": "TQuickPopupMenuWindow", "title": "", "rect": [2004, 24, 2330, 1376]}
+{"t": 1795971423.9218767, "src": "win", "kind": "show", "fl": true, "hwnd": "0x3d0b56", "class": "TQuickPopupMenuWindow", "title": "", "rect": [2004, 24, 2330, 1376]}
+{"t": 1795971423.9263852, "src": "win", "kind": "show", "fl": true, "hwnd": "0xd0c48", "class": "TQuickPopupMenuWindow", "title": "", "rect": [2327, 173, 2559, 635]}
+{"t": 1795971428.0595622, "src": "fl", "kind": "idle_rate", "per_s": 18.0, "recv_t": 1795971428.0610657, "via": "udp"}
+{"t": 1795971432.6366003, "src": "mouse", "kind": "down", "button": "left", "x": 2060, "y": 291, "fl": true, "window": {"hwnd": "0x3d0b56", "class": "TQuickPopupMenuWindow", "title": "", "rect": [2004, 24, 2330, 1376]}}
+{"t": 1795971432.7227433, "src": "win", "kind": "hide", "fl": true, "hwnd": "0xd0c48", "class": "TQuickPopupMenuWindow", "title": "", "rect": [2327, 173, 2559, 635]}
+{"t": 1795971432.7530336, "src": "win", "kind": "create", "fl": true, "hwnd": "0x330418", "class": "TPUtilWindow", "title": "", "rect": [0, 0, 0, 0]}
+{"t": 1795971432.7681446, "src": "win", "kind": "create", "fl": true, "hwnd": "0x1c0b70", "class": "TSynthEditorForm", "title": "SynthForm", "rect": [0, 0, 530, 160]}
+{"t": 1795971432.770705, "src": "win", "kind": "create", "fl": true, "hwnd": "0x4a0164", "class": "TPUtilWindow", "title": "", "rect": [0, 0, 0, 0]}
+{"t": 1795971432.770705, "src": "win", "kind": "create", "fl": true, "hwnd": "0x3f0b32", "class": "TWPControlForm", "title": "", "rect": [0, 0, 530, 160]}
+{"t": 1795971432.770705, "src": "win", "kind": "create", "fl": true, "hwnd": "0x200b4e", "class": "TWPControl", "title": "", "rect": [160, 0, 530, 160]}
+{"t": 1795971432.7807403, "src": "win", "kind": "create", "fl": true, "hwnd": "0x240b1e", "class": "TPluginForm", "title": "PluginForm", "rect": [364, 438, 684, 678]}
+{"t": 1795971432.7807403, "src": "win", "kind": "create", "fl": true, "hwnd": "0x60c4a", "class": "TVectorSheet", "title": "\uf06d", "rect": [365, 508, 926, 907]}
+{"t": 1795971432.7807403, "src": "win", "kind": "create", "fl": true, "hwnd": "0xe0c4c", "class": "TQuickTabSelector", "title": "", "rect": [371, 514, 586, 543]}
+{"t": 1795971432.7907856, "src": "win", "kind": "create", "fl": true, "hwnd": "0x70c4e", "class": "TPUtilWindow", "title": "", "rect": [0, 0, 0, 0]}
+{"t": 1795971432.7958078, "src": "win", "kind": "create", "fl": true, "hwnd": "0x8a09bc", "class": "TVectorPanel", "title": "", "rect": [365, 462, 683, 507]}
+{"t": 1795971432.7958078, "src": "win", "kind": "create", "fl": true, "hwnd": "0x60ab2", "class": "TQuickSheetSelector", "title": "", "rect": [365, 462, 629, 507]}
+{"t": 1795971432.8132458, "src": "win", "kind": "create", "fl": true, "hwnd": "0x250b1e", "class": "TPluginForm", "title": "PluginForm", "rect": [568, 518, 1136, 984]}
+{"t": 1795971432.8132458, "src": "win", "kind": "create", "fl": true, "hwnd": "0x8b09bc", "class": "TVectorPanel", "title": "", "rect": [573, 544, 1131, 589]}
+{"t": 1795971432.8132458, "src": "win", "kind": "create", "fl": true, "hwnd": "0x70ab2", "class": "TQuickSheetSelector", "title": "", "rect": [573, 544, 617, 589]}
+{"t": 1795971432.8132458, "src": "win", "kind": "create", "fl": true, "hwnd": "0x60bfe", "class": "TVectorSheet", "title": "\uf069", "rect": [573, 544, 1131, 979]}
+{"t": 1795971432.8158374, "src": "win", "kind": "create", "fl": true, "hwnd": "0x400b32", "class": "TWPControlForm", "title": "", "rect": [325, 304, 855, 464]}
+{"t": 1795971432.8158374, "src": "win", "kind": "create", "fl": true, "hwnd": "0x210b4e", "class": "TWPControl", "title": "", "rect": [485, 304, 855, 464]}
+{"t": 1795971432.8158374, "src": "win", "kind": "show", "fl": true, "hwnd": "0x210b4e", "class": "TWPControl", "title": "", "rect": [485, 304, 855, 464]}
+{"t": 1795971432.8158374, "src": "win", "kind": "show", "fl": true, "hwnd": "0x400b32", "class": "TWPControlForm", "title": "", "rect": [325, 304, 855, 464]}
+{"t": 1795971432.8158374, "src": "win", "kind": "name_change", "fl": true, "hwnd": "0x250b1e", "class": "TPluginForm", "title": "Fruity Reeverb 2\ue5a0 (Insert 1)\ue5ff", "rect": [318, 276, 862, 471]}
+{"t": 1795971432.8158374, "src": "win", "kind": "create", "fl": true, "hwnd": "0x60c02", "class": "TNewCaption", "title": "Fruity Reeverb 2\ue5a0 (Insert 1)\ue5ff", "rect": [322, 280, 858, 303]}
+{"t": 1795971432.8158374, "src": "win", "kind": "show", "fl": true, "hwnd": "0x60c02", "class": "TNewCaption", "title": "Fruity Reeverb 2\ue5a0 (Insert 1)\ue5ff", "rect": [322, 280, 858, 303]}
+{"t": 1795971432.8158374, "src": "win", "kind": "show", "fl": true, "hwnd": "0x60bfe", "class": "TVectorSheet", "title": "\uf069", "rect": [325, 304, 855, 464]}
+{"t": 1795971432.8158374, "src": "win", "kind": "create", "fl": true, "hwnd": "0xc0c0c", "class": "TWinControlProxy", "title": "", "rect": [320, 278, 320, 278]}
+{"t": 1795971432.818561, "src": "win", "kind": "show", "fl": true, "hwnd": "0xc0c0c", "class": "TWinControlProxy", "title": "", "rect": [320, 278, 320, 278]}
+{"t": 1795971432.8211944, "src": "win", "kind": "show", "fl": true, "hwnd": "0x250b1e", "class": "TPluginForm", "title": "Fruity Reeverb 2\ue5a0 (Insert 1)\ue5ff", "rect": [318, 276, 862, 471]}
+{"t": 1795971432.8303504, "src": "fl", "kind": "dirty_mixer_track", "index": -1, "recv_t": 1795971432.8308682, "via": "udp"}
+{"t": 1795971432.8314383, "src": "fl", "kind": "state", "cause": "dirty_mixer_track", "changed": {"focused": ["plugin", "plugin_effect"], "form": "Fruity Reeverb 2\ue5a0 (Insert 1)\ue5ff", "focused_plugin": "Fruity Reeverb 2", "hint": "Opening: Fruity Reeverb 2", "mixer_sel_slots": ["Fruity Reeverb 2", null, null, null, null, null, null, null, null, null], "reverb_slot": 0, "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0704, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.4, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971432.8319497, "via": "udp"}
+{"t": 1795971432.8600588, "src": "fl", "kind": "refresh", "flags": 17703, "names": ["HW_Dirty_Mixer_Sel", "HW_Dirty_Mixer_Display", "HW_Dirty_Mixer_Controls", "HW_Dirty_FocusedWindow", "HW_Dirty_LEDs", "HW_Dirty_Patterns", "HW_Dirty_Names"], "recv_t": 1795971432.8610635, "via": "udp"}
+{"t": 1795971432.8610635, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Fruity Reeverb 2"}, "removed": [], "recv_t": 1795971432.8610635, "via": "udp"}
+{"t": 1795971432.9142992, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971432.9142992, "via": "udp"}
+{"t": 1795971433.0818853, "src": "fl", "kind": "idle_rate", "per_s": 17.5, "recv_t": 1795971433.0818853, "via": "udp"}
+{"t": 1795971434.2484457, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Insert 18"}, "removed": [], "recv_t": 1795971434.2484457, "via": "udp"}
+{"t": 1795971434.3036647, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Insert 14"}, "removed": [], "recv_t": 1795971434.304669, "via": "udp"}
+{"t": 1795971434.3599052, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Insert 10"}, "removed": [], "recv_t": 1795971434.3599052, "via": "udp"}
+{"t": 1795971434.4152553, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Insert 7"}, "removed": [], "recv_t": 1795971434.4157748, "via": "udp"}
+{"t": 1795971434.4700375, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Insert 4"}, "removed": [], "recv_t": 1795971434.4700375, "via": "udp"}
+{"t": 1795971434.5247543, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Insert 3"}, "removed": [], "recv_t": 1795971434.5259333, "via": "udp"}
+{"t": 1795971434.8589811, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Insert 2"}, "removed": [], "recv_t": 1795971434.8589811, "via": "udp"}
+{"t": 1795971434.9136467, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Mute / solo"}, "removed": [], "recv_t": 1795971434.914847, "via": "udp"}
+{"t": 1795971435.1927233, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Hide panel / meters - controls aspect"}, "removed": [], "recv_t": 1795971435.193723, "via": "udp"}
+{"t": 1795971435.247327, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Mute / solo"}, "removed": [], "recv_t": 1795971435.248328, "via": "udp"}
+{"t": 1795971438.1373756, "src": "fl", "kind": "idle_rate", "per_s": 18.0, "recv_t": 1795971438.1383805, "via": "udp"}
+{"t": 1795971439.8032625, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Insert 1"}, "removed": [], "recv_t": 1795971439.8032625, "via": "udp"}
+{"t": 1795971439.858613, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Insert 2"}, "removed": [], "recv_t": 1795971439.859618, "via": "udp"}
+{"t": 1795971439.9695587, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Insert 3"}, "removed": [], "recv_t": 1795971439.9705622, "via": "udp"}
+{"t": 1795971440.0254126, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971440.0254126, "via": "udp"}
+{"t": 1795971440.1371474, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "High cut: 4.0kHz"}, "removed": [], "recv_t": 1795971440.1377, "via": "udp"}
+{"t": 1795971440.1916425, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Mid / side input"}, "removed": [], "recv_t": 1795971440.193154, "via": "udp"}
+{"t": 1795971440.2468123, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971440.2485125, "via": "udp"}
+{"t": 1795971440.3034441, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Fruity Reeverb 2"}, "removed": [], "recv_t": 1795971440.303949, "via": "udp"}
+{"t": 1795971440.5309372, "src": "mouse", "kind": "down", "button": "left", "x": 511, "y": 289, "fl": true, "window": {"hwnd": "0x380968", "class": "TFruityLoopsMainForm", "title": "Project_4.flp - FL Studio 2025", "rect": [0, 0, 2560, 1392]}}
+{"t": 1795971440.5334563, "src": "win", "kind": "create", "fl": true, "hwnd": "0x3e0b56", "class": "TVectorSheet", "title": "\uf06a", "rect": [325, 304, 855, 464]}
+{"t": 1795971440.5334563, "src": "win", "kind": "create", "fl": true, "hwnd": "0xe0c48", "class": "TVectorSheet", "title": "\uf069", "rect": [325, 304, 855, 464]}
+{"t": 1795971440.5334563, "src": "win", "kind": "create", "fl": true, "hwnd": "0x70c4a", "class": "TVectorSheet", "title": "\uf06d", "rect": [325, 304, 855, 464]}
+{"t": 1795971440.5334563, "src": "win", "kind": "create", "fl": true, "hwnd": "0xf0c4c", "class": "TVectorPanel", "title": "LFO", "rect": [625, 346, 769, 541]}
+{"t": 1795971440.5334563, "src": "win", "kind": "create", "fl": true, "hwnd": "0x2d08fc", "class": "TVectorPanel", "title": "Envelope", "rect": [332, 346, 617, 541]}
+{"t": 1795971440.5334563, "src": "win", "kind": "create", "fl": true, "hwnd": "0x180234", "class": "TWinControlProxy", "title": "", "rect": [332, 346, 332, 346]}
+{"t": 1795971440.5359774, "src": "win", "kind": "create", "fl": true, "hwnd": "0x300736", "class": "TVectorPanel", "title": "Filter", "rect": [777, 346, 876, 541]}
+{"t": 1795971440.5359774, "src": "win", "kind": "create", "fl": true, "hwnd": "0x40c52", "class": "TQuickTabSelector", "title": "", "rect": [331, 310, 546, 339]}
+{"t": 1795971440.5359774, "src": "win", "kind": "create", "fl": true, "hwnd": "0x50c54", "class": "TVectorSheet", "title": "\uf06c", "rect": [325, 304, 855, 464]}
+{"t": 1795971440.5359774, "src": "win", "kind": "create", "fl": true, "hwnd": "0x50b34", "class": "TVectorPanel", "title": "", "rect": [332, 311, 600, 346]}
+{"t": 1795971440.5359774, "src": "win", "kind": "create", "fl": true, "hwnd": "0x4f089c", "class": "TVectorPanel", "title": "Content", "rect": [332, 354, 600, 464]}
+{"t": 1795971440.5359774, "src": "win", "kind": "create", "fl": true, "hwnd": "0x4207e2", "class": "TVectorPanel", "title": "Playback", "rect": [332, 472, 600, 551]}
+{"t": 1795971440.5359774, "src": "win", "kind": "create", "fl": true, "hwnd": "0x5208ce", "class": "TVectorPanel", "title": "Time stretching", "rect": [608, 311, 876, 387]}
+{"t": 1795971440.5359774, "src": "win", "kind": "create", "fl": true, "hwnd": "0x80b00", "class": "TVectorPanel", "title": "Precomputed effects", "rect": [608, 395, 876, 551]}
+{"t": 1795971440.5359774, "src": "win", "kind": "create", "fl": true, "hwnd": "0xd060a", "class": "TVectorPanel", "title": "DrumSynth", "rect": [764, 559, 876, 686]}
+{"t": 1795971440.5359774, "src": "win", "kind": "create", "fl": true, "hwnd": "0x1f0576", "class": "TVectorPanel", "title": "SimSynth", "rect": [808, 559, 876, 686]}
+{"t": 1795971440.5359774, "src": "win", "kind": "create", "fl": true, "hwnd": "0x180b64", "class": "TVectorPanel", "title": "", "rect": [609, 417, 874, 547]}
+{"t": 1795971440.5359774, "src": "win", "kind": "create", "fl": true, "hwnd": "0x360076", "class": "TVectorPanel", "title": "Variants", "rect": [331, 472, 599, 551]}
+{"t": 1795971440.5359774, "src": "win", "kind": "create", "fl": true, "hwnd": "0x7f03f4", "class": "TQuickStringGrid", "title": "", "rect": [339, 496, 591, 546]}
+{"t": 1795971440.5399792, "src": "win", "kind": "create", "fl": true, "hwnd": "0x80c56", "class": "TQuickScrollBoxScroller", "title": "", "rect": [574, 496, 591, 546]}
+{"t": 1795971440.5399792, "src": "win", "kind": "create", "fl": true, "hwnd": "0x40c58", "class": "TVectorSheet", "title": "\uf06e", "rect": [325, 304, 855, 464]}
+{"t": 1795971440.5399792, "src": "win", "kind": "create", "fl": true, "hwnd": "0xd0c6c", "class": "TVectorPanel", "title": "Root note", "rect": [332, 549, 876, 686]}
+{"t": 1795971440.5399792, "src": "win", "kind": "create", "fl": true, "hwnd": "0x150c82", "class": "TVectorPanel", "title": "", "rect": [332, 597, 876, 686]}
+{"t": 1795971440.5399792, "src": "win", "kind": "create", "fl": true, "hwnd": "0x440ca4", "class": "TQuickScrollBoxScroller", "title": "", "rect": [332, 671, 876, 686]}
+{"t": 1795971440.5399792, "src": "win", "kind": "create", "fl": true, "hwnd": "0x1c0cae", "class": "TQuickScrollBoxScroller", "title": "", "rect": [861, 597, 876, 671]}
+{"t": 1795971440.5399792, "src": "win", "kind": "create", "fl": true, "hwnd": "0xa0cc4", "class": "TVectorPanel", "title": "Echo delay / fat mode", "rect": [644, 419, 876, 541]}
+{"t": 1795971440.5399792, "src": "win", "kind": "create", "fl": true, "hwnd": "0xc0cec", "class": "TVectorPanel", "title": "Arpeggiator", "rect": [407, 419, 636, 541]}
+{"t": 1795971440.5399792, "src": "win", "kind": "create", "fl": true, "hwnd": "0xd0cf4", "class": "TVectorPanel", "title": "Levels adjustment", "rect": [332, 311, 508, 411]}
+{"t": 1795971440.540984, "src": "win", "kind": "create", "fl": true, "hwnd": "0x2e06fc", "class": "TVectorPanel", "title": "Polyphony", "rect": [516, 311, 636, 411]}
+{"t": 1795971440.540984, "src": "win", "kind": "create", "fl": true, "hwnd": "0xbb0ae8", "class": "TVectorPanel", "title": "Group", "rect": [332, 419, 399, 541]}
+{"t": 1795971440.540984, "src": "win", "kind": "create", "fl": true, "hwnd": "0xf0ad2", "class": "TVectorPanel", "title": "Tracking", "rect": [762, 311, 876, 411]}
+{"t": 1795971440.540984, "src": "win", "kind": "create", "fl": true, "hwnd": "0x3c0912", "class": "TVectorPanel", "title": "Time", "rect": [644, 311, 754, 411]}
+{"t": 1795971440.543603, "src": "win", "kind": "create", "fl": true, "hwnd": "0x8300e0", "class": "TVectorPanel", "title": "Layering", "rect": [332, 419, 560, 541]}
+{"t": 1795971440.543603, "src": "win", "kind": "create", "fl": true, "hwnd": "0xa0602", "class": "TVectorPanel", "title": "LFO", "rect": [332, 311, 518, 411]}
+{"t": 1795971440.543603, "src": "win", "kind": "create", "fl": true, "hwnd": "0x7f0b20", "class": "TVectorPanel", "title": "Automation editor", "rect": [333, 312, 878, 403]}
+{"t": 1795971440.543603, "src": "win", "kind": "create", "fl": true, "hwnd": "0x6e0902", "class": "TMEnvEditor", "title": "", "rect": [333, 336, 878, 403]}
+{"t": 1795971440.543603, "src": "win", "kind": "create", "fl": true, "hwnd": "0x4702ce", "class": "TQuickScroller", "title": "", "rect": [486, 369, 879, 384]}
+{"t": 1795971440.546218, "src": "win", "kind": "create", "fl": true, "hwnd": "0x8c023e", "class": "TWPControl", "title": "", "rect": [333, 370, 486, 403]}
+{"t": 1795971440.546218, "src": "win", "kind": "create", "fl": true, "hwnd": "0xa0cea", "class": "TWPControl", "title": "", "rect": [333, 370, 486, 403]}
+{"t": 1795971440.546218, "src": "win", "kind": "create", "fl": true, "hwnd": "0x28054a", "class": "TWPControl", "title": "", "rect": [487, 384, 878, 403]}
+{"t": 1795971440.546218, "src": "win", "kind": "create", "fl": true, "hwnd": "0x2e05da", "class": "TQuickScroller", "title": "", "rect": [862, 335, 879, 370]}
+{"t": 1795971440.546218, "src": "win", "kind": "create", "fl": true, "hwnd": "0x5202d0", "class": "TVectorPanel", "title": "Target links", "rect": [333, 418, 878, 508]}
+{"t": 1795971440.546218, "src": "win", "kind": "create", "fl": true, "hwnd": "0x580956", "class": "TQuickStringGrid", "title": "", "rect": [341, 446, 871, 501]}
+{"t": 1795971440.546218, "src": "win", "kind": "create", "fl": true, "hwnd": "0x10080a", "class": "TQuickScrollBoxScroller", "title": "", "rect": [854, 446, 871, 501]}
+{"t": 1795971442.1441743, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Select preset"}, "removed": [], "recv_t": 1795971442.14468, "via": "udp"}
+{"t": 1795971442.1998806, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Captionize"}, "removed": [], "recv_t": 1795971442.2004206, "via": "udp"}
+{"t": 1795971442.255375, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971442.2563822, "via": "udp"}
+{"t": 1795971442.5315588, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "FX slot 4 options"}, "removed": [], "recv_t": 1795971442.5331445, "via": "udp"}
+{"t": 1795971442.588191, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "FX slot 3 options"}, "removed": [], "recv_t": 1795971442.588191, "via": "udp"}
+{"t": 1795971442.698587, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "FX slot 2 options"}, "removed": [], "recv_t": 1795971442.699935, "via": "udp"}
+{"t": 1795971442.8650076, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Effect slot 1"}, "removed": [], "recv_t": 1795971442.8665237, "via": "udp"}
+{"t": 1795971443.0323367, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Mix level: 100%"}, "removed": [], "recv_t": 1795971443.033339, "via": "udp"}
+{"t": 1795971443.1438708, "src": "fl", "kind": "idle_rate", "per_s": 18.0, "recv_t": 1795971443.144885, "via": "udp"}
+{"t": 1795971443.6788237, "src": "mouse", "kind": "down", "button": "left", "x": 2523, "y": 160, "fl": true, "window": {"hwnd": "0x380968", "class": "TFruityLoopsMainForm", "title": "Project_4.flp - FL Studio 2025", "rect": [0, 0, 2560, 1392]}}
+{"t": 1795971443.6989863, "src": "fl", "kind": "refresh", "flags": 32, "names": ["HW_Dirty_FocusedWindow"], "recv_t": 1795971443.6999898, "via": "udp"}
+{"t": 1795971443.6999898, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"focused": ["mixer"], "form": "Mixer - Insert 1", "focused_plugin": ""}, "removed": [], "recv_t": 1795971443.6999898, "via": "udp"}
+{"t": 1795971444.2334182, "src": "mouse", "kind": "down", "button": "left", "x": 2523, "y": 160, "fl": true, "window": {"hwnd": "0x380968", "class": "TFruityLoopsMainForm", "title": "Project_4.flp - FL Studio 2025", "rect": [0, 0, 2560, 1392]}}
+{"t": 1795971444.5866258, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Effect slot 1"}, "removed": [], "recv_t": 1795971444.5887122, "via": "udp"}
+{"t": 1795971444.7352958, "src": "mouse", "kind": "down", "button": "left", "x": 2405, "y": 156, "fl": true, "window": {"hwnd": "0x380968", "class": "TFruityLoopsMainForm", "title": "Project_4.flp - FL Studio 2025", "rect": [0, 0, 2560, 1392]}}
+{"t": 1795971444.7379355, "src": "win", "kind": "hide", "fl": true, "hwnd": "0x400b32", "class": "TWPControlForm", "title": "", "rect": [0, 0, 530, 160]}
+{"t": 1795971445.0888646, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "FX slot 1 options"}, "removed": [], "recv_t": 1795971445.0888646, "via": "udp"}
+{"t": 1795971445.144078, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971445.1450832, "via": "udp"}
+{"t": 1795971445.310887, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "FX slot 1 options"}, "removed": [], "recv_t": 1795971445.310887, "via": "udp"}
+{"t": 1795971445.4514802, "src": "mouse", "kind": "down", "button": "left", "x": 2347, "y": 155, "fl": true, "window": {"hwnd": "0x380968", "class": "TFruityLoopsMainForm", "title": "Project_4.flp - FL Studio 2025", "rect": [0, 0, 2560, 1392]}}
+{"t": 1795971445.4565508, "src": "win", "kind": "create", "fl": true, "hwnd": "0x80c4e", "class": "TQuickPopupMenuWindow", "title": "", "rect": [2327, 173, 2559, 680]}
+{"t": 1795971445.457647, "src": "win", "kind": "show", "fl": true, "hwnd": "0x80c4e", "class": "TQuickPopupMenuWindow", "title": "", "rect": [2327, 173, 2559, 680]}
+{"t": 1795971447.038317, "src": "mouse", "kind": "down", "button": "left", "x": 2347, "y": 155, "fl": true, "window": {"hwnd": "0x380968", "class": "TFruityLoopsMainForm", "title": "Project_4.flp - FL Studio 2025", "rect": [0, 0, 2560, 1392]}}
+{"t": 1795971448.1997175, "src": "fl", "kind": "idle_rate", "per_s": 18.0, "recv_t": 1795971448.200723, "via": "udp"}
+{"t": 1795971453.2538798, "src": "fl", "kind": "idle_rate", "per_s": 18.0, "recv_t": 1795971453.2548807, "via": "udp"}
+{"t": 1795971454.3664932, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Effect slot 1"}, "removed": [], "recv_t": 1795971454.3664932, "via": "udp"}
+{"t": 1795971454.9206984, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971454.9222066, "via": "udp"}
+{"t": 1795971455.14437, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Effect slot 1"}, "removed": [], "recv_t": 1795971455.14437, "via": "udp"}
+{"t": 1795971458.2614968, "src": "fl", "kind": "idle_rate", "per_s": 18.0, "recv_t": 1795971458.2628312, "via": "udp"}
+{"t": 1795971459.8166618, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "FX slot 2 options"}, "removed": [], "recv_t": 1795971459.8181775, "via": "udp"}
+{"t": 1795971460.1513486, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Effect slot 1"}, "removed": [], "recv_t": 1795971460.1513486, "via": "udp"}
+{"t": 1795971460.3192887, "src": "mouse", "kind": "down", "button": "left", "x": 2439, "y": 155, "fl": true, "window": {"hwnd": "0x380968", "class": "TFruityLoopsMainForm", "title": "Project_4.flp - FL Studio 2025", "rect": [0, 0, 2560, 1392]}}
+{"t": 1795971460.3243406, "src": "win", "kind": "create", "fl": true, "hwnd": "0x90c4e", "class": "TPluginForm", "title": "PluginForm", "rect": [364, 438, 684, 678]}
+{"t": 1795971460.3243406, "src": "win", "kind": "create", "fl": true, "hwnd": "0x260b1e", "class": "TVectorSheet", "title": "\uf06d", "rect": [365, 508, 926, 907]}
+{"t": 1795971460.3243406, "src": "win", "kind": "create", "fl": true, "hwnd": "0x3f0b56", "class": "TQuickTabSelector", "title": "", "rect": [371, 514, 586, 543]}
+{"t": 1795971460.3340375, "src": "win", "kind": "create", "fl": true, "hwnd": "0x70c02", "class": "TPUtilWindow", "title": "", "rect": [0, 0, 0, 0]}
+{"t": 1795971460.3387623, "src": "win", "kind": "create", "fl": true, "hwnd": "0xf0c48", "class": "TVectorPanel", "title": "", "rect": [365, 462, 926, 507]}
+{"t": 1795971460.3387623, "src": "win", "kind": "create", "fl": true, "hwnd": "0x80c4a", "class": "TQuickSheetSelector", "title": "", "rect": [365, 462, 629, 507]}
+{"t": 1795971460.3512988, "src": "win", "kind": "create", "fl": true, "hwnd": "0x100c4c", "class": "TVectorSheet", "title": "\uf06e", "rect": [365, 508, 926, 907]}
+{"t": 1795971460.3512988, "src": "win", "kind": "create", "fl": true, "hwnd": "0x2e08fc", "class": "TVectorPanel", "title": "Root note", "rect": [372, 753, 916, 890]}
+{"t": 1795971460.3563542, "src": "win", "kind": "create", "fl": true, "hwnd": "0xa0c4e", "class": "TPluginForm", "title": "Fruity Reeverb 2\ue5a0 (Insert 1)\ue5ff", "rect": [1469, 389, 2013, 584]}
+{"t": 1795971460.3563542, "src": "win", "kind": "create", "fl": true, "hwnd": "0x100c48", "class": "TVectorPanel", "title": "", "rect": [1476, 417, 2034, 462]}
+{"t": 1795971460.3563542, "src": "win", "kind": "create", "fl": true, "hwnd": "0x90c4a", "class": "TQuickSheetSelector", "title": "", "rect": [1476, 417, 1520, 462]}
+{"t": 1795971460.3563542, "src": "win", "kind": "create", "fl": true, "hwnd": "0x110c4c", "class": "TVectorSheet", "title": "\uf069", "rect": [1476, 417, 2006, 577]}
+{"t": 1795971460.3563542, "src": "win", "kind": "name_change", "fl": true, "hwnd": "0xa0c4e", "class": "TPluginForm", "title": "Fruity Reeverb 2\ue5a0 (Insert 1)\ue5ff", "rect": [1469, 389, 2013, 584]}
+{"t": 1795971460.3563542, "src": "win", "kind": "create", "fl": true, "hwnd": "0x2f08fc", "class": "TNewCaption", "title": "Fruity Reeverb 2\ue5a0 (Insert 1)\ue5ff", "rect": [1473, 393, 2009, 416]}
+{"t": 1795971460.3563542, "src": "win", "kind": "show", "fl": true, "hwnd": "0x2f08fc", "class": "TNewCaption", "title": "Fruity Reeverb 2\ue5a0 (Insert 1)\ue5ff", "rect": [1473, 393, 2009, 416]}
+{"t": 1795971460.3563542, "src": "win", "kind": "show", "fl": true, "hwnd": "0x110c4c", "class": "TVectorSheet", "title": "\uf069", "rect": [1476, 417, 2006, 577]}
+{"t": 1795971460.3563542, "src": "win", "kind": "create", "fl": true, "hwnd": "0x320736", "class": "TWinControlProxy", "title": "", "rect": [1471, 391, 1471, 391]}
+{"t": 1795971460.3594635, "src": "win", "kind": "show", "fl": true, "hwnd": "0x320736", "class": "TWinControlProxy", "title": "", "rect": [1471, 391, 1471, 391]}
+{"t": 1795971460.3594635, "src": "fl", "kind": "dirty_mixer_track", "index": -1, "recv_t": 1795971460.3594635, "via": "udp"}
+{"t": 1795971460.3594635, "src": "fl", "kind": "state", "cause": "dirty_mixer_track", "changed": {"focused": ["plugin", "plugin_effect"], "form": "Fruity Reeverb 2\ue5a0 (Insert 1)\ue5ff", "focused_plugin": "Fruity Reeverb 2"}, "removed": [], "recv_t": 1795971460.3604693, "via": "udp"}
+{"t": 1795971460.362146, "src": "win", "kind": "show", "fl": true, "hwnd": "0xa0c4e", "class": "TPluginForm", "title": "Fruity Reeverb 2\ue5a0 (Insert 1)\ue5ff", "rect": [1469, 389, 2013, 584]}
+{"t": 1795971460.4072955, "src": "fl", "kind": "refresh", "flags": 295, "names": ["HW_Dirty_Mixer_Sel", "HW_Dirty_Mixer_Display", "HW_Dirty_Mixer_Controls", "HW_Dirty_FocusedWindow", "HW_Dirty_LEDs"], "recv_t": 1795971460.4082935, "via": "udp"}
+{"t": 1795971460.9075043, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971460.9085307, "via": "udp"}
+{"t": 1795971461.0741627, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "High damping: 4.0kHz"}, "removed": [], "recv_t": 1795971461.0756595, "via": "udp"}
+{"t": 1795971461.1298735, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971461.1298735, "via": "udp"}
+{"t": 1795971461.185493, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Mod Depth: 0%"}, "removed": [], "recv_t": 1795971461.185493, "via": "udp"}
+{"t": 1795971461.518816, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Room size: 50"}, "removed": [], "recv_t": 1795971461.518816, "via": "udp"}
+{"t": 1795971461.6297147, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Predelay: 0ms"}, "removed": [], "recv_t": 1795971461.6307144, "via": "udp"}
+{"t": 1795971462.1298804, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Room size: 50"}, "removed": [], "recv_t": 1795971462.1308851, "via": "udp"}
+{"t": 1795971462.1853952, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971462.18696, "via": "udp"}
+{"t": 1795971462.2411277, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "High cut: 4.0kHz"}, "removed": [], "recv_t": 1795971462.2411277, "via": "udp"}
+{"t": 1795971462.3518226, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Low cut: 75Hz"}, "removed": [], "recv_t": 1795971462.3528204, "via": "udp"}
+{"t": 1795971462.5182405, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Mod Depth: 0%"}, "removed": [], "recv_t": 1795971462.5192454, "via": "udp"}
+{"t": 1795971462.5732436, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Crossover: 500Hz"}, "removed": [], "recv_t": 1795971462.574863, "via": "udp"}
+{"t": 1795971462.6298234, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "High damping: 4.0kHz"}, "removed": [], "recv_t": 1795971462.6298234, "via": "udp"}
+{"t": 1795971462.7951412, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Dry level: 100%"}, "removed": [], "recv_t": 1795971462.7968307, "via": "udp"}
+{"t": 1795971462.9629622, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971462.9629622, "via": "udp"}
+{"t": 1795971463.0182896, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Early reflection level: 50%"}, "removed": [], "recv_t": 1795971463.0192928, "via": "udp"}
+{"t": 1795971463.2970376, "src": "fl", "kind": "idle_rate", "per_s": 17.9, "recv_t": 1795971463.2970376, "via": "udp"}
+{"t": 1795971463.2970376, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Dry level: 100%"}, "removed": [], "recv_t": 1795971463.2970376, "via": "udp"}
+{"t": 1795971463.3518157, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971463.3533237, "via": "udp"}
+{"t": 1795971463.4081314, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "High damping: 4.0kHz"}, "removed": [], "recv_t": 1795971463.408646, "via": "udp"}
+{"t": 1795971463.4635243, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Crossover: 500Hz"}, "removed": [], "recv_t": 1795971463.4640286, "via": "udp"}
+{"t": 1795971463.5184703, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971463.5184703, "via": "udp"}
+{"t": 1795971463.6849484, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Mod Speed: 33%"}, "removed": [], "recv_t": 1795971463.6849484, "via": "udp"}
+{"t": 1795971464.0750632, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Mod Depth: 0%"}, "removed": [], "recv_t": 1795971464.0750632, "via": "udp"}
+{"t": 1795971464.1860702, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971464.1865807, "via": "udp"}
+{"t": 1795971464.2403324, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Crossover: 500Hz"}, "removed": [], "recv_t": 1795971464.2418368, "via": "udp"}
+{"t": 1795971464.3520312, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Bass multiplier: 100%"}, "removed": [], "recv_t": 1795971464.3530364, "via": "udp"}
+{"t": 1795971464.4629574, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Decay time: 1.5sec"}, "removed": [], "recv_t": 1795971464.4629574, "via": "udp"}
+{"t": 1795971464.852606, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "High damping: 4.0kHz"}, "removed": [], "recv_t": 1795971464.852606, "via": "udp"}
+{"t": 1795971464.9071069, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Crossover: 500Hz"}, "removed": [], "recv_t": 1795971464.9086297, "via": "udp"}
+{"t": 1795971464.96326, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Mod Speed: 33%"}, "removed": [], "recv_t": 1795971464.9642658, "via": "udp"}
+{"t": 1795971465.0182056, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Diffusion: 100"}, "removed": [], "recv_t": 1795971465.020237, "via": "udp"}
+{"t": 1795971465.1299903, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971465.1299903, "via": "udp"}
+{"t": 1795971465.1858444, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Low cut: 75Hz"}, "removed": [], "recv_t": 1795971465.1868443, "via": "udp"}
+{"t": 1795971465.4630806, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "High cut: 4.0kHz"}, "removed": [], "recv_t": 1795971465.4630806, "via": "udp"}
+{"t": 1795971465.6846993, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Predelay: 0ms"}, "removed": [], "recv_t": 1795971465.6862037, "via": "udp"}
+{"t": 1795971465.7400668, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971465.7415714, "via": "udp"}
+{"t": 1795971465.9062834, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Select preset"}, "removed": [], "recv_t": 1795971465.908358, "via": "udp"}
+{"t": 1795971466.0182238, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971466.0197415, "via": "udp"}
+{"t": 1795971466.0748823, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Previous preset"}, "removed": [], "recv_t": 1795971466.0748823, "via": "udp"}
+{"t": 1795971466.5739663, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Early reflection level: 50%"}, "removed": [], "recv_t": 1795971466.5739663, "via": "udp"}
+{"t": 1795971466.906518, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Wet level: 50%"}, "removed": [], "recv_t": 1795971466.9081142, "via": "udp"}
+{"t": 1795971467.413871, "src": "mouse", "kind": "down", "button": "left", "x": 1986, "y": 465, "fl": true, "window": {"hwnd": "0x380968", "class": "TFruityLoopsMainForm", "title": "Project_4.flp - FL Studio 2025", "rect": [0, 0, 2560, 1392]}}
+{"t": 1795971467.5742571, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971467.575272, "via": "udp"}
+{"t": 1795971467.5742571, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Wet level: 52%", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0704, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.4188, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971467.575272, "via": "udp"}
+{"t": 1795971467.6300855, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971467.6300855, "via": "udp"}
+{"t": 1795971467.6300855, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Wet level: 55%", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0704, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.4375, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971467.6310914, "via": "udp"}
+{"t": 1795971467.6854675, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971467.6854675, "via": "udp"}
+{"t": 1795971467.6854675, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0704, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.4437, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971467.6854675, "via": "udp"}
+{"t": 1795971467.796494, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971467.7974997, "via": "udp"}
+{"t": 1795971467.796494, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Wet level: 57%", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0704, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.4562, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971467.7974997, "via": "udp"}
+{"t": 1795971467.851058, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971467.8525457, "via": "udp"}
+{"t": 1795971467.852041, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Wet level: 59%", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0704, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.475, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971467.8525457, "via": "udp"}
+{"t": 1795971467.9629507, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971467.9634595, "via": "udp"}
+{"t": 1795971467.9634595, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Wet level: 62%", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0704, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.4938, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971467.964466, "via": "udp"}
+{"t": 1795971468.0185425, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971468.0195465, "via": "udp"}
+{"t": 1795971468.0185425, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Wet level: 63%", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0704, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.5, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971468.0195465, "via": "udp"}
+{"t": 1795971468.074285, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971468.0754826, "via": "udp"}
+{"t": 1795971468.074285, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Wet level: 65%", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0704, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.5188, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971468.0754826, "via": "udp"}
+{"t": 1795971468.1304846, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971468.1309888, "via": "udp"}
+{"t": 1795971468.1309888, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Wet level: 66%", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0704, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.5312, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971468.1309888, "via": "udp"}
+{"t": 1795971468.1857262, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971468.186229, "via": "udp"}
+{"t": 1795971468.186229, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Wet level: 68%", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0704, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.5437, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971468.186229, "via": "udp"}
+{"t": 1795971468.2420893, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971468.2435927, "via": "udp"}
+{"t": 1795971468.2445972, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Wet level: 70%", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0704, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.5563, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971468.2445972, "via": "udp"}
+{"t": 1795971468.2960749, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971468.297076, "via": "udp"}
+{"t": 1795971468.297076, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Wet level: 71%", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0704, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.5687, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971468.2980762, "via": "udp"}
+{"t": 1795971468.297076, "src": "fl", "kind": "idle_rate", "per_s": 18.0, "recv_t": 1795971468.2980762, "via": "udp"}
+{"t": 1795971468.4630895, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971468.4635935, "via": "udp"}
+{"t": 1795971468.4630895, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Wet level: 73%", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0704, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.5813, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971468.4635935, "via": "udp"}
+{"t": 1795971468.5183501, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971468.5193548, "via": "udp"}
+{"t": 1795971468.5193548, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Wet level: 76%", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0704, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.6062, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971468.5193548, "via": "udp"}
+{"t": 1795971468.574362, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971468.5753672, "via": "udp"}
+{"t": 1795971468.574362, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Wet level: 79%", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0704, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.6312, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971468.5753672, "via": "udp"}
+{"t": 1795971468.6298897, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971468.630393, "via": "udp"}
+{"t": 1795971468.630393, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Wet level: 80%", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0704, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.6375, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971468.630393, "via": "udp"}
+{"t": 1795971468.6855493, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971468.6865492, "via": "udp"}
+{"t": 1795971468.6855493, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Wet level: 83%", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0704, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.6625, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971468.6865492, "via": "udp"}
+{"t": 1795971468.7410688, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971468.7421331, "via": "udp"}
+{"t": 1795971468.7415853, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Wet level: 88%", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0704, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.7, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971468.7421331, "via": "udp"}
+{"t": 1795971468.796725, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971468.796725, "via": "udp"}
+{"t": 1795971468.796725, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Wet level: 89%", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0704, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.7125, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971468.797725, "via": "udp"}
+{"t": 1795971468.8517363, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971468.8527372, "via": "udp"}
+{"t": 1795971468.8527372, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Wet level: 91%", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0704, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.725, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971468.8527372, "via": "udp"}
+{"t": 1795971468.9067678, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971468.908494, "via": "udp"}
+{"t": 1795971468.9067678, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0704, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.7312, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971468.908494, "via": "udp"}
+{"t": 1795971469.241436, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Early reflection level: 50%"}, "removed": [], "recv_t": 1795971469.2424407, "via": "udp"}
+{"t": 1795971469.2958026, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Dry level: 100%"}, "removed": [], "recv_t": 1795971469.297821, "via": "udp"}
+{"t": 1795971469.6295063, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Early reflection level: 50%"}, "removed": [], "recv_t": 1795971469.6305044, "via": "udp"}
+{"t": 1795971470.463284, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Dry level: 100%"}, "removed": [], "recv_t": 1795971470.463284, "via": "udp"}
+{"t": 1795971470.5185173, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "High damping: 4.0kHz"}, "removed": [], "recv_t": 1795971470.5185173, "via": "udp"}
+{"t": 1795971470.5737245, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Crossover: 500Hz"}, "removed": [], "recv_t": 1795971470.574783, "via": "udp"}
+{"t": 1795971470.6303227, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Mod Depth: 0%"}, "removed": [], "recv_t": 1795971470.6303227, "via": "udp"}
+{"t": 1795971470.7409933, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Room size: 50"}, "removed": [], "recv_t": 1795971470.7409933, "via": "udp"}
+{"t": 1795971470.9631605, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Predelay: 0ms"}, "removed": [], "recv_t": 1795971470.9641595, "via": "udp"}
+{"t": 1795971471.7971106, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Room size: 50"}, "removed": [], "recv_t": 1795971471.7981112, "via": "udp"}
+{"t": 1795971471.963016, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Diffusion: 100"}, "removed": [], "recv_t": 1795971471.9642005, "via": "udp"}
+{"t": 1795971472.0747762, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Mod Speed: 33%"}, "removed": [], "recv_t": 1795971472.075782, "via": "udp"}
+{"t": 1795971472.6848543, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971472.6858582, "via": "udp"}
+{"t": 1795971472.8514874, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Crossover: 500Hz"}, "removed": [], "recv_t": 1795971472.8529918, "via": "udp"}
+{"t": 1795971472.9065862, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "High damping: 4.0kHz"}, "removed": [], "recv_t": 1795971472.9082675, "via": "udp"}
+{"t": 1795971473.3515959, "src": "fl", "kind": "idle_rate", "per_s": 18.0, "recv_t": 1795971473.352601, "via": "udp"}
+{"t": 1795971473.5746086, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971473.5746086, "via": "udp"}
+{"t": 1795971473.6850512, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Stereo separation: Original"}, "removed": [], "recv_t": 1795971473.6865551, "via": "udp"}
+{"t": 1795971474.407625, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971474.408141, "via": "udp"}
+{"t": 1795971478.3653069, "src": "fl", "kind": "idle_rate", "per_s": 18.0, "recv_t": 1795971478.36631, "via": "udp"}
+{"t": 1795971479.5322993, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Wet level: 91%"}, "removed": [], "recv_t": 1795971479.5333042, "via": "udp"}
+{"t": 1795971479.7542322, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971479.7554939, "via": "udp"}
+{"t": 1795971479.8092265, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Early reflection level: 50%"}, "removed": [], "recv_t": 1795971479.8105376, "via": "udp"}
+{"t": 1795971480.6988885, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Stereo separation: Original"}, "removed": [], "recv_t": 1795971480.6998916, "via": "udp"}
+{"t": 1795971481.1437414, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971481.1452458, "via": "udp"}
+{"t": 1795971482.0890586, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Crossover: 500Hz"}, "removed": [], "recv_t": 1795971482.0890586, "via": "udp"}
+{"t": 1795971482.254849, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Bass multiplier: 100%"}, "removed": [], "recv_t": 1795971482.2558303, "via": "udp"}
+{"t": 1795971482.4762895, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Decay time: 1.5sec"}, "removed": [], "recv_t": 1795971482.4774404, "via": "udp"}
+{"t": 1795971482.5686631, "src": "mouse", "kind": "down", "button": "left", "x": 1884, "y": 442, "fl": true, "window": {"hwnd": "0x380968", "class": "TFruityLoopsMainForm", "title": "Project_4.flp - FL Studio 2025", "rect": [0, 0, 2560, 1392]}}
+{"t": 1795971482.8101084, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971482.811619, "via": "udp"}
+{"t": 1795971482.8101084, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Decay time: 1.1sec", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0503, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.7312, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971482.811619, "via": "udp"}
+{"t": 1795971482.865642, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971482.8671458, "via": "udp"}
+{"t": 1795971482.865642, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Decay time: 0.3sec", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0101, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.7312, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971482.8671458, "via": "udp"}
+{"t": 1795971482.9203022, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971482.9228137, "via": "udp"}
+{"t": 1795971482.9218087, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Decay time: 0.1sec", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.7312, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971482.9228137, "via": "udp"}
+{"t": 1795971483.255105, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971483.2566082, "via": "udp"}
+{"t": 1795971483.255105, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Decay time: 1.6sec", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.0754, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.7312, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971483.2566082, "via": "udp"}
+{"t": 1795971483.3108888, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971483.3108888, "via": "udp"}
+{"t": 1795971483.3108888, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Decay time: 2.6sec", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.1256, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.7312, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971483.3118892, "via": "udp"}
+{"t": 1795971483.366273, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971483.367246, "via": "udp"}
+{"t": 1795971483.3667424, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Decay time: 3.7sec", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.1809, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.7312, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971483.3677735, "via": "udp"}
+{"t": 1795971483.367246, "src": "fl", "kind": "idle_rate", "per_s": 18.0, "recv_t": 1795971483.3677735, "via": "udp"}
+{"t": 1795971483.4205854, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971483.4221096, "via": "udp"}
+{"t": 1795971483.4205854, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Decay time: 4.6sec", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.2261, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.7312, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971483.4221096, "via": "udp"}
+{"t": 1795971483.4762802, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971483.477295, "via": "udp"}
+{"t": 1795971483.477295, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Decay time: 5.5sec", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.2714, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.7312, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971483.4782948, "via": "udp"}
+{"t": 1795971483.5319145, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971483.5319145, "via": "udp"}
+{"t": 1795971483.5319145, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Decay time: 6.4sec", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.3166, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.7312, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971483.5334234, "via": "udp"}
+{"t": 1795971483.5871253, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971483.5886478, "via": "udp"}
+{"t": 1795971483.5881436, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Decay time: 7.2sec", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.3568, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.7312, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971483.5886478, "via": "udp"}
+{"t": 1795971483.6428733, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971483.644438, "via": "udp"}
+{"t": 1795971483.644438, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Decay time: 8.1sec", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.402, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.7312, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971483.6454446, "via": "udp"}
+{"t": 1795971483.6992555, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971483.7002563, "via": "udp"}
+{"t": 1795971483.6992555, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Decay time: 8.5sec", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.4221, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.7312, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971483.7002563, "via": "udp"}
+{"t": 1795971483.7536328, "src": "fl", "kind": "refresh", "flags": 4096, "names": ["HW_Dirty_ControlValues"], "recv_t": 1795971483.7551389, "via": "udp"}
+{"t": 1795971483.7551389, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "Decay time: 8.6sec", "reverb_params": {"Low cut": 0.0188, "High cut": 0.162, "Predelay": 0.0, "Room size": 0.4949, "Diffusion": 1.0, "Decay time": 0.4271, "High damping": 0.162, "Bass multiplier": 0.2857, "Crossover": 0.2405, "Stereo separation": 0.5, "Dry level": 0.8, "Early reflection level": 0.4, "Wet level": 0.7312, "Mod Speed": 0.334, "Mod Depth": 0.0}}, "removed": [], "recv_t": 1795971483.7551389, "via": "udp"}
+{"t": 1795971484.1444678, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Crossover: 500Hz"}, "removed": [], "recv_t": 1795971484.1444678, "via": "udp"}
+{"t": 1795971486.2552168, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971486.2562213, "via": "udp"}
+{"t": 1795971487.4768035, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Mod Speed: 33%"}, "removed": [], "recv_t": 1795971487.4768035, "via": "udp"}
+{"t": 1795971487.586716, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971487.5884387, "via": "udp"}
+{"t": 1795971488.4214432, "src": "fl", "kind": "idle_rate", "per_s": 18.0, "recv_t": 1795971488.4214432, "via": "udp"}
+{"t": 1795971489.2570498, "src": "key", "kind": "down", "key": "F9", "ctrl": false, "alt": false, "shift": false}
+{"t": 1795971489.3101974, "src": "fl", "kind": "refresh", "flags": 32, "names": ["HW_Dirty_FocusedWindow"], "recv_t": 1795971489.3117065, "via": "udp"}
+{"t": 1795971489.311204, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"focused": ["mixer"], "form": "Mixer - Insert 1", "focused_plugin": ""}, "removed": [], "recv_t": 1795971489.3117065, "via": "udp"}
+{"t": 1795971489.4312856, "src": "key", "kind": "down", "key": "F9", "ctrl": false, "alt": false, "shift": false}
+{"t": 1795971489.4338307, "src": "fl", "kind": "dirty_mixer_track", "index": -1, "recv_t": 1795971489.4348347, "via": "udp"}
+{"t": 1795971489.4338307, "src": "fl", "kind": "state", "cause": "dirty_mixer_track", "changed": {"focused": ["plugin", "plugin_effect"], "visible": ["channel_rack", "playlist", "browser"], "form": "Fruity Reeverb 2\ue5a0 (Insert 1)\ue5ff", "focused_plugin": "Fruity Reeverb 2"}, "removed": [], "recv_t": 1795971489.4348347, "via": "udp"}
+{"t": 1795971489.4363384, "src": "win", "kind": "hide", "fl": true, "hwnd": "0x60bd0", "class": "TFXForm", "title": "Mixer - Insert 1", "rect": [208, 82, 2560, 1392]}
+{"t": 1795971489.475881, "src": "fl", "kind": "refresh", "flags": 295, "names": ["HW_Dirty_Mixer_Sel", "HW_Dirty_Mixer_Display", "HW_Dirty_Mixer_Controls", "HW_Dirty_FocusedWindow", "HW_Dirty_LEDs"], "recv_t": 1795971489.4773889, "via": "udp"}
+{"t": 1795971489.4773889, "src": "fl", "kind": "state", "cause": "refresh", "changed": {"hint": "21:14:21"}, "removed": [], "recv_t": 1795971489.4773889, "via": "udp"}
+{"t": 1795971492.1474037, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "21:14:02"}, "removed": [], "recv_t": 1795971492.148407, "via": "udp"}
+{"t": 1795971492.1998055, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "19:16:11"}, "removed": [], "recv_t": 1795971492.2008333, "via": "udp"}
+{"t": 1795971492.2552183, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "17:07:16"}, "removed": [], "recv_t": 1795971492.2562222, "via": "udp"}
+{"t": 1795971492.3109417, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "13:02:14"}, "removed": [], "recv_t": 1795971492.3109417, "via": "udp"}
+{"t": 1795971492.365826, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "5:08:11"}, "removed": [], "recv_t": 1795971492.365826, "via": "udp"}
+{"t": 1795971492.420877, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Track 11"}, "removed": [], "recv_t": 1795971492.421878, "via": "udp"}
+{"t": 1795971492.4833484, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "Impulse files for Fruity Convolver plugin"}, "removed": [], "recv_t": 1795971492.4848533, "via": "udp"}
+{"t": 1795971493.456036, "src": "fl", "kind": "idle_rate", "per_s": 17.9, "recv_t": 1795971493.4570444, "via": "udp"}
+{"t": 1795971494.0137956, "src": "mouse", "kind": "down", "button": "left", "x": -723, "y": 904, "fl": false, "window": {"hwnd": "0x30796", "class": "", "title": "", "rect": [-1920, 0, 2560, 1440]}}
+{"t": 1795971494.016303, "src": "win", "kind": "foreground", "fl": false, "hwnd": "0x1b083c", "class": "", "title": "", "rect": [-1926, -6, -377, 823]}
+{"t": 1795971498.5033314, "src": "fl", "kind": "idle_rate", "per_s": 17.8, "recv_t": 1795971498.5033314, "via": "udp"}
+{"t": 1795971499.2559054, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": ""}, "removed": [], "recv_t": 1795971499.2559054, "via": "udp"}
+{"t": 1795971499.3092425, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "2:13:13"}, "removed": [], "recv_t": 1795971499.3110526, "via": "udp"}
+{"t": 1795971499.3664763, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "5:09:13"}, "removed": [], "recv_t": 1795971499.3664763, "via": "udp"}
+{"t": 1795971499.421599, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "8:06:14"}, "removed": [], "recv_t": 1795971499.421599, "via": "udp"}
+{"t": 1795971499.4841635, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "10:06:02"}, "removed": [], "recv_t": 1795971499.4852605, "via": "udp"}
+{"t": 1795971499.5391347, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "11:05:06"}, "removed": [], "recv_t": 1795971499.5401392, "via": "udp"}
+{"t": 1795971499.5956397, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "11:12:05"}, "removed": [], "recv_t": 1795971499.596158, "via": "udp"}
+{"t": 1795971499.6500793, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "11:15:03"}, "removed": [], "recv_t": 1795971499.6515825, "via": "udp"}
+{"t": 1795971499.7065282, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "12:09:00"}, "removed": [], "recv_t": 1795971499.7065282, "via": "udp"}
+{"t": 1795971499.7681024, "src": "fl", "kind": "state", "cause": "idle", "changed": {"hint": "13:01:19"}, "removed": [], "recv_t": 1795971499.7691092, "via": "udp"}
+{"t": 1795971499.908667, "src": "mouse", "kind": "down", "button": "left", "x": 1225, "y": 1439, "fl": false, "window": {"hwnd": "0x202c6", "class": "", "title": "", "rect": [0, 1392, 2560, 1440]}}
+{"t": 1795971499.9788303, "src": "win", "kind": "foreground", "fl": false, "hwnd": "0x72077c", "class": "", "title": "", "rect": [-8, -8, 2568, 1400]}
+{"t": 1795971501.2603664, "src": "mouse", "kind": "down", "button": "left", "x": 811, "y": 0, "fl": false, "window": {"hwnd": "0x72077c", "class": "", "title": "", "rect": [-8, -8, 2568, 1400]}}
+{"t": 1795971503.5451698, "src": "fl", "kind": "idle_rate", "per_s": 16.5, "recv_t": 1795971503.546991, "via": "udp"}
+{"t": 1795971508.5872297, "src": "fl", "kind": "idle_rate", "per_s": 17.1, "recv_t": 1795971508.5887485, "via": "udp"}
+{"t": 1795971513.601082, "src": "fl", "kind": "idle_rate", "per_s": 17.0, "recv_t": 1795971513.6031287, "via": "udp"}
+{"t": 1795971518.602166, "src": "fl", "kind": "idle_rate", "per_s": 16.6, "recv_t": 1795971518.6031713, "via": "udp"}

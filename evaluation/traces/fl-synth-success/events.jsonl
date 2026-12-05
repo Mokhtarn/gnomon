@@ -1,0 +1,1102 @@
+{"t": 18548.2132819, "kind": "adapter", "name": "win.windows", "status": "ok", "reason": ""}
+{"t": 18548.4419885, "kind": "adapter", "name": "office.excel", "status": "ok", "reason": ""}
+{"t": 18549.2049419, "kind": "adapter", "name": "uia", "status": "ok", "reason": ""}
+{"t": 18921.3141518, "kind": "adapter", "name": "win.windows", "status": "ok", "reason": ""}
+{"t": 18921.4425606, "kind": "adapter", "name": "fl.script", "status": "ok", "reason": ""}
+{"t": 18921.4462679, "kind": "adapter", "name": "fl.panels", "status": "ok", "reason": ""}
+{"t": 18921.446802, "kind": "adapter", "name": "fl.content", "status": "ok", "reason": ""}
+{"t": 19270.3662261, "kind": "request", "text": "continue with synth somhow", "asked": ""}
+{"t": 19270.3716564, "kind": "knowledge", "lines": 10, "ms": 5.0}
+{"t": 19270.3718047, "kind": "earlier", "text": "Earlier in this session, in this window (oldest first; the screenshot and facts now are the truth, since an earlier change may have been undone since):\n1. 19 s ago: 'i ant to create an intro to an eleveating song. it stars fading in and then bbom (Which part of the intro should we build first? Make the drums hit at the boom)' (finished)\n   steps the user did: Open Packs > Drums > SFX in Browser -> Drag Smigen Boom SFX onto the Channel Rack -> Click step 1 on Boom, Kick, Clap\n   facts it changed: channel.names [\"808 Kick\", \"808 Clap\", \"808 HiHat\", \"808 Snare\", \"FLEX Bas... -> [\"808 Kick\", \"808 Clap\", \"808 HiHat\", \"808 Snare\", \"FLEX Bas...; channel.routes {\"808 Kick\": 1, \"808 Clap\": 2, \"808 HiHat\": 3, \"808 Snare\": ... -> {\"808 Kick\": 1, \"808 Clap\": 2, \"808 HiHat\": 3, \"808 Snare\": ...; channel.selected 0 -> 1; channel.selected_name \"808 Kick\" -> \"808 Clap\"; channel.selected_track 1 -> 2; mixer.selected 0 -> 1; mixer.selected_name \"Master\" -> \"Insert 1\"; mixer.slots[9] \"Fruity Limiter\" -> null; mixer.slots_used 1 -> 0\n   afterwards: channel.selected_name = \"808 Clap\"; mixer.selected_name = \"Insert 1\"\n   asked in the question popup: 'where do i find smigen boom sfx' -> answered: \"It's in the Browser on the left, in Packs > Drums > SFX. Your Browser is currently showing the Instruments and FLEX folders, so scroll up in that list to...\""}
+{"t": 19271.5506174, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00"}, "removed": []}
+{"t": 19271.6062992, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Target mixer track"}, "removed": []}
+{"t": 19271.6616834, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19272.2939903, "kind": "first_step_shown", "plan": "plan6", "t_ms": 1912.5}
+{"t": 19272.2940406, "kind": "task_start", "recipe": "plan6"}
+{"t": 19272.2941544, "kind": "step", "step": "open_add", "index": 0, "reason": "start"}
+{"t": 19272.2942277, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 1, "away": false, "step": 0, "caption": "Click + at the Channel Rack's bottom", "why": "The + lists instrument plugins; picking one adds a new channel (a row for one instrument).", "ring": null, "region": null, "on_target": false, "message": null, "amber": false, "check": "local", "looking": "", "seq": 97}
+{"t": 19272.2954523, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 1, "away": false, "step": 0, "caption": "Click + at the Channel Rack's bottom", "why": "The + lists instrument plugins; picking one adds a new channel (a row for one instrument).", "ring": null, "region": [513, 296, 1087, 639], "on_target": false, "message": null, "amber": false, "check": "local", "looking": "", "seq": 98}
+{"t": 19272.2955236, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 1, "away": false, "step": 0, "caption": "Click + at the Channel Rack's bottom", "why": "The + lists instrument plugins; picking one adds a new channel (a row for one instrument).", "ring": null, "region": [513, 296, 1087, 639], "on_target": false, "message": null, "amber": false, "check": "local", "looking": "", "seq": 99}
+{"t": 19272.2996284, "kind": "timing", "step": "open_add", "reason": "start", "change_to_frame_ms": 5.4, "engine_to_frame_ms": 5.4}
+{"t": 19272.6378062, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 2, "away": false, "step": 0, "caption": "Click + at the Channel Rack's bottom", "why": "The + lists instrument plugins; picking one adds a new channel (a row for one instrument).", "ring": null, "region": [513, 296, 1087, 639], "on_target": false, "message": null, "amber": false, "check": "local", "looking": "", "seq": 100}
+{"t": 19272.6616474, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 2, "away": false, "step": 0, "caption": "Click + at the Channel Rack's bottom", "why": "The + lists instrument plugins; picking one adds a new channel (a row for one instrument).", "ring": null, "region": [513, 296, 1087, 639], "on_target": false, "message": null, "amber": false, "check": "local", "looking": "searching", "looking_for": "+", "looking_in": "the Channel Rack", "seq": 101}
+{"t": 19273.31025, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 3, "away": false, "step": 0, "caption": "Click + at the Channel Rack's bottom", "why": "The + lists instrument plugins; picking one adds a new channel (a row for one instrument).", "ring": null, "region": [513, 296, 1087, 639], "on_target": false, "message": null, "amber": false, "check": "local", "looking": "searching", "looking_for": "+", "looking_in": "the Channel Rack", "seq": 102}
+{"t": 19273.7672387, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 0, "caption": "Click + at the Channel Rack's bottom", "why": "The + lists instrument plugins; picking one adds a new channel (a row for one instrument).", "ring": null, "region": [513, 296, 1087, 639], "on_target": false, "message": null, "amber": false, "check": "local", "looking": "searching", "looking_for": "+", "looking_in": "the Channel Rack", "seq": 103}
+{"t": 19273.8459812, "kind": "vision", "label": "+", "current": true, "found": true, "sure": true, "ms": 1146.0, "cost": 0.000112, "wait_ms": 39, "error": null}
+{"t": 19273.8476262, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 0, "caption": "Click + at the Channel Rack's bottom", "why": "The + lists instrument plugins; picking one adds a new channel (a row for one instrument).", "ring": [666, 608, 682, 626], "region": [513, 296, 1087, 639], "on_target": false, "message": null, "amber": false, "check": "local", "looking": "", "seq": 104}
+{"t": 19273.8476977, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 0, "caption": "Click + at the Channel Rack's bottom", "why": "The + lists instrument plugins; picking one adds a new channel (a row for one instrument).", "ring": [666, 608, 682, 626], "region": [513, 296, 1087, 639], "on_target": false, "message": null, "amber": false, "check": "local", "looking": "", "seq": 105}
+{"t": 19274.0277488, "kind": "plan_done", "plan": "plan6", "error": null, "timings": {"first_event": 1606.3, "first_text": 1606.5, "header": 1607.5, "step1": 1912.5, "step2": 2256.2, "step3": 2928.3, "step4": 3385.5, "total": 3645.9, "speed": 1.0}, "cost": 0.06405, "answer": "plan", "json": {"kind": "plan", "question": "", "choices": [], "recipe": "", "title": "Add a synth for the fading-in intro", "params": [], "watch": [], "reads": [], "steps": [{"id": "open_add", "caption": "Click + at the Channel Rack's bottom", "why": "The + lists instrument plugins; picking one adds a new channel (a row for one instrument).", "target": {"label": "+", "role": "button", "within": "channel_rack", "hover": []}, "done_when": "menu.open == True", "hold": false, "needs": "", "mistakes": [], "look": false, "explore": false, "options": [], "track": ""}, {"id": "pick_flex", "caption": "Choose FLEX", "why": "FLEX is a free preset player with ready-made synth sounds.", "target": {"label": "FLEX", "role": "menu_item", "within": "menu", "hover": ["FLEX"]}, "done_when": "grows(channel.names)", "hold": false, "needs": "menu.open == True", "mistakes": [], "look": false, "explore": false, "options": [], "track": ""}, {"id": "pick_preset", "caption": "Try synth presets; keep one you like", "why": "A preset is a saved sound. Click the name at the top of FLEX, open Melodic Techno, and play keys to hear each. Soft, swelling sounds suit a fade-in.", "target": {"label": "", "role": "", "within": "", "hover": []}, "done_when": "", "hold": false, "needs": "", "mistakes": [], "look": false, "explore": true, "options": ["SYN Hasti", "SYN Mona", "SYN Sarina", "Synth Strings 1"], "track": "channel.selected_name"}, {"id": "write_notes", "caption": "Draw a long held chord", "why": "Press F7 for the Piano Roll. Left-click to stack 3 notes (e.g. A, C, E) at the start and drag their right ends to the bar before the boom.", "target": {"label": "", "role": "", "within": "piano_roll", "hover": []}, "done_when": "", "hold": false, "needs": "", "mistakes": [], "look": false, "explore": true, "options": [], "track": ""}], "goal_when": "", "mistakes": [], "recap": "Add instruments with the Channel Rack's +, pick a preset by ear, then write notes in the Piano Roll. A long held chord builds tension before the boom."}}
+{"t": 19274.0286932, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 0, "caption": "Click + at the Channel Rack's bottom", "why": "The + lists instrument plugins; picking one adds a new channel (a row for one instrument).", "ring": [666, 608, 682, 626], "region": [513, 296, 1087, 639], "on_target": false, "message": null, "amber": false, "check": "local", "looking": "", "seq": 106}
+{"t": 19274.9465315, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Add new channel"}, "removed": []}
+{"t": 19275.1235945, "kind": "change", "source": "fl.panels", "cause": "event:show", "changed": {"menu.open": true}, "removed": []}
+{"t": 19275.1238499, "kind": "step", "step": "pick_flex", "index": 1, "reason": "advance"}
+{"t": 19275.1239326, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 1, "caption": "Choose FLEX", "why": "FLEX is a free preset player with ready-made synth sounds.", "ring": null, "region": null, "on_target": false, "message": null, "amber": false, "check": "local", "looking": "", "seq": 107}
+{"t": 19275.1263043, "kind": "timing", "step": "pick_flex", "reason": "advance", "change_to_frame_ms": 2.7, "engine_to_frame_ms": 2.4, "action_to_frame_ms": 7.1, "action_to_change_ms": 4.4, "action": "mouse:left_down"}
+{"t": 19275.1271261, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 1, "caption": "Choose FLEX", "why": "FLEX is a free preset player with ready-made synth sounds.", "ring": null, "region": [664, 22, 1040, 1004], "on_target": false, "message": null, "amber": false, "check": "local", "looking": "", "seq": 108}
+{"t": 19275.1272092, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 1, "caption": "Choose FLEX", "why": "FLEX is a free preset player with ready-made synth sounds.", "ring": null, "region": [664, 22, 1040, 1004], "on_target": false, "message": null, "amber": false, "check": "local", "looking": "", "seq": 109}
+{"t": 19275.4918257, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 1, "caption": "Choose FLEX", "why": "FLEX is a free preset player with ready-made synth sounds.", "ring": null, "region": [664, 22, 1040, 1004], "on_target": false, "message": null, "amber": false, "check": "local", "looking": "searching", "looking_for": "FLEX", "looking_in": "the open menu", "seq": 110}
+{"t": 19276.3350065, "kind": "vision", "label": "FLEX", "current": true, "found": true, "sure": true, "ms": 793.0, "cost": 0.000135, "wait_ms": 50, "error": null}
+{"t": 19276.3370462, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 1, "caption": "Choose FLEX", "why": "FLEX is a free preset player with ready-made synth sounds.", "ring": [883, 109, 1039, 131], "region": [664, 22, 1040, 1004], "on_target": false, "message": null, "amber": false, "check": "local", "looking": "", "seq": 111}
+{"t": 19276.3371262, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 1, "caption": "Choose FLEX", "why": "FLEX is a free preset player with ready-made synth sounds.", "ring": [883, 109, 1039, 131], "region": [664, 22, 1040, 1004], "on_target": false, "message": null, "amber": false, "check": "local", "looking": "", "seq": 112}
+{"t": 19277.7107495, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 6, "channel.selected_name": "Sampler", "channel.selected_track": 0, "channel.names": ["808 Kick", "808 Clap", "808 HiHat", "808 Snare", "FLEX Bass", "Smigen Boom SFX", "Sampler"]}, "removed": []}
+{"t": 19277.7109555, "kind": "step", "step": "pick_preset", "index": 2, "reason": "advance"}
+{"t": 19277.7110922, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 2, "caption": "Try synth presets; keep one you like", "why": "A preset is a saved sound. Click the name at the top of FLEX, open Melodic Techno, and play keys to hear each. Soft, swelling sounds suit a fade-in.", "ring": null, "region": null, "on_target": false, "message": null, "amber": false, "check": "explore", "looking": "", "explore": true, "options": ["SYN Hasti (Melodic Techno)", "SYN Mona (Melodic Techno)", "SYN Sarina (Melodic Techno)", "Synth Strings 1"], "now": "Sampler", "hear": true, "hearing": false, "keep": "Use this one", "seq": 113}
+{"t": 19277.7166143, "kind": "timing", "step": "pick_preset", "reason": "advance", "change_to_frame_ms": 5.8, "engine_to_frame_ms": 5.6, "action_to_frame_ms": 11.2, "action_to_change_ms": 5.4, "action": "mouse:left_up"}
+{"t": 19278.0503284, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"view.focused": ["plugin", "plugin_generator"], "view.caption": "FLEX (Master)", "plugin.focused": "FLEX", "hover.label": "Opening: FLEX", "channel.selected_name": "FLEX", "channel.names": ["808 Kick", "808 Clap", "808 HiHat", "808 Snare", "FLEX Bass", "Smigen Boom SFX", "FLEX"], "channel.routes": {"808 Kick": 1, "808 Clap": 2, "808 HiHat": 3, "808 Snare": 4, "FLEX Bass": 5, "Sampler": 0, "Smigen Boom SFX": 0, "FLEX": 0}}, "removed": []}
+{"t": 19278.0505552, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 2, "caption": "Try synth presets; keep one you like", "why": "A preset is a saved sound. Click the name at the top of FLEX, open Melodic Techno, and play keys to hear each. Soft, swelling sounds suit a fade-in.", "ring": null, "region": null, "on_target": false, "message": null, "amber": false, "check": "explore", "looking": "", "explore": true, "options": ["SYN Hasti (Melodic Techno)", "SYN Mona (Melodic Techno)", "SYN Sarina (Melodic Techno)", "Synth Strings 1"], "now": "FLEX", "hear": true, "hearing": false, "keep": "Use this one", "seq": 114}
+{"t": 19278.0915101, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"hover.label": "Main swing: 0%"}, "removed": []}
+{"t": 19278.2024924, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:00"}, "removed": []}
+{"t": 19278.2588999, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:00"}, "removed": []}
+{"t": 19278.3698034, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19278.425335, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Previous preset"}, "removed": []}
+{"t": 19278.481277, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "70s Bounce"}, "removed": []}
+{"t": 19278.592046, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "7th Soul"}, "removed": []}
+{"t": 19278.8345016, "kind": "change", "source": "fl.panels", "cause": "event:hide", "changed": {"menu.open": false}, "removed": []}
+{"t": 19278.8697118, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "80s Theatre"}, "removed": []}
+{"t": 19279.091293, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Alumin Sun"}, "removed": []}
+{"t": 19279.2021208, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "AmbiClav"}, "removed": []}
+{"t": 19279.2575952, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Bite Me"}, "removed": []}
+{"t": 19279.3135659, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Black Sting"}, "removed": []}
+{"t": 19279.3687354, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Blue Cordian"}, "removed": []}
+{"t": 19279.4796865, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Capacitation"}, "removed": []}
+{"t": 19279.5354558, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "loading..."}, "removed": []}
+{"t": 19280.709035, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19280.876167, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Chariot Horn"}, "removed": []}
+{"t": 19283.8199937, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Olbaid Compendium"}, "removed": []}
+{"t": 19285.5611981, "kind": "hear", "step": "pick_preset", "value": "FLEX"}
+{"t": 19285.5621454, "kind": "preview", "ok": true, "delay": 0.0}
+{"t": 19285.5622203, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 2, "caption": "Try synth presets; keep one you like", "why": "A preset is a saved sound. Click the name at the top of FLEX, open Melodic Techno, and play keys to hear each. Soft, swelling sounds suit a fade-in.", "ring": null, "region": null, "on_target": false, "message": null, "amber": false, "check": "explore", "looking": "", "explore": true, "options": ["SYN Hasti (Melodic Techno)", "SYN Mona (Melodic Techno)", "SYN Sarina (Melodic Techno)", "Synth Strings 1"], "now": "FLEX", "hear": true, "hearing": true, "keep": "Use this one", "seq": 115}
+{"t": 19285.5979076, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Note on: E5 / velocity 96: "}, "removed": []}
+{"t": 19287.0979969, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Note off: E5 / velocity 0: "}, "removed": []}
+{"t": 19289.7087558, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Olbaid Compendium"}, "removed": []}
+{"t": 19289.7644758, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Classically Digital"}, "removed": []}
+{"t": 19289.8199918, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Chariot Horn"}, "removed": []}
+{"t": 19289.8754847, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Blue Cordian"}, "removed": []}
+{"t": 19289.9866017, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Black Sting"}, "removed": []}
+{"t": 19290.1533548, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Bite Me"}, "removed": []}
+{"t": 19290.3200162, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "AmbiClav"}, "removed": []}
+{"t": 19290.8461393, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"view.caption": "AmbiClav (Master)", "channel.selected_name": "AmbiClav", "channel.names": ["808 Kick", "808 Clap", "808 HiHat", "808 Snare", "FLEX Bass", "Smigen Boom SFX", "AmbiClav"], "channel.routes": {"808 Kick": 1, "808 Clap": 2, "808 HiHat": 3, "808 Snare": 4, "FLEX Bass": 5, "Sampler": 0, "Smigen Boom SFX": 0, "FLEX": 0, "AmbiClav": 0}}, "removed": []}
+{"t": 19290.8467409, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 2, "caption": "Try synth presets; keep one you like", "why": "A preset is a saved sound. Click the name at the top of FLEX, open Melodic Techno, and play keys to hear each. Soft, swelling sounds suit a fade-in.", "ring": null, "region": null, "on_target": false, "message": null, "amber": false, "check": "explore", "looking": "", "explore": true, "options": ["SYN Hasti (Melodic Techno)", "SYN Mona (Melodic Techno)", "SYN Sarina (Melodic Techno)", "Synth Strings 1"], "now": "AmbiClav", "hear": true, "hearing": true, "keep": "Use this one", "seq": 116}
+{"t": 19291.0007322, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Bite Me"}, "removed": []}
+{"t": 19291.1976486, "kind": "preview", "ok": true, "delay": 0.35}
+{"t": 19291.2229415, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Note on: E5 / velocity 96: "}, "removed": []}
+{"t": 19291.5559036, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Bite Me"}, "removed": []}
+{"t": 19292.762552, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"view.caption": "Bite Me (Master)", "channel.selected_name": "Bite Me", "channel.names": ["808 Kick", "808 Clap", "808 HiHat", "808 Snare", "FLEX Bass", "Smigen Boom SFX", "Bite Me"], "channel.routes": {"808 Kick": 1, "808 Clap": 2, "808 HiHat": 3, "808 Snare": 4, "FLEX Bass": 5, "Sampler": 0, "Smigen Boom SFX": 0, "FLEX": 0, "AmbiClav": 0, "Bite Me": 0}}, "removed": []}
+{"t": 19292.7630569, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 2, "caption": "Try synth presets; keep one you like", "why": "A preset is a saved sound. Click the name at the top of FLEX, open Melodic Techno, and play keys to hear each. Soft, swelling sounds suit a fade-in.", "ring": null, "region": null, "on_target": false, "message": null, "amber": false, "check": "explore", "looking": "", "explore": true, "options": ["SYN Hasti (Melodic Techno)", "SYN Mona (Melodic Techno)", "SYN Sarina (Melodic Techno)", "Synth Strings 1"], "now": "Bite Me", "hear": true, "hearing": true, "keep": "Use this one", "seq": 117}
+{"t": 19292.7992744, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Note off: E5 / velocity 0: "}, "removed": []}
+{"t": 19292.8546665, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Bite Me"}, "removed": []}
+{"t": 19292.9658161, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Black Sting"}, "removed": []}
+{"t": 19293.1132879, "kind": "preview", "ok": true, "delay": 0.35}
+{"t": 19293.1321634, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Note on: E5 / velocity 96: "}, "removed": []}
+{"t": 19294.1855457, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"view.caption": "Black Sting (Master)", "hover.label": "Black Sting", "channel.selected_name": "Black Sting", "channel.names": ["808 Kick", "808 Clap", "808 HiHat", "808 Snare", "FLEX Bass", "Smigen Boom SFX", "Black Sting"], "channel.routes": {"808 Kick": 1, "808 Clap": 2, "808 HiHat": 3, "808 Snare": 4, "FLEX Bass": 5, "Sampler": 0, "Smigen Boom SFX": 0, "FLEX": 0, "AmbiClav": 0, "Bite Me": 0, "Black Sting": 0}}, "removed": []}
+{"t": 19294.1861175, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 2, "caption": "Try synth presets; keep one you like", "why": "A preset is a saved sound. Click the name at the top of FLEX, open Melodic Techno, and play keys to hear each. Soft, swelling sounds suit a fade-in.", "ring": null, "region": null, "on_target": false, "message": null, "amber": false, "check": "explore", "looking": "", "explore": true, "options": ["SYN Hasti (Melodic Techno)", "SYN Mona (Melodic Techno)", "SYN Sarina (Melodic Techno)", "Synth Strings 1"], "now": "Black Sting", "hear": true, "hearing": true, "keep": "Use this one", "seq": 118}
+{"t": 19294.5363158, "kind": "preview", "ok": true, "delay": 0.35}
+{"t": 19294.5422881, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Note on: E5 / velocity 96: "}, "removed": []}
+{"t": 19294.6531754, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Black Sting"}, "removed": []}
+{"t": 19294.9865041, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Blue Cordian"}, "removed": []}
+{"t": 19295.9666258, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"view.caption": "Blue Cordian (Master)", "channel.selected_name": "Blue Cordian", "channel.names": ["808 Kick", "808 Clap", "808 HiHat", "808 Snare", "FLEX Bass", "Smigen Boom SFX", "Blue Cordian"], "channel.routes": {"808 Kick": 1, "808 Clap": 2, "808 HiHat": 3, "808 Snare": 4, "FLEX Bass": 5, "Sampler": 0, "Smigen Boom SFX": 0, "FLEX": 0, "AmbiClav": 0, "Bite Me": 0, "Black Sting": 0, "Blue Cordian": 0}}, "removed": []}
+{"t": 19295.9671586, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 2, "caption": "Try synth presets; keep one you like", "why": "A preset is a saved sound. Click the name at the top of FLEX, open Melodic Techno, and play keys to hear each. Soft, swelling sounds suit a fade-in.", "ring": null, "region": null, "on_target": false, "message": null, "amber": false, "check": "explore", "looking": "", "explore": true, "options": ["SYN Hasti (Melodic Techno)", "SYN Mona (Melodic Techno)", "SYN Sarina (Melodic Techno)", "Synth Strings 1"], "now": "Blue Cordian", "hear": true, "hearing": true, "keep": "Use this one", "seq": 119}
+{"t": 19296.0559422, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Note off: E5 / velocity 0: "}, "removed": []}
+{"t": 19296.1113379, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Blue Cordian"}, "removed": []}
+{"t": 19296.3173697, "kind": "preview", "ok": true, "delay": 0.35}
+{"t": 19296.3337052, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Note on: E5 / velocity 96: "}, "removed": []}
+{"t": 19296.6116949, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Black Sting"}, "removed": []}
+{"t": 19297.8339608, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Note off: E5 / velocity 0: "}, "removed": []}
+{"t": 19298.9891053, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"view.caption": "Black Sting (Master)", "hover.label": "Black Sting", "channel.selected_name": "Black Sting", "channel.names": ["808 Kick", "808 Clap", "808 HiHat", "808 Snare", "FLEX Bass", "Smigen Boom SFX", "Black Sting"]}, "removed": []}
+{"t": 19298.9896509, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 2, "caption": "Try synth presets; keep one you like", "why": "A preset is a saved sound. Click the name at the top of FLEX, open Melodic Techno, and play keys to hear each. Soft, swelling sounds suit a fade-in.", "ring": null, "region": null, "on_target": false, "message": null, "amber": false, "check": "explore", "looking": "", "explore": true, "options": ["SYN Hasti (Melodic Techno)", "SYN Mona (Melodic Techno)", "SYN Sarina (Melodic Techno)", "Synth Strings 1"], "now": "Black Sting", "hear": true, "hearing": true, "keep": "Use this one", "seq": 120}
+{"t": 19299.3401586, "kind": "preview", "ok": true, "delay": 0.35}
+{"t": 19299.3958509, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Note on: E5 / velocity 96: "}, "removed": []}
+{"t": 19300.2296945, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Black Sting"}, "removed": []}
+{"t": 19300.3968811, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Bite Me"}, "removed": []}
+{"t": 19300.8405332, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Black Sting"}, "removed": []}
+{"t": 19300.8958572, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Note off: E5 / velocity 0: "}, "removed": []}
+{"t": 19300.9514209, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Blue Cordian"}, "removed": []}
+{"t": 19301.0074456, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Capacitation"}, "removed": []}
+{"t": 19301.1738232, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Chariot Horn"}, "removed": []}
+{"t": 19301.3961559, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Classically Digital"}, "removed": []}
+{"t": 19301.5071965, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Cruncher"}, "removed": []}
+{"t": 19301.5627341, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Digital Rust"}, "removed": []}
+{"t": 19301.6183367, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Enlightenment"}, "removed": []}
+{"t": 19301.8407065, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Fairy Sparkle"}, "removed": []}
+{"t": 19301.896322, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Forward March"}, "removed": []}
+{"t": 19301.9516229, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Fractal Tail"}, "removed": []}
+{"t": 19302.0075759, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Gated Breath"}, "removed": []}
+{"t": 19302.0628653, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Gentle Force"}, "removed": []}
+{"t": 19302.5072133, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Haunting Hour"}, "removed": []}
+{"t": 19302.5626775, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Homecoming"}, "removed": []}
+{"t": 19302.6181873, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Laser Harp"}, "removed": []}
+{"t": 19302.6741529, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Life Droplet"}, "removed": []}
+{"t": 19302.7295436, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Metal Butterfly"}, "removed": []}
+{"t": 19302.896277, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Muted Statement"}, "removed": []}
+{"t": 19302.9519404, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Mysterious Bubbles"}, "removed": []}
+{"t": 19303.2291812, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Nasal Charge"}, "removed": []}
+{"t": 19303.2852258, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Organic Chip"}, "removed": []}
+{"t": 19303.3408833, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Phoenix"}, "removed": []}
+{"t": 19303.3960637, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Predatorium"}, "removed": []}
+{"t": 19303.618125, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Phasic Anomoly"}, "removed": []}
+{"t": 19303.6735418, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Mysterious Bubbles"}, "removed": []}
+{"t": 19303.729262, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19303.8407796, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Transport panel"}, "removed": []}
+{"t": 19303.8960396, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19304.2292402, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Mute / solo"}, "removed": []}
+{"t": 19304.2847678, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19305.3676141, "kind": "card_pin", "at": [0, 140]}
+{"t": 19305.6189529, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Channel panning: Centered"}, "removed": []}
+{"t": 19305.6737939, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Black Sting"}, "removed": []}
+{"t": 19305.7294523, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19306.5803964, "kind": "card_pin", "at": [119, 157]}
+{"t": 19306.7300991, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Channel volume: 78%  -5.2dB  0.55"}, "removed": []}
+{"t": 19306.7849512, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:00"}, "removed": []}
+{"t": 19306.8404245, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Black Sting"}, "removed": []}
+{"t": 19307.2406476, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_mixer_track", "changed": {"mixer.selected": 0, "mixer.selected_name": "Master", "mixer.slots": [null, null, null, null, null, null, null, null, null, "Fruity Limiter"], "mixer.slots_used": 1}, "removed": []}
+{"t": 19308.3957593, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19309.9802067, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Previous preset"}, "removed": []}
+{"t": 19310.0357469, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19311.0360232, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Online content & events"}, "removed": []}
+{"t": 19311.091448, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19311.2579122, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Visualiser"}, "removed": []}
+{"t": 19311.3689151, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Organic Chip"}, "removed": []}
+{"t": 19311.4243836, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Phasic Anomoly"}, "removed": []}
+{"t": 19311.4801587, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Praise"}, "removed": []}
+{"t": 19311.5356395, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19312.2578124, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Master filter: On"}, "removed": []}
+{"t": 19312.4245344, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19312.4800509, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Quantum Dust"}, "removed": []}
+{"t": 19312.5356085, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Purple Lullaby"}, "removed": []}
+{"t": 19312.7577627, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Quantum Dust"}, "removed": []}
+{"t": 19312.8136299, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Spinnarette"}, "removed": []}
+{"t": 19312.8690608, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SquidgeChip"}, "removed": []}
+{"t": 19312.9249064, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Still Night"}, "removed": []}
+{"t": 19312.9801018, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Strange Thong"}, "removed": []}
+{"t": 19313.5915586, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "String Theory"}, "removed": []}
+{"t": 19313.8136605, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Subspace Transmission"}, "removed": []}
+{"t": 19314.0911783, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "String Theory"}, "removed": []}
+{"t": 19314.2578559, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Strange Thong"}, "removed": []}
+{"t": 19314.4244023, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Static Hornflight"}, "removed": []}
+{"t": 19314.4801278, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SquidgeChip"}, "removed": []}
+{"t": 19314.535388, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Olbaid Compendium"}, "removed": []}
+{"t": 19314.8688414, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Mobile Tuned 808 Bass"}, "removed": []}
+{"t": 19314.980062, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Mobile Synth Pluck"}, "removed": []}
+{"t": 19315.0357233, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Melodic Techno"}, "removed": []}
+{"t": 19315.5148333, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Mobile Synth Pluck"}, "removed": []}
+{"t": 19315.6259398, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "BAS Feddra"}, "removed": []}
+{"t": 19315.7369019, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "BAS Jagopin"}, "removed": []}
+{"t": 19315.8480341, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "BAS Lidga"}, "removed": []}
+{"t": 19315.9035584, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "BAS Lottunma"}, "removed": []}
+{"t": 19316.0147055, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "BAS Odjus"}, "removed": []}
+{"t": 19316.0701266, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "BAS Orland Tas"}, "removed": []}
+{"t": 19316.1256924, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "BAS Pilobass"}, "removed": []}
+{"t": 19316.2370006, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "BAS Povenus"}, "removed": []}
+{"t": 19316.2924485, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "BAS Titgoa"}, "removed": []}
+{"t": 19316.7372639, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "BAS Ueiuor"}, "removed": []}
+{"t": 19316.7925582, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "BEL JayV"}, "removed": []}
+{"t": 19316.8481631, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "KEY Hadida"}, "removed": []}
+{"t": 19316.9039407, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "KEY Naron Jado"}, "removed": []}
+{"t": 19316.9592718, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "KEY Orios"}, "removed": []}
+{"t": 19317.1259921, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Arnika"}, "removed": []}
+{"t": 19317.1814939, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Helia"}, "removed": []}
+{"t": 19317.2370644, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Mahsa"}, "removed": []}
+{"t": 19317.2925806, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Mamsi"}, "removed": []}
+{"t": 19317.4592087, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Marmaris"}, "removed": []}
+{"t": 19317.5150021, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Mehri"}, "removed": []}
+{"t": 19317.5703974, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Shiraz"}, "removed": []}
+{"t": 19317.6260792, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Vut feda"}, "removed": []}
+{"t": 19317.6815779, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Yulanra Raw"}, "removed": []}
+{"t": 19317.7370364, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "PAD Ala Talis"}, "removed": []}
+{"t": 19317.8481829, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "PAD Armita"}, "removed": []}
+{"t": 19317.9038741, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "PAD Hadis"}, "removed": []}
+{"t": 19317.959129, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "PLK Adineh"}, "removed": []}
+{"t": 19318.0147687, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "PLK Aylar"}, "removed": []}
+{"t": 19318.0703955, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "PLK Bahar"}, "removed": []}
+{"t": 19318.2368213, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "PLK Diaco"}, "removed": []}
+{"t": 19318.2922965, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "PLK Maskkaf"}, "removed": []}
+{"t": 19318.347989, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "PLK Sadaf"}, "removed": []}
+{"t": 19318.4038997, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "PLK Sari Tale"}, "removed": []}
+{"t": 19318.6817883, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "PLK Werrtnal"}, "removed": []}
+{"t": 19318.7368087, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SEQ Loderz"}, "removed": []}
+{"t": 19318.7925658, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SEQ Spacrof"}, "removed": []}
+{"t": 19318.8479835, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SFX Crasha"}, "removed": []}
+{"t": 19319.0706635, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SFX Negin"}, "removed": []}
+{"t": 19319.126018, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Hasti"}, "removed": []}
+{"t": 19319.1812351, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Matin"}, "removed": []}
+{"t": 19319.7925487, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Mona"}, "removed": []}
+{"t": 19320.29268, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Matin"}, "removed": []}
+{"t": 19320.4035115, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Hasti"}, "removed": []}
+{"t": 19320.8722081, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"view.caption": "SYN Hasti (Master)", "channel.selected_name": "SYN Hasti", "channel.names": ["808 Kick", "808 Clap", "808 HiHat", "808 Snare", "FLEX Bass", "Smigen Boom SFX", "SYN Hasti"], "channel.routes": {"808 Kick": 1, "808 Clap": 2, "808 HiHat": 3, "808 Snare": 4, "FLEX Bass": 5, "Sampler": 0, "Smigen Boom SFX": 0, "FLEX": 0, "AmbiClav": 0, "Bite Me": 0, "Black Sting": 0, "Blue Cordian": 0, "SYN Hasti": 0}}, "removed": []}
+{"t": 19320.8726584, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 2, "caption": "Try synth presets; keep one you like", "why": "A preset is a saved sound. Click the name at the top of FLEX, open Melodic Techno, and play keys to hear each. Soft, swelling sounds suit a fade-in.", "ring": null, "region": null, "on_target": false, "message": null, "amber": false, "check": "explore", "looking": "", "explore": true, "options": ["SYN Hasti (Melodic Techno)", "SYN Mona (Melodic Techno)", "SYN Sarina (Melodic Techno)", "Synth Strings 1"], "now": "SYN Hasti", "hear": true, "hearing": true, "keep": "Use this one", "seq": 121}
+{"t": 19321.2233724, "kind": "preview", "ok": true, "delay": 0.35}
+{"t": 19321.2509897, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Note on: E5 / velocity 96: "}, "removed": []}
+{"t": 19321.4175316, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Hasti"}, "removed": []}
+{"t": 19322.7515818, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Note off: E5 / velocity 0: "}, "removed": []}
+{"t": 19323.1951035, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Hasti"}, "removed": []}
+{"t": 19324.1396636, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SFX Vostanca"}, "removed": []}
+{"t": 19324.1952048, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SFX Noise Case"}, "removed": []}
+{"t": 19324.2508644, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SFX Negin"}, "removed": []}
+{"t": 19324.917396, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SFX Crasha"}, "removed": []}
+{"t": 19325.1395152, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SFX Alkas Lutus"}, "removed": []}
+{"t": 19325.4171905, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SFX Crasha"}, "removed": []}
+{"t": 19325.5286046, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SFX Negin"}, "removed": []}
+{"t": 19325.5838371, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SFX Noise Case"}, "removed": []}
+{"t": 19325.6394069, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SFX Vostanca"}, "removed": []}
+{"t": 19325.7508472, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Hasti"}, "removed": []}
+{"t": 19325.9171762, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Matin"}, "removed": []}
+{"t": 19325.9730554, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Mona"}, "removed": []}
+{"t": 19326.5776913, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"view.caption": "SYN Mona (Master)", "channel.selected_name": "SYN Mona", "channel.names": ["808 Kick", "808 Clap", "808 HiHat", "808 Snare", "FLEX Bass", "Smigen Boom SFX", "SYN Mona"], "channel.routes": {"808 Kick": 1, "808 Clap": 2, "808 HiHat": 3, "808 Snare": 4, "FLEX Bass": 5, "Sampler": 0, "Smigen Boom SFX": 0, "FLEX": 0, "AmbiClav": 0, "Bite Me": 0, "Black Sting": 0, "Blue Cordian": 0, "SYN Hasti": 0, "SYN Mona": 0}}, "removed": []}
+{"t": 19326.5783372, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 2, "caption": "Try synth presets; keep one you like", "why": "A preset is a saved sound. Click the name at the top of FLEX, open Melodic Techno, and play keys to hear each. Soft, swelling sounds suit a fade-in.", "ring": null, "region": null, "on_target": false, "message": null, "amber": false, "check": "explore", "looking": "", "explore": true, "options": ["SYN Hasti (Melodic Techno)", "SYN Mona (Melodic Techno)", "SYN Sarina (Melodic Techno)", "Synth Strings 1"], "now": "SYN Mona", "hear": true, "hearing": true, "keep": "Use this one", "seq": 122}
+{"t": 19326.9297848, "kind": "preview", "ok": true, "delay": 0.35}
+{"t": 19326.9313139, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Note on: E5 / velocity 96: "}, "removed": []}
+{"t": 19328.4310721, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Note off: E5 / velocity 0: "}, "removed": []}
+{"t": 19330.6532928, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Mona"}, "removed": []}
+{"t": 19330.8758537, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Polanda"}, "removed": []}
+{"t": 19331.1535967, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Radmehr"}, "removed": []}
+{"t": 19331.4313434, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Sarina"}, "removed": []}
+{"t": 19332.155921, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"view.caption": "SYN Sarina (Master)", "channel.selected_name": "SYN Sarina", "channel.names": ["808 Kick", "808 Clap", "808 HiHat", "808 Snare", "FLEX Bass", "Smigen Boom SFX", "SYN Sarina"], "channel.routes": {"808 Kick": 1, "808 Clap": 2, "808 HiHat": 3, "808 Snare": 4, "FLEX Bass": 5, "Sampler": 0, "Smigen Boom SFX": 0, "FLEX": 0, "AmbiClav": 0, "Bite Me": 0, "Black Sting": 0, "Blue Cordian": 0, "SYN Hasti": 0, "SYN Mona": 0, "SYN Sarina": 0}}, "removed": []}
+{"t": 19332.1564492, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 2, "caption": "Try synth presets; keep one you like", "why": "A preset is a saved sound. Click the name at the top of FLEX, open Melodic Techno, and play keys to hear each. Soft, swelling sounds suit a fade-in.", "ring": null, "region": null, "on_target": false, "message": null, "amber": false, "check": "explore", "looking": "", "explore": true, "options": ["SYN Hasti (Melodic Techno)", "SYN Mona (Melodic Techno)", "SYN Sarina (Melodic Techno)", "Synth Strings 1"], "now": "SYN Sarina", "hear": true, "hearing": true, "keep": "Use this one", "seq": 123}
+{"t": 19332.5071049, "kind": "preview", "ok": true, "delay": 0.35}
+{"t": 19332.5144899, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Note on: E5 / velocity 96: "}, "removed": []}
+{"t": 19333.4587969, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Sarina"}, "removed": []}
+{"t": 19334.0142913, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Note off: E5 / velocity 0: "}, "removed": []}
+{"t": 19334.8477554, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Sarina"}, "removed": []}
+{"t": 19336.2923963, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Radmehr"}, "removed": []}
+{"t": 19336.3475805, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Polanda"}, "removed": []}
+{"t": 19336.4031484, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Mona"}, "removed": []}
+{"t": 19336.4586128, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Hasti"}, "removed": []}
+{"t": 19336.5141143, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SFX Negin"}, "removed": []}
+{"t": 19336.5697213, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SEQ Vandak"}, "removed": []}
+{"t": 19336.6253793, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Olbaid Compendium"}, "removed": []}
+{"t": 19336.6811315, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Mobile Tuned 808 Bass"}, "removed": []}
+{"t": 19336.7364831, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Mobile Synth Pluck"}, "removed": []}
+{"t": 19338.4031675, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Mobile Tuned 808 Bass"}, "removed": []}
+{"t": 19338.4585994, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Olbaid Compendium"}, "removed": []}
+{"t": 19338.5141851, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SEQ Spacrof"}, "removed": []}
+{"t": 19338.5696388, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SFX Crasha"}, "removed": []}
+{"t": 19338.6252715, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SFX Negin"}, "removed": []}
+{"t": 19338.6810985, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SFX Noise Case"}, "removed": []}
+{"t": 19338.7923976, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SFX Vostanca"}, "removed": []}
+{"t": 19338.9587462, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Hasti"}, "removed": []}
+{"t": 19339.0697306, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Matin"}, "removed": []}
+{"t": 19339.1813926, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Mona"}, "removed": []}
+{"t": 19339.2919105, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Polanda"}, "removed": []}
+{"t": 19339.4589185, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Radmehr"}, "removed": []}
+{"t": 19339.9034408, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Polanda"}, "removed": []}
+{"t": 19339.9586735, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Mona"}, "removed": []}
+{"t": 19340.0141294, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Hasti"}, "removed": []}
+{"t": 19340.0695777, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SFX Crasha"}, "removed": []}
+{"t": 19340.1253516, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Olbaid Compendium"}, "removed": []}
+{"t": 19340.2365151, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Mobile Tuned 808 Bass"}, "removed": []}
+{"t": 19340.2921653, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Mobile Synth Pluck"}, "removed": []}
+{"t": 19340.3476736, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Melodic Techno"}, "removed": []}
+{"t": 19340.4585848, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "General Midi Library"}, "removed": []}
+{"t": 19341.3404315, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Melodic Techno"}, "removed": []}
+{"t": 19341.3963188, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Mobile Synth Pluck"}, "removed": []}
+{"t": 19341.451467, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Olbaid Compendium"}, "removed": []}
+{"t": 19341.5069975, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Ocarina"}, "removed": []}
+{"t": 19341.56259, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Orchestra"}, "removed": []}
+{"t": 19341.7851827, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Orchestra Hit 2"}, "removed": []}
+{"t": 19341.8408532, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Organ 3"}, "removed": []}
+{"t": 19341.8963145, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Piano Bright"}, "removed": []}
+{"t": 19341.9521859, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Piccolo"}, "removed": []}
+{"t": 19342.0072958, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Polysynth"}, "removed": []}
+{"t": 19342.1182841, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Recorder"}, "removed": []}
+{"t": 19342.1738366, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Reed Organ"}, "removed": []}
+{"t": 19342.2293256, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Rev Cymbal"}, "removed": []}
+{"t": 19342.395998, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Saw"}, "removed": []}
+{"t": 19342.4527756, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Sforzsando"}, "removed": []}
+{"t": 19342.507106, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Siren"}, "removed": []}
+{"t": 19342.5626423, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Slap Bass 1"}, "removed": []}
+{"t": 19342.9518936, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Sine Wave"}, "removed": []}
+{"t": 19343.0070302, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SFX Kit"}, "removed": []}
+{"t": 19343.0629424, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Sci-Fi"}, "removed": []}
+{"t": 19343.1185792, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Sax 3"}, "removed": []}
+{"t": 19343.8407283, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Sci-Fi"}, "removed": []}
+{"t": 19343.9514549, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Seashore"}, "removed": []}
+{"t": 19344.1737387, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Sforzsando"}, "removed": []}
+{"t": 19344.2292859, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SFX Kit"}, "removed": []}
+{"t": 19344.2849964, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Shakuhachi"}, "removed": []}
+{"t": 19344.5625348, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SFX Kit"}, "removed": []}
+{"t": 19345.5073901, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Shakuhachi"}, "removed": []}
+{"t": 19345.8405946, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Shamisen"}, "removed": []}
+{"t": 19346.2292429, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Sine Wave"}, "removed": []}
+{"t": 19346.2848523, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Slap Bass 1"}, "removed": []}
+{"t": 19346.3405598, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Solo Vox"}, "removed": []}
+{"t": 19346.4517029, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Soprano Sax"}, "removed": []}
+{"t": 19346.8960941, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Square"}, "removed": []}
+{"t": 19346.9516187, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Steel Drums"}, "removed": []}
+{"t": 19347.0071177, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Strings 2"}, "removed": []}
+{"t": 19347.1180597, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Sweep Pad"}, "removed": []}
+{"t": 19347.396159, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Syn Mallet"}, "removed": []}
+{"t": 19347.4516174, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Synth Bass 3"}, "removed": []}
+{"t": 19347.5075452, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Synth Brass 1"}, "removed": []}
+{"t": 19348.0070244, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Synth Drum"}, "removed": []}
+{"t": 19348.0625293, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Synth Strings 1"}, "removed": []}
+{"t": 19348.1181745, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Synth Strings 2"}, "removed": []}
+{"t": 19348.4517076, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Synth Strings 1"}, "removed": []}
+{"t": 19349.2828712, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"view.caption": "Synth Strings 1 (Master)", "channel.selected_name": "Synth Strings 1", "channel.names": ["808 Kick", "808 Clap", "808 HiHat", "808 Snare", "FLEX Bass", "Smigen Boom SFX", "Synth Strings 1"], "channel.routes": {"808 Kick": 1, "808 Clap": 2, "808 HiHat": 3, "808 Snare": 4, "FLEX Bass": 5, "Sampler": 0, "Smigen Boom SFX": 0, "FLEX": 0, "AmbiClav": 0, "Bite Me": 0, "Black Sting": 0, "Blue Cordian": 0, "SYN Hasti": 0, "SYN Mona": 0, "SYN Sarina": 0, "Synth Strings 1": 0}}, "removed": []}
+{"t": 19349.2834008, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 2, "caption": "Try synth presets; keep one you like", "why": "A preset is a saved sound. Click the name at the top of FLEX, open Melodic Techno, and play keys to hear each. Soft, swelling sounds suit a fade-in.", "ring": null, "region": null, "on_target": false, "message": null, "amber": false, "check": "explore", "looking": "", "explore": true, "options": ["SYN Hasti (Melodic Techno)", "SYN Mona (Melodic Techno)", "SYN Sarina (Melodic Techno)", "Synth Strings 1"], "now": "Synth Strings 1", "hear": true, "hearing": true, "keep": "Use this one", "seq": 124}
+{"t": 19349.6340448, "kind": "preview", "ok": true, "delay": 0.35}
+{"t": 19349.6457844, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Note on: E5 / velocity 96: "}, "removed": []}
+{"t": 19351.0905551, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Synth Strings 1"}, "removed": []}
+{"t": 19351.1460513, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Note off: E5 / velocity 0: "}, "removed": []}
+{"t": 19351.8681461, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Synth Strings 1"}, "removed": []}
+{"t": 19351.9792793, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Synth Drum"}, "removed": []}
+{"t": 19352.5907508, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Synth Brass 2"}, "removed": []}
+{"t": 19352.6459149, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Synth Brass 1"}, "removed": []}
+{"t": 19352.7016046, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Synth Bass 2"}, "removed": []}
+{"t": 19352.7569113, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Olbaid Compendium"}, "removed": []}
+{"t": 19352.9791563, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Mobile Synth Pluck"}, "removed": []}
+{"t": 19353.1457898, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Melodic Techno"}, "removed": []}
+{"t": 19353.7153689, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Mobile Synth Pluck"}, "removed": []}
+{"t": 19353.7709347, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Mobile Tuned 808 Bass"}, "removed": []}
+{"t": 19353.8265861, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "BAS Lottunma"}, "removed": []}
+{"t": 19353.8817886, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "BAS Peartoa"}, "removed": []}
+{"t": 19353.9930063, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "BAS Pilobass"}, "removed": []}
+{"t": 19354.0486588, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "BAS Povenus"}, "removed": []}
+{"t": 19354.1596049, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "BAS Titgoa"}, "removed": []}
+{"t": 19354.2152245, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "BAS Ubotal"}, "removed": []}
+{"t": 19354.2709899, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "BAS Umuap"}, "removed": []}
+{"t": 19354.326592, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "BAS Vincai"}, "removed": []}
+{"t": 19354.3819984, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "BEL Goorino"}, "removed": []}
+{"t": 19354.4376983, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "BEL JayV"}, "removed": []}
+{"t": 19354.715459, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "BEL Leez Banla"}, "removed": []}
+{"t": 19354.7708658, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "KEY Afsoon"}, "removed": []}
+{"t": 19354.8268361, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "KEY Hadida"}, "removed": []}
+{"t": 19354.8822295, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "KEY Naron Jado"}, "removed": []}
+{"t": 19354.9376814, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "KEY Orios"}, "removed": []}
+{"t": 19355.3263327, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "KEY Tody Barba"}, "removed": []}
+{"t": 19355.5485423, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Arash"}, "removed": []}
+{"t": 19355.6040203, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Arnika"}, "removed": []}
+{"t": 19355.6599039, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Ferdos"}, "removed": []}
+{"t": 19355.7153454, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Finder Ciara"}, "removed": []}
+{"t": 19355.8822088, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Hannaneh"}, "removed": []}
+{"t": 19355.9374771, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Helia"}, "removed": []}
+{"t": 19356.0485262, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Ilam"}, "removed": []}
+{"t": 19356.1040661, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Khodanour"}, "removed": []}
+{"t": 19356.1598768, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Kumar"}, "removed": []}
+{"t": 19356.2150777, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Mamsi"}, "removed": []}
+{"t": 19356.2708294, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Mehran"}, "removed": []}
+{"t": 19356.3263507, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Mehri"}, "removed": []}
+{"t": 19356.3818552, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Nanda Rous"}, "removed": []}
+{"t": 19356.4927557, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Nanra"}, "removed": []}
+{"t": 19356.5484964, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "LED Shiraz"}, "removed": []}
+{"t": 19356.6042155, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "PAD Asra"}, "removed": []}
+{"t": 19356.6597873, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "PAD Maedeh"}, "removed": []}
+{"t": 19356.7153828, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "PAD Nika"}, "removed": []}
+{"t": 19356.881901, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "PAD SQDark"}, "removed": []}
+{"t": 19356.937288, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "PLK Gamnosa"}, "removed": []}
+{"t": 19356.9928521, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "PLK Narges"}, "removed": []}
+{"t": 19357.0484315, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "PLK Parastoo"}, "removed": []}
+{"t": 19357.159799, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "PLK Sadaf"}, "removed": []}
+{"t": 19357.2709971, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "PLK Xuliphy"}, "removed": []}
+{"t": 19357.326177, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SEQ Norka"}, "removed": []}
+{"t": 19357.3818942, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SEQ Spacrof"}, "removed": []}
+{"t": 19357.43749, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SEQ Vandak"}, "removed": []}
+{"t": 19357.659719, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SFX Vostanca"}, "removed": []}
+{"t": 19357.715227, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Matin"}, "removed": []}
+{"t": 19357.7707445, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Mona"}, "removed": []}
+{"t": 19358.62782, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"view.caption": "SYN Mona (Master)", "channel.selected_name": "SYN Mona", "channel.names": ["808 Kick", "808 Clap", "808 HiHat", "808 Snare", "FLEX Bass", "Smigen Boom SFX", "SYN Mona"]}, "removed": []}
+{"t": 19358.6283613, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 2, "caption": "Try synth presets; keep one you like", "why": "A preset is a saved sound. Click the name at the top of FLEX, open Melodic Techno, and play keys to hear each. Soft, swelling sounds suit a fade-in.", "ring": null, "region": null, "on_target": false, "message": null, "amber": false, "check": "explore", "looking": "", "explore": true, "options": ["SYN Hasti (Melodic Techno)", "SYN Mona (Melodic Techno)", "SYN Sarina (Melodic Techno)", "Synth Strings 1"], "now": "SYN Mona", "hear": true, "hearing": true, "keep": "Use this one", "seq": 125}
+{"t": 19358.9792274, "kind": "preview", "ok": true, "delay": 0.35}
+{"t": 19358.9930329, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Note on: E5 / velocity 96: "}, "removed": []}
+{"t": 19359.8819638, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Mona"}, "removed": []}
+{"t": 19359.9371187, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "SYN Matin"}, "removed": []}
+{"t": 19359.9927559, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Olbaid Compendium"}, "removed": []}
+{"t": 19360.1039728, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19360.4931801, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Note off: E5 / velocity 0: "}, "removed": []}
+{"t": 19361.2813318, "kind": "chosen", "step": "pick_preset", "index": 2, "value": "SYN Mona"}
+{"t": 19361.2814216, "kind": "step", "step": "write_notes", "index": 3, "reason": "chosen"}
+{"t": 19361.2815605, "kind": "view", "mode": "step", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "step": 3, "caption": "Draw a long held chord", "why": "Press F7 for the Piano Roll. Left-click to stack 3 notes (e.g. A, C, E) at the start and drag their right ends to the bar before the boom.", "ring": null, "region": null, "on_target": false, "message": null, "amber": false, "check": "explore", "looking": "", "explore": true, "options": [], "now": "", "hear": false, "hearing": false, "keep": "Done", "seq": 126}
+{"t": 19361.2858235, "kind": "timing", "step": "write_notes", "reason": "chosen", "change_to_frame_ms": 4.4, "engine_to_frame_ms": 4.3, "action_to_frame_ms": 2741.6, "action_to_change_ms": 2737.2, "action": "mouse:left_up"}
+{"t": 19362.2704848, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Olbaid Compendium"}, "removed": []}
+{"t": 19362.9371473, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19367.8954522, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"view.focused": ["piano_roll"], "view.visible": ["channel_rack", "piano_roll", "browser"], "view.caption": "Piano roll -", "plugin.focused": null, "hover.label": "Zoom level 1"}, "removed": []}
+{"t": 19368.8470568, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19376.1334912, "kind": "card_pin", "at": [39, 156]}
+{"t": 19390.0686138, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:08"}, "removed": []}
+{"t": 19390.1241278, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:18"}, "removed": []}
+{"t": 19390.1794484, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:01"}, "removed": []}
+{"t": 19390.2354975, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:09"}, "removed": []}
+{"t": 19390.3464257, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:11"}, "removed": []}
+{"t": 19390.4020621, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00 for 0:02:00"}, "removed": []}
+{"t": 19390.4575229, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00 for 0:02:00"}, "removed": []}
+{"t": 19390.5133481, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:02"}, "removed": []}
+{"t": 19390.5686836, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:02"}, "removed": []}
+{"t": 19390.6239176, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19391.0686106, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:06"}, "removed": []}
+{"t": 19391.1242243, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:14"}, "removed": []}
+{"t": 19391.1794294, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:18"}, "removed": []}
+{"t": 19391.2354424, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:02"}, "removed": []}
+{"t": 19391.2908101, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:10"}, "removed": []}
+{"t": 19391.4019442, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:22"}, "removed": []}
+{"t": 19391.4572557, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:00"}, "removed": []}
+{"t": 19391.5128764, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:06"}, "removed": []}
+{"t": 19391.5683985, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:18"}, "removed": []}
+{"t": 19391.6240292, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:19"}, "removed": []}
+{"t": 19391.7910097, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00 for 0:02:00"}, "removed": []}
+{"t": 19391.8467174, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:19"}, "removed": []}
+{"t": 19391.9022204, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:12"}, "removed": []}
+{"t": 19392.013349, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:04"}, "removed": []}
+{"t": 19392.0684709, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:02"}, "removed": []}
+{"t": 19392.1239218, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:22"}, "removed": []}
+{"t": 19392.2909042, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:06"}, "removed": []}
+{"t": 19392.3460576, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00 for 0:02:00"}, "removed": []}
+{"t": 19392.4030377, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:03"}, "removed": []}
+{"t": 19392.4574059, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:05"}, "removed": []}
+{"t": 19392.6240847, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00 for 0:02:00"}, "removed": []}
+{"t": 19392.6796756, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:00 for 0:02:00"}, "removed": []}
+{"t": 19392.7349715, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:00 for 0:02:00"}, "removed": []}
+{"t": 19392.8467683, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:00 for 0:02:00"}, "removed": []}
+{"t": 19392.9572606, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:00 for 0:02:00"}, "removed": []}
+{"t": 19393.1796393, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:00 for 0:02:00"}, "removed": []}
+{"t": 19393.2356672, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:00 for 0:02:00"}, "removed": []}
+{"t": 19393.3463823, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:00 for 0:02:00"}, "removed": []}
+{"t": 19393.4575076, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00 for 0:02:00"}, "removed": []}
+{"t": 19393.7908647, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00 for 0:02:00"}, "removed": []}
+{"t": 19393.9020786, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00 for 0:02:00"}, "removed": []}
+{"t": 19394.3465999, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00 for 0:03:00"}, "removed": []}
+{"t": 19394.4574932, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00 for 0:04:00"}, "removed": []}
+{"t": 19394.5682859, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00 for 0:05:00"}, "removed": []}
+{"t": 19394.6797207, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00 for 0:06:00"}, "removed": []}
+{"t": 19395.4572855, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:23"}, "removed": []}
+{"t": 19395.568372, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:11"}, "removed": []}
+{"t": 19395.6238762, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00 for 0:02:00"}, "removed": []}
+{"t": 19396.2350392, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:01"}, "removed": []}
+{"t": 19396.5686245, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:09"}, "removed": []}
+{"t": 19396.6238007, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:10"}, "removed": []}
+{"t": 19396.6796585, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:02"}, "removed": []}
+{"t": 19396.7351108, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:00"}, "removed": []}
+{"t": 19397.0683263, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:18"}, "removed": []}
+{"t": 19397.1240136, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:16"}, "removed": []}
+{"t": 19397.4022702, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:20"}, "removed": []}
+{"t": 19397.4571623, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:03"}, "removed": []}
+{"t": 19397.5131261, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00 for 0:02:00"}, "removed": []}
+{"t": 19398.8465185, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:23"}, "removed": []}
+{"t": 19399.346499, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:07"}, "removed": []}
+{"t": 19399.4015559, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:09"}, "removed": []}
+{"t": 19399.4573381, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:17"}, "removed": []}
+{"t": 19399.5130591, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:19"}, "removed": []}
+{"t": 19399.6237355, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:21"}, "removed": []}
+{"t": 19399.7908203, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00 for 0:06:00"}, "removed": []}
+{"t": 19400.3461231, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00 for 0:06:00"}, "removed": []}
+{"t": 19402.7353252, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:09"}, "removed": []}
+{"t": 19403.5125526, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:15"}, "removed": []}
+{"t": 19403.6238381, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:17"}, "removed": []}
+{"t": 19403.6794622, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:19"}, "removed": []}
+{"t": 19403.7347803, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:21"}, "removed": []}
+{"t": 19403.8461528, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:01"}, "removed": []}
+{"t": 19403.9570959, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:03"}, "removed": []}
+{"t": 19404.5683574, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:01"}, "removed": []}
+{"t": 19404.6235999, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:19"}, "removed": []}
+{"t": 19404.6792052, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:13"}, "removed": []}
+{"t": 19404.7348955, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:11"}, "removed": []}
+{"t": 19404.8461398, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00 for 0:06:00"}, "removed": []}
+{"t": 19404.9025373, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00 for 0:06:00"}, "removed": []}
+{"t": 19404.9571196, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00 for 0:06:00"}, "removed": []}
+{"t": 19405.2350403, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00 for 0:06:00"}, "removed": []}
+{"t": 19405.2907818, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00 for 0:06:00"}, "removed": []}
+{"t": 19405.4019406, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00 for 0:06:00"}, "removed": []}
+{"t": 19405.7348603, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00 for 0:06:00"}, "removed": []}
+{"t": 19406.5682354, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:15"}, "removed": []}
+{"t": 19406.6236491, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:23"}, "removed": []}
+{"t": 19406.679064, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:21"}, "removed": []}
+{"t": 19406.7350255, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:05"}, "removed": []}
+{"t": 19406.7908656, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:17"}, "removed": []}
+{"t": 19406.8458093, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:01"}, "removed": []}
+{"t": 19406.9017653, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:03"}, "removed": []}
+{"t": 19407.0128152, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:23"}, "removed": []}
+{"t": 19407.1234865, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00 for 0:06:00"}, "removed": []}
+{"t": 19408.0132971, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00 for 0:06:00"}, "removed": []}
+{"t": 19408.6235474, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:17"}, "removed": []}
+{"t": 19408.6792932, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:19"}, "removed": []}
+{"t": 19408.7903562, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:21"}, "removed": []}
+{"t": 19408.9019682, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:11"}, "removed": []}
+{"t": 19408.9571241, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:12"}, "removed": []}
+{"t": 19409.0125135, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:18"}, "removed": []}
+{"t": 19409.0679276, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19409.457269, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:16"}, "removed": []}
+{"t": 19409.5129293, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:18"}, "removed": []}
+{"t": 19409.7348334, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:01"}, "removed": []}
+{"t": 19409.7902944, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:01"}, "removed": []}
+{"t": 19409.8458898, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:17"}, "removed": []}
+{"t": 19409.9018047, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:03"}, "removed": []}
+{"t": 19409.9568955, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:11"}, "removed": []}
+{"t": 19410.2348783, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:09"}, "removed": []}
+{"t": 19410.2903441, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:07"}, "removed": []}
+{"t": 19410.3463048, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:01"}, "removed": []}
+{"t": 19410.4016401, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:21"}, "removed": []}
+{"t": 19410.5124867, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00 for 0:06:00"}, "removed": []}
+{"t": 19411.6790645, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00 for 0:06:00"}, "removed": []}
+{"t": 19411.7901039, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:00 for 0:06:00"}, "removed": []}
+{"t": 19411.9015957, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:06:00"}, "removed": []}
+{"t": 19412.2348577, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:04"}, "removed": []}
+{"t": 19412.2901386, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:06:00"}, "removed": []}
+{"t": 19412.3457085, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:16"}, "removed": []}
+{"t": 19412.4013542, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:08"}, "removed": []}
+{"t": 19412.4570064, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:13"}, "removed": []}
+{"t": 19412.5124657, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:07"}, "removed": []}
+{"t": 19412.6792743, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:23"}, "removed": []}
+{"t": 19412.7902569, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:07"}, "removed": []}
+{"t": 19412.846229, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00 for 0:06:00"}, "removed": []}
+{"t": 19412.9017212, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:03"}, "removed": []}
+{"t": 19412.957003, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:01"}, "removed": []}
+{"t": 19413.1238595, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00 for 0:06:00"}, "removed": []}
+{"t": 19413.4570286, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00 for 0:06:00"}, "removed": []}
+{"t": 19413.5126034, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:00 for 0:06:00"}, "removed": []}
+{"t": 19413.5683423, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:06:00"}, "removed": []}
+{"t": 19413.7348441, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19413.7904736, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:22"}, "removed": []}
+{"t": 19413.8458184, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:09"}, "removed": []}
+{"t": 19413.9016173, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:09"}, "removed": []}
+{"t": 19413.957059, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00 for 0:06:00"}, "removed": []}
+{"t": 19414.1238706, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:09"}, "removed": []}
+{"t": 19414.2903812, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:01"}, "removed": []}
+{"t": 19414.3458448, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:17"}, "removed": []}
+{"t": 19414.5124863, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:11"}, "removed": []}
+{"t": 19414.5680533, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:23"}, "removed": []}
+{"t": 19414.6234393, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:15"}, "removed": []}
+{"t": 19414.6791694, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:09"}, "removed": []}
+{"t": 19414.734908, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00 for 0:06:00"}, "removed": []}
+{"t": 19414.7906597, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00 for 0:06:00"}, "removed": []}
+{"t": 19414.8456648, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:00 for 0:06:00"}, "removed": []}
+{"t": 19414.95711, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:00 for 0:06:00"}, "removed": []}
+{"t": 19415.0126481, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:06:00"}, "removed": []}
+{"t": 19415.1239079, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:14"}, "removed": []}
+{"t": 19415.1790523, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:14"}, "removed": []}
+{"t": 19415.2348967, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:01"}, "removed": []}
+{"t": 19415.2901375, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:09"}, "removed": []}
+{"t": 19415.3457944, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:17"}, "removed": []}
+{"t": 19415.4017504, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:06:00"}, "removed": []}
+{"t": 19415.901726, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:07:00"}, "removed": []}
+{"t": 19415.9570923, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:10:00"}, "removed": []}
+{"t": 19416.0126645, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:15:00"}, "removed": []}
+{"t": 19416.067819, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 1:02:00"}, "removed": []}
+{"t": 19416.123423, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 1:03:00"}, "removed": []}
+{"t": 19416.1790327, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 1:04:00"}, "removed": []}
+{"t": 19416.2347123, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 1:06:00"}, "removed": []}
+{"t": 19416.2902925, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 1:09:00"}, "removed": []}
+{"t": 19416.345878, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 1:15:00"}, "removed": []}
+{"t": 19416.4013527, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 2:11:00"}, "removed": []}
+{"t": 19416.4568423, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 3:00:00"}, "removed": []}
+{"t": 19416.6791639, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 3:01:00"}, "removed": []}
+{"t": 19416.7346108, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 3:07:00"}, "removed": []}
+{"t": 19416.7902772, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 3:13:00"}, "removed": []}
+{"t": 19416.8456748, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 3:14:00"}, "removed": []}
+{"t": 19416.9017566, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 3:13:00"}, "removed": []}
+{"t": 19416.9572111, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 3:08:00"}, "removed": []}
+{"t": 19417.0125606, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 3:04:00"}, "removed": []}
+{"t": 19417.0679091, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 3:02:00"}, "removed": []}
+{"t": 19417.1793743, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 3:00:00"}, "removed": []}
+{"t": 19417.3457112, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 2:15:00"}, "removed": []}
+{"t": 19417.8456829, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 3:00:00"}, "removed": []}
+{"t": 19418.3456956, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 2:13:00"}, "removed": []}
+{"t": 19418.4012021, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 2:07:00"}, "removed": []}
+{"t": 19418.4568222, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 2:05:00"}, "removed": []}
+{"t": 19418.5126353, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 2:04:00"}, "removed": []}
+{"t": 19418.5680702, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 1:15:00"}, "removed": []}
+{"t": 19418.6236915, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 1:10:00"}, "removed": []}
+{"t": 19418.6790854, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 1:03:00"}, "removed": []}
+{"t": 19418.7345389, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:14:00"}, "removed": []}
+{"t": 19418.7901224, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:13:00"}, "removed": []}
+{"t": 19418.9015379, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:14:00"}, "removed": []}
+{"t": 19418.9565777, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 1:00:00"}, "removed": []}
+{"t": 19419.3457736, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:22"}, "removed": []}
+{"t": 19419.4010095, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:10"}, "removed": []}
+{"t": 19419.456529, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:08"}, "removed": []}
+{"t": 19419.5125178, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:12"}, "removed": []}
+{"t": 19419.5681113, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:18"}, "removed": []}
+{"t": 19419.6234967, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:01"}, "removed": []}
+{"t": 19419.6787854, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:06:00"}, "removed": []}
+{"t": 19419.7907707, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:07"}, "removed": []}
+{"t": 19419.8457914, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:11"}, "removed": []}
+{"t": 19419.9017052, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:15"}, "removed": []}
+{"t": 19420.0123185, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:13"}, "removed": []}
+{"t": 19420.0680531, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:21"}, "removed": []}
+{"t": 19420.1234559, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:11"}, "removed": []}
+{"t": 19420.1792961, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:06:00"}, "removed": []}
+{"t": 19420.6237047, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:08:00"}, "removed": []}
+{"t": 19420.6792179, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:10:00"}, "removed": []}
+{"t": 19420.7345524, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:11:00"}, "removed": []}
+{"t": 19420.7900381, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:13:00"}, "removed": []}
+{"t": 19420.9569727, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:14:00"}, "removed": []}
+{"t": 19421.0125013, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 1:00:00"}, "removed": []}
+{"t": 19421.5121424, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:22"}, "removed": []}
+{"t": 19421.568162, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:04"}, "removed": []}
+{"t": 19421.6236528, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:06"}, "removed": []}
+{"t": 19421.6789914, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:02"}, "removed": []}
+{"t": 19421.7344608, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:11"}, "removed": []}
+{"t": 19421.789812, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:21"}, "removed": []}
+{"t": 19421.8458787, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:17"}, "removed": []}
+{"t": 19421.9013545, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:15"}, "removed": []}
+{"t": 19422.0680622, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:06:00"}, "removed": []}
+{"t": 19422.4567437, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:08:00"}, "removed": []}
+{"t": 19422.5123235, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:10:00"}, "removed": []}
+{"t": 19422.5678512, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:11:00"}, "removed": []}
+{"t": 19422.623417, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:12:00"}, "removed": []}
+{"t": 19422.7345258, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:14:00"}, "removed": []}
+{"t": 19422.7900717, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 1:00:00"}, "removed": []}
+{"t": 19422.9567933, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:14:00"}, "removed": []}
+{"t": 19423.0125553, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:13:00"}, "removed": []}
+{"t": 19423.1233747, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:06"}, "removed": []}
+{"t": 19423.178904, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:16"}, "removed": []}
+{"t": 19423.2343765, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:15:03"}, "removed": []}
+{"t": 19423.2901231, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:15:07"}, "removed": []}
+{"t": 19423.6232196, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:15:03"}, "removed": []}
+{"t": 19423.6789442, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:18"}, "removed": []}
+{"t": 19423.7344128, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:06"}, "removed": []}
+{"t": 19423.7897438, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:02"}, "removed": []}
+{"t": 19423.9566177, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:00 for 0:13:00"}, "removed": []}
+{"t": 19424.1789522, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:13:00"}, "removed": []}
+{"t": 19424.4016721, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:02"}, "removed": []}
+{"t": 19424.4569254, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:04"}, "removed": []}
+{"t": 19424.6236848, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:22"}, "removed": []}
+{"t": 19424.8457359, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:16"}, "removed": []}
+{"t": 19424.9016277, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:13:00"}, "removed": []}
+{"t": 19426.3456423, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:20"}, "removed": []}
+{"t": 19426.5124428, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:14"}, "removed": []}
+{"t": 19426.5679143, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:04"}, "removed": []}
+{"t": 19426.6236616, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:13:00"}, "removed": []}
+{"t": 19427.0679466, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:14:00"}, "removed": []}
+{"t": 19427.4567381, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:15:00"}, "removed": []}
+{"t": 19428.2897365, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 1:00:00"}, "removed": []}
+{"t": 19428.6787781, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:09"}, "removed": []}
+{"t": 19428.7342574, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:03:03"}, "removed": []}
+{"t": 19428.7899236, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:03"}, "removed": []}
+{"t": 19428.8453735, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:12"}, "removed": []}
+{"t": 19428.9013839, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:22"}, "removed": []}
+{"t": 19429.0125036, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:04"}, "removed": []}
+{"t": 19429.0675817, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:11"}, "removed": []}
+{"t": 19429.1236772, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:00"}, "removed": []}
+{"t": 19429.1787548, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:08"}, "removed": []}
+{"t": 19429.2342924, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:18"}, "removed": []}
+{"t": 19429.2898344, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:04"}, "removed": []}
+{"t": 19429.3455068, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:06"}, "removed": []}
+{"t": 19429.4010358, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:06:04"}, "removed": []}
+{"t": 19429.4564464, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:06:08"}, "removed": []}
+{"t": 19429.512134, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:06:00"}, "removed": []}
+{"t": 19429.5678736, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:22"}, "removed": []}
+{"t": 19429.9012044, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:06:00"}, "removed": []}
+{"t": 19430.4009755, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:22"}, "removed": []}
+{"t": 19430.4567465, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:12"}, "removed": []}
+{"t": 19430.5120976, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:18"}, "removed": []}
+{"t": 19430.5678589, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:16"}, "removed": []}
+{"t": 19430.623151, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:07"}, "removed": []}
+{"t": 19430.7345534, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:13"}, "removed": []}
+{"t": 19430.7899078, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:20"}, "removed": []}
+{"t": 19430.9011631, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:22"}, "removed": []}
+{"t": 19431.0675511, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:18"}, "removed": []}
+{"t": 19431.1234951, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:03:15"}, "removed": []}
+{"t": 19431.1789028, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:02:05"}, "removed": []}
+{"t": 19431.2342582, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 1:00:00"}, "removed": []}
+{"t": 19431.2899817, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:20"}, "removed": []}
+{"t": 19431.3455082, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:06"}, "removed": []}
+{"t": 19431.4007861, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:05"}, "removed": []}
+{"t": 19431.4568023, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:19"}, "removed": []}
+{"t": 19431.5121269, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:17"}, "removed": []}
+{"t": 19431.6236985, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00 for 1:00:00"}, "removed": []}
+{"t": 19431.6789083, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:00 for 1:00:00"}, "removed": []}
+{"t": 19431.7342174, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:00 for 1:00:00"}, "removed": []}
+{"t": 19431.7898075, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:00 for 1:00:00"}, "removed": []}
+{"t": 19431.84544, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:00 for 1:00:00"}, "removed": []}
+{"t": 19431.9565395, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:00 for 1:00:00"}, "removed": []}
+{"t": 19432.0120461, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:00 for 1:00:00"}, "removed": []}
+{"t": 19432.0674896, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:00 for 1:00:00"}, "removed": []}
+{"t": 19432.234406, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00 for 1:00:00"}, "removed": []}
+{"t": 19433.0682519, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:21"}, "removed": []}
+{"t": 19433.1234458, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:23"}, "removed": []}
+{"t": 19433.1788302, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00 for 1:00:00"}, "removed": []}
+{"t": 19433.2343873, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:13"}, "removed": []}
+{"t": 19433.2900218, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:01"}, "removed": []}
+{"t": 19433.3453716, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:12"}, "removed": []}
+{"t": 19433.4010502, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:16"}, "removed": []}
+{"t": 19433.4564722, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:20"}, "removed": []}
+{"t": 19433.5118957, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00 for 1:00:00"}, "removed": []}
+{"t": 19434.0677922, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:00 for 1:00:00"}, "removed": []}
+{"t": 19434.1233359, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:00 for 1:00:00"}, "removed": []}
+{"t": 19434.1789429, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:00 for 1:00:00"}, "removed": []}
+{"t": 19434.2344486, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:00 for 1:00:00"}, "removed": []}
+{"t": 19434.3454455, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:00 for 1:00:00"}, "removed": []}
+{"t": 19434.4011311, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:00 for 1:00:00"}, "removed": []}
+{"t": 19434.6234298, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:03:00 for 1:00:00"}, "removed": []}
+{"t": 19434.6786506, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:00 for 1:00:00"}, "removed": []}
+{"t": 19434.7343695, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:15:00 for 1:00:00"}, "removed": []}
+{"t": 19434.8453655, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:00 for 1:00:00"}, "removed": []}
+{"t": 19434.9010274, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:00 for 1:00:00"}, "removed": []}
+{"t": 19436.0124888, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:02"}, "removed": []}
+{"t": 19436.0672563, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:00 for 1:00:00"}, "removed": []}
+{"t": 19436.1233935, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:15"}, "removed": []}
+{"t": 19436.2343152, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:11"}, "removed": []}
+{"t": 19436.2899541, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:02"}, "removed": []}
+{"t": 19436.3451666, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:08"}, "removed": []}
+{"t": 19436.4562467, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:18"}, "removed": []}
+{"t": 19436.5118352, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:06:02"}, "removed": []}
+{"t": 19436.5675562, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:06:04"}, "removed": []}
+{"t": 19436.7343216, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:06:00"}, "removed": []}
+{"t": 19436.8452281, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:20"}, "removed": []}
+{"t": 19436.900798, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:10"}, "removed": []}
+{"t": 19436.9564327, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:02"}, "removed": []}
+{"t": 19437.0120465, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:16"}, "removed": []}
+{"t": 19437.0672777, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:07"}, "removed": []}
+{"t": 19437.1230929, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:00 for 1:00:00"}, "removed": []}
+{"t": 19437.8452992, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:02:00 for 1:00:00"}, "removed": []}
+{"t": 19438.1789759, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:00 for 1:00:00"}, "removed": []}
+{"t": 19438.2342594, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:15:00 for 1:00:00"}, "removed": []}
+{"t": 19438.4008951, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:00 for 1:00:00"}, "removed": []}
+{"t": 19438.4563528, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:00 for 1:00:00"}, "removed": []}
+{"t": 19438.5674558, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:03:00 for 1:00:00"}, "removed": []}
+{"t": 19438.6235765, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:02:00 for 1:00:00"}, "removed": []}
+{"t": 19438.6787739, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:00 for 1:00:00"}, "removed": []}
+{"t": 19440.1791271, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:02:00 for 1:00:00"}, "removed": []}
+{"t": 19440.2343567, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:03:00 for 1:00:00"}, "removed": []}
+{"t": 19440.401646, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:00 for 1:00:00"}, "removed": []}
+{"t": 19440.6787999, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:00 for 1:00:00"}, "removed": []}
+{"t": 19440.7344932, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:07:00 for 1:00:00"}, "removed": []}
+{"t": 19440.7900095, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:08:00 for 1:00:00"}, "removed": []}
+{"t": 19440.8457179, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:09:00 for 1:00:00"}, "removed": []}
+{"t": 19441.4015611, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:08:00 for 1:00:00"}, "removed": []}
+{"t": 19441.4565963, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:06:00 for 1:00:00"}, "removed": []}
+{"t": 19441.5118855, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:00 for 1:00:00"}, "removed": []}
+{"t": 19442.7341669, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:03:00 for 1:00:00"}, "removed": []}
+{"t": 19443.1785533, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:02:00 for 1:00:00"}, "removed": []}
+{"t": 19444.0124658, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:00 for 1:00:00"}, "removed": []}
+{"t": 19444.6786318, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:04"}, "removed": []}
+{"t": 19444.7339687, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:16"}, "removed": []}
+{"t": 19444.7897946, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:20"}, "removed": []}
+{"t": 19444.8451794, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:22"}, "removed": []}
+{"t": 19444.9007566, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:06:06"}, "removed": []}
+{"t": 19444.9560701, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:06:14"}, "removed": []}
+{"t": 19445.0673523, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:06:08"}, "removed": []}
+{"t": 19445.1229752, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:06:06"}, "removed": []}
+{"t": 19445.2339964, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:22"}, "removed": []}
+{"t": 19445.2894605, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:14"}, "removed": []}
+{"t": 19445.3450313, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:10"}, "removed": []}
+{"t": 19445.4007332, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:06"}, "removed": []}
+{"t": 19445.511868, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:00 for 1:00:00"}, "removed": []}
+{"t": 19445.6784983, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:06:00 for 1:00:00"}, "removed": []}
+{"t": 19445.8455535, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:03:00 for 1:00:00"}, "removed": []}
+{"t": 19445.9011822, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:02:00 for 1:00:00"}, "removed": []}
+{"t": 19446.5117431, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:00 for 1:00:00"}, "removed": []}
+{"t": 19446.6227849, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:00 for 1:00:00"}, "removed": []}
+{"t": 19446.7893377, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:00 for 1:00:00"}, "removed": []}
+{"t": 19446.8449363, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:02:00 for 1:00:00"}, "removed": []}
+{"t": 19447.1783842, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:00 for 1:00:00"}, "removed": []}
+{"t": 19447.6784781, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:02:21"}, "removed": []}
+{"t": 19447.7340433, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:03:11"}, "removed": []}
+{"t": 19447.7895025, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:02"}, "removed": []}
+{"t": 19447.8449638, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:16"}, "removed": []}
+{"t": 19448.1227858, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:14"}, "removed": []}
+{"t": 19448.1783735, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:02"}, "removed": []}
+{"t": 19448.2338233, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:16"}, "removed": []}
+{"t": 19448.4006802, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:00 for 1:00:00"}, "removed": []}
+{"t": 19448.5115687, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:06:00 for 1:00:00"}, "removed": []}
+{"t": 19448.678271, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:00 for 1:00:00"}, "removed": []}
+{"t": 19448.7336761, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:03:00 for 1:00:00"}, "removed": []}
+{"t": 19448.9008939, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:02:00 for 1:00:00"}, "removed": []}
+{"t": 19449.0118929, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:00 for 1:00:00"}, "removed": []}
+{"t": 19449.6780102, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:07:14"}, "removed": []}
+{"t": 19449.8449967, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:07:12"}, "removed": []}
+{"t": 19449.9011776, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:06:00"}, "removed": []}
+{"t": 19449.956086, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:00"}, "removed": []}
+{"t": 19450.0125079, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:16"}, "removed": []}
+{"t": 19450.0674247, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:03:15"}, "removed": []}
+{"t": 19450.1227165, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:03:01"}, "removed": []}
+{"t": 19450.1782499, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:11"}, "removed": []}
+{"t": 19450.2346662, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:23"}, "removed": []}
+{"t": 19450.2894381, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:07"}, "removed": []}
+{"t": 19450.5114777, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:19"}, "removed": []}
+{"t": 19450.5672016, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:19"}, "removed": []}
+{"t": 19450.6233672, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:13"}, "removed": []}
+{"t": 19450.6781616, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:11:07"}, "removed": []}
+{"t": 19450.7337349, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:01:00"}, "removed": []}
+{"t": 19450.7893855, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:01:20"}, "removed": []}
+{"t": 19451.0121842, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:02:22"}, "removed": []}
+{"t": 19451.0672875, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:03:18"}, "removed": []}
+{"t": 19451.1224289, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:06"}, "removed": []}
+{"t": 19451.2892744, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:16"}, "removed": []}
+{"t": 19451.3450993, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:12"}, "removed": []}
+{"t": 19451.4010497, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:18"}, "removed": []}
+{"t": 19451.4562722, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:05:02"}, "removed": []}
+{"t": 19451.5672399, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:18"}, "removed": []}
+{"t": 19451.6226758, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:12"}, "removed": []}
+{"t": 19451.6782981, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:04"}, "removed": []}
+{"t": 19451.7337934, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:02"}, "removed": []}
+{"t": 19451.9562156, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:04"}, "removed": []}
+{"t": 19452.0116133, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:10"}, "removed": []}
+{"t": 19452.0672092, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:14"}, "removed": []}
+{"t": 19452.1783424, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:12"}, "removed": []}
+{"t": 19452.2337398, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:10"}, "removed": []}
+{"t": 19452.6225587, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:14"}, "removed": []}
+{"t": 19452.6782708, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:18"}, "removed": []}
+{"t": 19453.3449998, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:10"}, "removed": []}
+{"t": 19454.900858, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:08"}, "removed": []}
+{"t": 19455.0117504, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:10"}, "removed": []}
+{"t": 19455.0671365, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:16"}, "removed": []}
+{"t": 19455.1782204, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:12"}, "removed": []}
+{"t": 19455.2338676, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:08"}, "removed": []}
+{"t": 19455.2891433, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:04"}, "removed": []}
+{"t": 19455.8449643, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:20"}, "removed": []}
+{"t": 19455.90019, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:05:04"}, "removed": []}
+{"t": 19455.9559982, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:22"}, "removed": []}
+{"t": 19456.011669, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:20"}, "removed": []}
+{"t": 19456.0670414, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:18"}, "removed": []}
+{"t": 19456.123184, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:14"}, "removed": []}
+{"t": 19456.178063, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:10"}, "removed": []}
+{"t": 19456.233654, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:02"}, "removed": []}
+{"t": 19456.4005285, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:03:12"}, "removed": []}
+{"t": 19456.4561215, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:02:08"}, "removed": []}
+{"t": 19456.5670653, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:02:00"}, "removed": []}
+{"t": 19456.6224287, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:01:16"}, "removed": []}
+{"t": 19456.6783082, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:01:22"}, "removed": []}
+{"t": 19456.7334794, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:02:22"}, "removed": []}
+{"t": 19456.7891543, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:03:14"}, "removed": []}
+{"t": 19456.8448127, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:06"}, "removed": []}
+{"t": 19456.9007081, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:14"}, "removed": []}
+{"t": 19456.9557924, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:16"}, "removed": []}
+{"t": 19457.1234215, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:18"}, "removed": []}
+{"t": 19457.9004717, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:04:02"}, "removed": []}
+{"t": 19457.9560405, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:02:02"}, "removed": []}
+{"t": 19458.0112662, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:15:11"}, "removed": []}
+{"t": 19458.06707, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:09:08"}, "removed": []}
+{"t": 19458.1232959, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:02:03"}, "removed": []}
+{"t": 19458.1780205, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 1:00:00"}, "removed": []}
+{"t": 19458.3446727, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:16"}, "removed": []}
+{"t": 19458.4007123, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:18"}, "removed": []}
+{"t": 19458.4557495, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:14"}, "removed": []}
+{"t": 19458.5113409, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:10"}, "removed": []}
+{"t": 19458.5671188, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:12"}, "removed": []}
+{"t": 19458.6228111, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:08"}, "removed": []}
+{"t": 19458.6781001, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:18"}, "removed": []}
+{"t": 19458.7337747, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:20"}, "removed": []}
+{"t": 19458.7891321, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:04"}, "removed": []}
+{"t": 19458.844814, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:18"}, "removed": []}
+{"t": 19458.9559924, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:06"}, "removed": []}
+{"t": 19459.0122831, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:12"}, "removed": []}
+{"t": 19459.4008268, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:14"}, "removed": []}
+{"t": 19459.6778194, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:16"}, "removed": []}
+{"t": 19459.9008495, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:12"}, "removed": []}
+{"t": 19459.955966, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:18"}, "removed": []}
+{"t": 19460.0119192, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:15:03"}, "removed": []}
+{"t": 19460.0668632, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:15:05"}, "removed": []}
+{"t": 19460.122891, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:15:13"}, "removed": []}
+{"t": 19460.1781997, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:15:15"}, "removed": []}
+{"t": 19460.2336282, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:15:17"}, "removed": []}
+{"t": 19460.2890555, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:15:21"}, "removed": []}
+{"t": 19460.3447051, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:03"}, "removed": []}
+{"t": 19460.4000824, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:07"}, "removed": []}
+{"t": 19460.4559914, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"transport.playing": 1}, "removed": []}
+{"t": 19460.511489, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:09"}, "removed": []}
+{"t": 19460.5670626, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:17"}, "removed": []}
+{"t": 19460.6225601, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:19"}, "removed": []}
+{"t": 19460.678048, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:21"}, "removed": []}
+{"t": 19461.0126088, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:23"}, "removed": []}
+{"t": 19461.0670619, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:05"}, "removed": []}
+{"t": 19461.512175, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:07"}, "removed": []}
+{"t": 19462.0114803, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:09"}, "removed": []}
+{"t": 19462.0670085, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:13"}, "removed": []}
+{"t": 19462.178236, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:02:01"}, "removed": []}
+{"t": 19462.2338915, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:02:05"}, "removed": []}
+{"t": 19462.2895309, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:02:09"}, "removed": []}
+{"t": 19462.4560117, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:02:15"}, "removed": []}
+{"t": 19462.5115004, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:02:19"}, "removed": []}
+{"t": 19462.5670931, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:02:21"}, "removed": []}
+{"t": 19462.6225323, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:03:07"}, "removed": []}
+{"t": 19462.6781872, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:03:15"}, "removed": []}
+{"t": 19462.7338345, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:03:19"}, "removed": []}
+{"t": 19462.7893229, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:01"}, "removed": []}
+{"t": 19462.8448436, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:05"}, "removed": []}
+{"t": 19463.0113882, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:07"}, "removed": []}
+{"t": 19463.1228173, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:15"}, "removed": []}
+{"t": 19463.1781878, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:16"}, "removed": []}
+{"t": 19463.2893457, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:20"}, "removed": []}
+{"t": 19463.344593, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:02"}, "removed": []}
+{"t": 19463.4007346, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:00 for 1:00:00"}, "removed": []}
+{"t": 19465.6242587, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:06:10"}, "removed": []}
+{"t": 19465.6781117, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:02"}, "removed": []}
+{"t": 19466.0117997, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:20"}, "removed": []}
+{"t": 19466.0673215, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:09"}, "removed": []}
+{"t": 19466.1226148, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:02:09"}, "removed": []}
+{"t": 19466.1782081, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:13"}, "removed": []}
+{"t": 19466.2337101, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:09"}, "removed": []}
+{"t": 19466.2894459, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:07"}, "removed": []}
+{"t": 19466.3450966, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 1:00:00"}, "removed": []}
+{"t": 19467.5669977, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:15:00"}, "removed": []}
+{"t": 19467.677956, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:13:00"}, "removed": []}
+{"t": 19467.733719, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:12:00"}, "removed": []}
+{"t": 19467.7892722, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:10:00"}, "removed": []}
+{"t": 19467.8444065, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:09:00"}, "removed": []}
+{"t": 19467.9002225, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:08:00"}, "removed": []}
+{"t": 19467.956178, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:07:00"}, "removed": []}
+{"t": 19468.1227527, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:06:00"}, "removed": []}
+{"t": 19471.1778258, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:03"}, "removed": []}
+{"t": 19471.2334459, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:15"}, "removed": []}
+{"t": 19471.289087, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:05"}, "removed": []}
+{"t": 19471.3445618, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:19"}, "removed": []}
+{"t": 19471.400139, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:07"}, "removed": []}
+{"t": 19471.4556583, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 1:00:00"}, "removed": []}
+{"t": 19473.6249027, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:11"}, "removed": []}
+{"t": 19473.6777886, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:13"}, "removed": []}
+{"t": 19473.7890246, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:15"}, "removed": []}
+{"t": 19474.2335166, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:19"}, "removed": []}
+{"t": 19474.2888272, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:23"}, "removed": []}
+{"t": 19474.4554918, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 1:00:00"}, "removed": []}
+{"t": 19474.5666898, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:15"}, "removed": []}
+{"t": 19474.7355482, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 1:00:00"}, "removed": []}
+{"t": 19477.455434, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:02"}, "removed": []}
+{"t": 19477.5139796, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:02"}, "removed": []}
+{"t": 19477.5667816, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:02:05"}, "removed": []}
+{"t": 19477.6225685, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:20"}, "removed": []}
+{"t": 19477.7888447, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:00"}, "removed": []}
+{"t": 19477.8445062, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:12"}, "removed": []}
+{"t": 19477.8999332, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:16"}, "removed": []}
+{"t": 19477.9554462, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:18"}, "removed": []}
+{"t": 19478.0115021, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:05:20"}, "removed": []}
+{"t": 19478.066667, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:06:02"}, "removed": []}
+{"t": 19478.1224368, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:06:06"}, "removed": []}
+{"t": 19478.1780452, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:00 for 1:00:00"}, "removed": []}
+{"t": 19479.0666662, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:03:13"}, "removed": []}
+{"t": 19479.1226106, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:03:11"}, "removed": []}
+{"t": 19479.5113796, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:03:01"}, "removed": []}
+{"t": 19479.5667092, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:02:07"}, "removed": []}
+{"t": 19479.6223107, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:01"}, "removed": []}
+{"t": 19479.677638, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:15"}, "removed": []}
+{"t": 19479.8998712, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:17"}, "removed": []}
+{"t": 19479.9557523, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:21"}, "removed": []}
+{"t": 19480.0113026, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:23"}, "removed": []}
+{"t": 19480.066567, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:03"}, "removed": []}
+{"t": 19480.1220573, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:07"}, "removed": []}
+{"t": 19480.1774668, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:15"}, "removed": []}
+{"t": 19480.288638, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:07"}, "removed": []}
+{"t": 19480.3448113, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 1:00:00"}, "removed": []}
+{"t": 19480.8447238, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:13:00"}, "removed": []}
+{"t": 19480.900249, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:11:00"}, "removed": []}
+{"t": 19480.955965, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:09:00"}, "removed": []}
+{"t": 19481.011054, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:08:00"}, "removed": []}
+{"t": 19481.1222655, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:07:00"}, "removed": []}
+{"t": 19481.6236379, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:06:00"}, "removed": []}
+{"t": 19482.2886989, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:06"}, "removed": []}
+{"t": 19482.3443379, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19482.4553621, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Squeek SFX.wav"}, "removed": []}
+{"t": 19484.3998559, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19484.4555255, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:01"}, "removed": []}
+{"t": 19484.5107079, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:15"}, "removed": []}
+{"t": 19484.5664063, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:14"}, "removed": []}
+{"t": 19484.6221524, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:00"}, "removed": []}
+{"t": 19484.6775178, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:14"}, "removed": []}
+{"t": 19484.7331794, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:03"}, "removed": []}
+{"t": 19484.7884666, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19485.7046369, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:06:18"}, "removed": []}
+{"t": 19485.760038, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "4:01:13"}, "removed": []}
+{"t": 19485.8156538, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "4:13:21"}, "removed": []}
+{"t": 19495.8932571, "kind": "question", "q": "i dont know what a c e are help me out g", "more": false, "shot": true}
+{"t": 19499.3532364, "kind": "answer", "q": "i dont know what a c e are help me out g", "more": false, "shot": true, "chars": 353, "show": "Piano roll", "guide": "", "cost": 0.0253, "usage": {"input_tokens": 3865, "output_tokens": 123, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 6534}, "timings": {"first_text": 1754.0, "first_shown": 1754.0, "total": 3382.6}, "error": null, "cancelled": false, "gather_ms": {"screenshot": 0.0, "total": 0.3, "knowledge": 5.6}}
+{"t": 19502.2193654, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Zoom level 1"}, "removed": []}
+{"t": 19505.7510395, "kind": "show_me", "label": "Piano roll", "found": true, "source": "vision", "ms": 3573}
+{"t": 19507.1831087, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Space: 70%"}, "removed": []}
+{"t": 19507.2386396, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "4:08:00"}, "removed": []}
+{"t": 19507.2946868, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "4:01:03"}, "removed": []}
+{"t": 19507.3498277, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:12:14"}, "removed": []}
+{"t": 19507.405375, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:09:19"}, "removed": []}
+{"t": 19507.4608337, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:07:09"}, "removed": []}
+{"t": 19507.5167045, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:07:05"}, "removed": []}
+{"t": 19507.5717679, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:07:01"}, "removed": []}
+{"t": 19507.7899937, "kind": "show_me", "label": "Piano roll", "found": true, "source": "vision", "ms": 2880}
+{"t": 19507.8507829, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:07:03"}, "removed": []}
+{"t": 19507.9066313, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:08:03"}, "removed": []}
+{"t": 19507.961925, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:09:05"}, "removed": []}
+{"t": 19508.0172286, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:09:13"}, "removed": []}
+{"t": 19508.0729107, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:10:01"}, "removed": []}
+{"t": 19508.1284082, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:10:05"}, "removed": []}
+{"t": 19508.1838856, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:10:09"}, "removed": []}
+{"t": 19508.2396065, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:10:15"}, "removed": []}
+{"t": 19508.2949982, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:10:19"}, "removed": []}
+{"t": 19508.3511716, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:10:21"}, "removed": []}
+{"t": 19508.4062763, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:10:23"}, "removed": []}
+{"t": 19508.4619689, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:11:06"}, "removed": []}
+{"t": 19508.5172752, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:11:10"}, "removed": []}
+{"t": 19508.5729095, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:11:00"}, "removed": []}
+{"t": 19508.6282892, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:10:15"}, "removed": []}
+{"t": 19508.6839599, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:08:21"}, "removed": []}
+{"t": 19508.7393574, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:07:11"}, "removed": []}
+{"t": 19508.7954072, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:07:01"}, "removed": []}
+{"t": 19508.9608989, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Target channel"}, "removed": []}
+{"t": 19509.1049731, "kind": "change", "source": "fl.panels", "cause": "event:show", "changed": {"menu.open": true}, "removed": []}
+{"t": 19509.3879763, "kind": "show_me", "label": "Piano roll", "found": true, "source": "vision", "ms": 3902}
+{"t": 19510.960917, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19512.6833819, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "3:03:22"}, "removed": []}
+{"t": 19512.7388154, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:11:01"}, "removed": []}
+{"t": 19512.7940626, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:03:13"}, "removed": []}
+{"t": 19512.849523, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:21"}, "removed": []}
+{"t": 19512.9050083, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:18"}, "removed": []}
+{"t": 19512.9607565, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:12"}, "removed": []}
+{"t": 19513.0164744, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:01"}, "removed": []}
+{"t": 19513.0716065, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:06:00"}, "removed": []}
+{"t": 19513.1205341, "kind": "change", "source": "fl.panels", "cause": "event:hide", "changed": {"menu.open": false}, "removed": []}
+{"t": 19513.9613465, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:07"}, "removed": []}
+{"t": 19514.0162988, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:17"}, "removed": []}
+{"t": 19514.0725946, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:05"}, "removed": []}
+{"t": 19514.1274284, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:15"}, "removed": []}
+{"t": 19514.1837934, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:05"}, "removed": []}
+{"t": 19514.2382427, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:06:00"}, "removed": []}
+{"t": 19514.2946381, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:17"}, "removed": []}
+{"t": 19514.3495245, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:19"}, "removed": []}
+{"t": 19514.4053073, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:12"}, "removed": []}
+{"t": 19514.4608288, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:14"}, "removed": []}
+{"t": 19514.5159912, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19515.6841179, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 1:00:00"}, "removed": []}
+{"t": 19516.0163364, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:00"}, "removed": []}
+{"t": 19516.0718818, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19516.9899618, "kind": "chosen", "step": "write_notes", "index": 3, "value": ""}
+{"t": 19516.9900476, "kind": "checking", "what": "goal_model", "note": "", "seq": 1}
+{"t": 19516.9906969, "kind": "view", "mode": "thinking", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "caption": "Checking...", "why": "", "seq": 127}
+{"t": 19517.2393589, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Holl SFX.wav"}, "removed": []}
+{"t": 19517.635658, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Boom SFX.wav"}, "removed": []}
+{"t": 19517.7462593, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Holl SFX.wav"}, "removed": []}
+{"t": 19517.8574112, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19518.3017341, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00 for 0:06:00"}, "removed": []}
+{"t": 19518.4128049, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:17"}, "removed": []}
+{"t": 19518.468332, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:06"}, "removed": []}
+{"t": 19518.5240097, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:00 for 1:00:00"}, "removed": []}
+{"t": 19518.5798064, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:11:21"}, "removed": []}
+{"t": 19518.6351549, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:00 for 1:00:00"}, "removed": []}
+{"t": 19519.9528697, "kind": "goal_check", "seq": 1, "done": true, "say": "", "ms": 2606, "cost": 0.00434, "error": null}
+{"t": 19519.9530042, "kind": "goal_result", "seq": 1, "ok": true, "say": ""}
+{"t": 19519.9531505, "kind": "task_done", "recipe": "plan6"}
+{"t": 19519.9536592, "kind": "view", "mode": "done", "title": "Add a synth for the fading-in intro", "total": 4, "away": false, "caption": "Done", "why": "Add instruments with the Channel Rack's +, pick a preset by ear, then write notes in the Piano Roll. A long held chord builds tension before the boom.", "step": 4, "seq": 128}
+{"t": 19519.9605034, "kind": "timing", "step": "done", "reason": "complete", "change_to_frame_ms": 7.3, "engine_to_frame_ms": 7.3, "action_to_frame_ms": 4841.0, "action_to_change_ms": 4833.7, "action": "mouse:left_up"}
+{"t": 19520.8007632, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:17"}, "removed": []}
+{"t": 19520.8562378, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:13"}, "removed": []}
+{"t": 19521.1895851, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:07"}, "removed": []}
+{"t": 19521.3009919, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:05"}, "removed": []}
+{"t": 19523.0783434, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:03"}, "removed": []}
+{"t": 19523.1899117, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:09"}, "removed": []}
+{"t": 19523.3564026, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:11"}, "removed": []}
+{"t": 19523.4673553, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:13"}, "removed": []}
+{"t": 19523.524018, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:17"}, "removed": []}
+{"t": 19523.5785276, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:21"}, "removed": []}
+{"t": 19523.6345683, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:05"}, "removed": []}
+{"t": 19523.6897548, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:07"}, "removed": []}
+{"t": 19523.911901, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:15:11"}, "removed": []}
+{"t": 19523.9674359, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:04"}, "removed": []}
+{"t": 19524.0245067, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:12"}, "removed": []}
+{"t": 19524.0783845, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:11"}, "removed": []}
+{"t": 19524.1342324, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:10"}, "removed": []}
+{"t": 19524.189503, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:18"}, "removed": []}
+{"t": 19524.2452775, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:02"}, "removed": []}
+{"t": 19524.3007277, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:10"}, "removed": []}
+{"t": 19524.35628, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Browser / Plugin picker"}, "removed": []}
+{"t": 19524.4137476, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Menu panel"}, "removed": []}
+{"t": 19524.6894124, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19524.7450844, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Browser / Plugin picker"}, "removed": []}
+{"t": 19524.8006503, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19525.30062, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Color group / MIDI channel 1"}, "removed": []}
+{"t": 19525.3565323, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19525.8177406, "kind": "task_stop", "recipe": "plan6", "at_step": 3}
+{"t": 19525.8179051, "kind": "view", "mode": "idle", "seq": 129}
+{"t": 19525.9672574, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Browser / Plugin picker"}, "removed": []}
+{"t": 19526.0229286, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19526.135273, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Transport panel"}, "removed": []}
+{"t": 19526.1893739, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Pause"}, "removed": []}
+{"t": 19526.3562725, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"hover.label": "Paused at 2:12:07", "transport.playing": 0}, "removed": []}
+{"t": 19526.6892668, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19526.7451121, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "View piano roll"}, "removed": []}
+{"t": 19526.800352, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19526.8561906, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Main snap / quantization / step edit step"}, "removed": []}
+{"t": 19526.9114604, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}

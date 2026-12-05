@@ -1,0 +1,660 @@
+{"t": 18548.2132819, "kind": "adapter", "name": "win.windows", "status": "ok", "reason": ""}
+{"t": 18548.4419885, "kind": "adapter", "name": "office.excel", "status": "ok", "reason": ""}
+{"t": 18549.2049419, "kind": "adapter", "name": "uia", "status": "ok", "reason": ""}
+{"t": 18921.3141518, "kind": "adapter", "name": "win.windows", "status": "ok", "reason": ""}
+{"t": 18921.4425606, "kind": "adapter", "name": "fl.script", "status": "ok", "reason": ""}
+{"t": 18921.4462679, "kind": "adapter", "name": "fl.panels", "status": "ok", "reason": ""}
+{"t": 18921.446802, "kind": "adapter", "name": "fl.content", "status": "ok", "reason": ""}
+{"t": 18947.7702341, "kind": "change", "source": "win.windows", "cause": "event:foreground", "changed": {"window.foreground_app": "fl", "window.foreground_title": "FL Studio 2025"}, "removed": []}
+{"t": 18947.7707688, "kind": "request", "text": "i ant to create an intro to an eleveating song. it stars fading in and then bbom", "asked": ""}
+{"t": 18947.7750083, "kind": "knowledge", "lines": 6, "ms": 3.8}
+{"t": 18950.3988299, "kind": "plan_done", "plan": "plan4", "error": null, "timings": {"first_event": 2275.9, "first_text": 2276.1, "header": 2545.7, "total": 2613.2, "speed": 1.0}, "cost": 0.08206, "answer": "question", "json": {"kind": "question", "question": "Which part of the intro should we build first?", "choices": ["Add a pad sound that fades in", "Add a riser leading into the drop", "Make the drums hit at the boom"], "recipe": "", "title": "Build an uplifting intro", "params": [], "watch": [], "reads": [], "steps": [], "goal_when": "", "mistakes": [], "recap": ""}}
+{"t": 18951.1549289, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Select"}, "removed": []}
+{"t": 18951.2109563, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00"}, "removed": []}
+{"t": 18951.2664375, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:00"}, "removed": []}
+{"t": 18951.3218592, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00"}, "removed": []}
+{"t": 18951.3774813, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00"}, "removed": []}
+{"t": 18951.4331051, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 18962.5168666, "kind": "request", "text": "i ant to create an intro to an eleveating song. it stars fading in and then bbom (Which part of the intro should we build first? Make the drums hit at the boom)", "asked": ""}
+{"t": 18962.524227, "kind": "knowledge", "lines": 10, "ms": 6.9}
+{"t": 18965.3833858, "kind": "first_step_shown", "plan": "plan5", "t_ms": 2849.2}
+{"t": 18965.3835026, "kind": "task_start", "recipe": "plan5"}
+{"t": 18965.3835606, "kind": "step", "step": "open_sfx", "index": 0, "reason": "start"}
+{"t": 18965.3836759, "kind": "view", "mode": "step", "title": "Make the drums hit at the boom", "total": 1, "away": false, "step": 0, "caption": "Open Packs > Drums > SFX in Browser", "why": "The Browser's Packs hold FL's samples (short recorded sounds); SFX has impact hits.", "ring": null, "region": null, "on_target": false, "message": null, "amber": false, "check": "model", "looking": "", "seq": 79}
+{"t": 18965.3850749, "kind": "view", "mode": "step", "title": "Make the drums hit at the boom", "total": 1, "away": false, "step": 0, "caption": "Open Packs > Drums > SFX in Browser", "why": "The Browser's Packs hold FL's samples (short recorded sounds); SFX has impact hits.", "ring": null, "region": [64, 148, 314, 1013], "on_target": false, "message": null, "amber": false, "check": "model", "looking": "", "seq": 80}
+{"t": 18965.3851415, "kind": "view", "mode": "step", "title": "Make the drums hit at the boom", "total": 1, "away": false, "step": 0, "caption": "Open Packs > Drums > SFX in Browser", "why": "The Browser's Packs hold FL's samples (short recorded sounds); SFX has impact hits.", "ring": null, "region": [64, 148, 314, 1013], "on_target": false, "message": null, "amber": false, "check": "model", "looking": "", "seq": 81}
+{"t": 18965.3912463, "kind": "timing", "step": "open_sfx", "reason": "start", "change_to_frame_ms": 7.6, "engine_to_frame_ms": 7.6}
+{"t": 18965.7497121, "kind": "view", "mode": "step", "title": "Make the drums hit at the boom", "total": 1, "away": false, "step": 0, "caption": "Open Packs > Drums > SFX in Browser", "why": "The Browser's Packs hold FL's samples (short recorded sounds); SFX has impact hits.", "ring": null, "region": [64, 148, 314, 1013], "on_target": false, "message": null, "amber": false, "check": "model", "looking": "searching", "looking_for": "SFX", "looking_in": "the Browser", "seq": 82}
+{"t": 18966.0159557, "kind": "view", "mode": "step", "title": "Make the drums hit at the boom", "total": 2, "away": false, "step": 0, "caption": "Open Packs > Drums > SFX in Browser", "why": "The Browser's Packs hold FL's samples (short recorded sounds); SFX has impact hits.", "ring": null, "region": [64, 148, 314, 1013], "on_target": false, "message": null, "amber": false, "check": "model", "looking": "searching", "looking_for": "SFX", "looking_in": "the Browser", "seq": 83}
+{"t": 18966.741637, "kind": "view", "mode": "step", "title": "Make the drums hit at the boom", "total": 3, "away": false, "step": 0, "caption": "Open Packs > Drums > SFX in Browser", "why": "The Browser's Packs hold FL's samples (short recorded sounds); SFX has impact hits.", "ring": null, "region": [64, 148, 314, 1013], "on_target": false, "message": null, "amber": false, "check": "model", "looking": "searching", "looking_for": "SFX", "looking_in": "the Browser", "seq": 84}
+{"t": 18966.9970633, "kind": "vision", "label": "SFX", "current": true, "found": true, "sure": true, "ms": 1203.0, "cost": 0.000111, "wait_ms": 44, "error": null}
+{"t": 18966.9989491, "kind": "view", "mode": "step", "title": "Make the drums hit at the boom", "total": 3, "away": false, "step": 0, "caption": "Open Packs > Drums > SFX in Browser", "why": "The Browser's Packs hold FL's samples (short recorded sounds); SFX has impact hits.", "ring": [97, 870, 177, 892], "region": [64, 148, 314, 1013], "on_target": false, "message": null, "amber": false, "check": "model", "looking": "", "seq": 85}
+{"t": 18966.9990214, "kind": "view", "mode": "step", "title": "Make the drums hit at the boom", "total": 3, "away": false, "step": 0, "caption": "Open Packs > Drums > SFX in Browser", "why": "The Browser's Packs hold FL's samples (short recorded sounds); SFX has impact hits.", "ring": [97, 870, 177, 892], "region": [64, 148, 314, 1013], "on_target": false, "message": null, "amber": false, "check": "model", "looking": "", "seq": 86}
+{"t": 18967.053897, "kind": "plan_done", "plan": "plan5", "error": null, "timings": {"first_event": 977.9, "first_text": 2563.5, "header": 2564.8, "step1": 2849.2, "step2": 3481.5, "step3": 4206.9, "total": 4519.3, "speed": 1.0}, "cost": 0.0697, "answer": "plan", "json": {"kind": "plan", "question": "", "choices": [], "recipe": "", "title": "Make the drums hit at the boom", "params": [], "watch": [], "reads": [], "steps": [{"id": "open_sfx", "caption": "Open Packs > Drums > SFX in Browser", "why": "The Browser's Packs hold FL's samples (short recorded sounds); SFX has impact hits.", "target": {"label": "SFX", "role": "list_item", "within": "browser", "hover": ["SFX"]}, "done_when": "", "hold": false, "needs": "", "mistakes": [], "look": false, "explore": false, "options": [], "track": ""}, {"id": "add_boom", "caption": "Drag Smigen Boom SFX onto the Channel Rack", "why": "Dropping a sample on the Channel Rack makes it a new channel (one instrument row) you can play.", "target": {"label": "Smigen Boom SFX", "role": "list_item", "within": "browser", "hover": ["Smigen Boom SFX*"]}, "done_when": "contains_text(channel.names, \"boom\")", "hold": true, "needs": "", "mistakes": [{"when": "grows(channel.names) and not contains_text(channel.names, \"boom\")", "say": "That's another sound. Ctrl+Z, then drag Smigen Boom SFX."}], "look": false, "explore": false, "options": [], "track": ""}, {"id": "place_hits", "caption": "Click step 1 on Boom, Kick, Clap", "why": "Lighting the first step button on each row makes them all hit together: that's the boom. Press Space to hear it; add more kick steps (1, 5, 9, 13) for a driving beat.", "target": {"label": "", "role": "", "within": "channel_rack", "hover": []}, "done_when": "", "hold": false, "needs": "", "mistakes": [], "look": false, "explore": true, "options": ["Boom + kick on step 1 only", "Kick on 1, 5, 9, 13", "Add 808 Clap on 5 and 13"], "track": ""}], "goal_when": "contains_text(channel.names, \"boom\")", "mistakes": [], "recap": "A drop lands hard when several sounds hit on the same first step. Next we can build the fade-in before it."}}
+{"t": 18967.0545655, "kind": "view", "mode": "step", "title": "Make the drums hit at the boom", "total": 3, "away": false, "step": 0, "caption": "Open Packs > Drums > SFX in Browser", "why": "The Browser's Packs hold FL's samples (short recorded sounds); SFX has impact hits.", "ring": [97, 870, 177, 892], "region": [64, 148, 314, 1013], "on_target": false, "message": null, "amber": false, "check": "model", "looking": "", "seq": 87}
+{"t": 18968.2271737, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Risers"}, "removed": []}
+{"t": 18968.5025556, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Created by Impact Soundworks"}, "removed": []}
+{"t": 18969.3352123, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Risers"}, "removed": []}
+{"t": 18969.8351594, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Created by Impact Soundworks"}, "removed": []}
+{"t": 18970.1137969, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"view.focused": ["browser"], "view.caption": "Browser"}, "removed": []}
+{"t": 18970.9461609, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Sliced loops ideal for Slicex"}, "removed": []}
+{"t": 18971.0070027, "kind": "assumed", "step": "open_sfx", "index": 0}
+{"t": 18971.0079975, "kind": "step", "step": "add_boom", "index": 1, "reason": "assumed"}
+{"t": 18971.0081385, "kind": "view", "mode": "step", "title": "Make the drums hit at the boom", "total": 3, "away": false, "step": 1, "caption": "Drag Smigen Boom SFX onto the Channel Rack", "why": "Dropping a sample on the Channel Rack makes it a new channel (one instrument row) you can play.", "ring": null, "region": null, "on_target": false, "message": null, "amber": false, "check": "local", "looking": "", "seq": 88}
+{"t": 18971.0099721, "kind": "view", "mode": "step", "title": "Make the drums hit at the boom", "total": 3, "away": false, "step": 1, "caption": "Drag Smigen Boom SFX onto the Channel Rack", "why": "Dropping a sample on the Channel Rack makes it a new channel (one instrument row) you can play.", "ring": null, "region": [64, 148, 314, 1013], "on_target": false, "message": null, "amber": false, "check": "local", "looking": "", "seq": 89}
+{"t": 18971.0100518, "kind": "view", "mode": "step", "title": "Make the drums hit at the boom", "total": 3, "away": false, "step": 1, "caption": "Drag Smigen Boom SFX onto the Channel Rack", "why": "Dropping a sample on the Channel Rack makes it a new channel (one instrument row) you can play.", "ring": null, "region": [64, 148, 314, 1013], "on_target": false, "message": null, "amber": false, "check": "local", "looking": "", "seq": 90}
+{"t": 18971.0143048, "kind": "timing", "step": "add_boom", "reason": "assumed", "change_to_frame_ms": 7.3, "engine_to_frame_ms": 6.3, "action_to_frame_ms": 809.8, "action_to_change_ms": 802.5, "action": "mouse:left_up"}
+{"t": 18971.3737369, "kind": "view", "mode": "step", "title": "Make the drums hit at the boom", "total": 3, "away": false, "step": 1, "caption": "Drag Smigen Boom SFX onto the Channel Rack", "why": "Dropping a sample on the Channel Rack makes it a new channel (one instrument row) you can play.", "ring": null, "region": [64, 148, 314, 1013], "on_target": false, "message": null, "amber": false, "check": "local", "looking": "searching", "looking_for": "Smigen Boom SFX", "looking_in": "the Browser", "seq": 91}
+{"t": 18972.7589355, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 18972.9253701, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Instruments\\Orchestral"}, "removed": []}
+{"t": 18973.3142942, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Resize browser"}, "removed": []}
+{"t": 18973.369858, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 18973.7620582, "kind": "step_check", "index": 0, "done": true, "say": "", "ms": 2693, "cost": 0.00407, "error": null}
+{"t": 18973.7622298, "kind": "verify", "index": 0, "ok": true, "reason": ""}
+{"t": 18974.591978, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Instruments\\Keyboard\\Grand Piano.fst"}, "removed": []}
+{"t": 18974.7033493, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Instruments\\Keyboard\\Electric.fst"}, "removed": []}
+{"t": 18974.9252771, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Instruments\\Keyboard\\Close Grand.fst"}, "removed": []}
+{"t": 18975.0307721, "kind": "vision", "label": "Smigen Boom SFX", "current": true, "found": false, "sure": true, "ms": 3601.0, "cost": 0.00235, "wait_ms": 56, "error": null}
+{"t": 18975.2240502, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Instruments\\Keyboard\\Electric.fst"}, "removed": []}
+{"t": 18975.3905364, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Instruments\\Keyboard\\Grand Piano.fst"}, "removed": []}
+{"t": 18975.6689239, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Instruments\\Keyboard\\Rhodes.fst"}, "removed": []}
+{"t": 18975.8355014, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Instruments\\Keyboard\\Stage Grand.fst"}, "removed": []}
+{"t": 18976.0573003, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Instruments\\Orchestral"}, "removed": []}
+{"t": 18976.2238807, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Instruments\\Orchestral\\Brass Section.fst"}, "removed": []}
+{"t": 18976.2796241, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Instruments\\Orchestral\\Choir Ahh.fst"}, "removed": []}
+{"t": 18976.5573206, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Instruments\\Orchestral\\Choir Ooh.fst"}, "removed": []}
+{"t": 18976.72384, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Instruments\\Orchestral\\Strings Section.fst"}, "removed": []}
+{"t": 18976.8906355, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Instruments\\Orchestral\\Strings Solo.fst"}, "removed": []}
+{"t": 18977.0572795, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Instruments\\Orchestral\\Strings Section.fst"}, "removed": []}
+{"t": 18977.5574177, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Instruments\\Orchestral\\Choir Ooh.fst"}, "removed": []}
+{"t": 18978.4462452, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Instruments\\Orchestral\\Choir Ahh.fst"}, "removed": []}
+{"t": 18978.5570769, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Instruments\\Orchestral\\Brass Section.fst"}, "removed": []}
+{"t": 18978.6126571, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 18979.815898, "kind": "vision", "label": "Smigen Boom SFX", "current": true, "found": false, "sure": true, "ms": 4729.0, "cost": 0.00235, "wait_ms": 54, "error": null}
+{"t": 18982.0337865, "kind": "vision", "label": "Smigen Boom SFX", "current": true, "found": false, "sure": true, "ms": 2166.0, "cost": 0.00235, "wait_ms": 50, "error": null}
+{"t": 18982.0356713, "kind": "view", "mode": "step", "title": "Make the drums hit at the boom", "total": 3, "away": false, "step": 1, "caption": "Drag Smigen Boom SFX onto the Channel Rack", "why": "Dropping a sample on the Channel Rack makes it a new channel (one instrument row) you can play.", "ring": null, "region": [64, 148, 314, 1013], "on_target": false, "message": null, "amber": false, "check": "local", "looking": "missed", "looking_for": "Smigen Boom SFX", "looking_in": "the Browser", "seq": 92}
+{"t": 18983.1194324, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Instruments\\Orchestral"}, "removed": []}
+{"t": 18983.1752326, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 18987.3973047, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Resize browser"}, "removed": []}
+{"t": 18987.4527428, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Instruments\\Keyboard\\Grand Piano.fst"}, "removed": []}
+{"t": 18987.5088999, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Instruments\\Keyboard\\Electric.fst"}, "removed": []}
+{"t": 18987.564316, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Instruments\\Keyboard\\Close Grand.fst"}, "removed": []}
+{"t": 18987.6749558, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Instruments\\Keyboard"}, "removed": []}
+{"t": 18987.7307826, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Instruments\\Guitar"}, "removed": []}
+{"t": 18988.2308134, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Instruments\\Bass"}, "removed": []}
+{"t": 18988.7305203, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Instruments\\Guitar"}, "removed": []}
+{"t": 18989.0084743, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Instruments\\Keyboard"}, "removed": []}
+{"t": 18996.452525, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Instruments\\Keyboard\\Close Grand.fst"}, "removed": []}
+{"t": 18996.5082394, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19015.868894, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:00"}, "removed": []}
+{"t": 19030.222195, "kind": "question", "q": "where do i find smigen boom sfx", "more": false, "shot": true}
+{"t": 19032.9998073, "kind": "answer", "q": "where do i find smigen boom sfx", "more": false, "shot": true, "chars": 240, "show": "Browser", "guide": "", "cost": 0.02353, "usage": {"input_tokens": 3098, "output_tokens": 100, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 6534}, "timings": {"first_text": 1394.1, "first_shown": 1394.1, "total": 2692.6}, "error": null, "cancelled": false, "gather_ms": {"screenshot": 0.0, "total": 0.3, "knowledge": 10.0}}
+{"t": 19035.0424491, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00"}, "removed": []}
+{"t": 19035.0974089, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Channel volume: 78%  -5.2dB  0.55"}, "removed": []}
+{"t": 19035.1531492, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 HiHat"}, "removed": []}
+{"t": 19035.2086572, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00"}, "removed": []}
+{"t": 19035.3199791, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19035.3753242, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:00"}, "removed": []}
+{"t": 19035.4312183, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Target mixer track"}, "removed": []}
+{"t": 19035.4863626, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19035.653373, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Instruments\\Bass"}, "removed": []}
+{"t": 19035.7087458, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Acoustic instruments in Directwave"}, "removed": []}
+{"t": 19035.8754669, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "FLEX\\Packs"}, "removed": []}
+{"t": 19036.3826287, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19036.66059, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\FLEX\\Packs\\Arksun Cityscape.flexpack"}, "removed": []}
+{"t": 19036.7712167, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\FLEX\\Packs\\General Midi Library.flexpack"}, "removed": []}
+{"t": 19037.0490274, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\FLEX\\Packs\\Melodic Techno.flexpack"}, "removed": []}
+{"t": 19037.2159766, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\FLEX\\Packs\\Mobile Synth Pluck.flexpack"}, "removed": []}
+{"t": 19037.3272063, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\FLEX\\Packs\\Mobile Tuned 808 Bass.flexpack"}, "removed": []}
+{"t": 19037.4380133, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\FLEX\\Packs\\Olbaid Compendium.flexpack"}, "removed": []}
+{"t": 19037.6046472, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Acoustic instruments in Directwave"}, "removed": []}
+{"t": 19037.8268484, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\FLEX\\Packs\\Olbaid Compendium.flexpack"}, "removed": []}
+{"t": 19038.1600388, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\FLEX\\Packs\\Mobile Tuned 808 Bass.flexpack"}, "removed": []}
+{"t": 19038.271231, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\FLEX\\Packs\\Mobile Synth Pluck.flexpack"}, "removed": []}
+{"t": 19038.4936336, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\FLEX\\Packs\\Melodic Techno.flexpack"}, "removed": []}
+{"t": 19038.6048326, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\FLEX\\Packs\\General Midi Library.flexpack"}, "removed": []}
+{"t": 19038.8267494, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\FLEX\\Packs\\Arksun Cityscape.flexpack"}, "removed": []}
+{"t": 19039.8828142, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "FLEX\\Packs"}, "removed": []}
+{"t": 19042.7152868, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "FLEX"}, "removed": []}
+{"t": 19042.7710193, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Drums (ModeAudio)\\Toms"}, "removed": []}
+{"t": 19042.8265018, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "FLEX\\Packs"}, "removed": []}
+{"t": 19042.8823486, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\FLEX\\Packs\\Arksun Cityscape.flexpack"}, "removed": []}
+{"t": 19042.9930928, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Browser: STARRED"}, "removed": []}
+{"t": 19043.2713867, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Browser: SOUNDS"}, "removed": []}
+{"t": 19043.3264971, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Drums (ModeAudio)\\Snares"}, "removed": []}
+{"t": 19043.493377, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Drums (ModeAudio)\\Toms"}, "removed": []}
+{"t": 19043.6048013, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\FLEX\\Packs\\General Midi Library.flexpack"}, "removed": []}
+{"t": 19043.6602362, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "FLEX\\Packs"}, "removed": []}
+{"t": 19043.7154641, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Drums (ModeAudio)\\SFX"}, "removed": []}
+{"t": 19043.7715343, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Drums (ModeAudio)\\Cymbals"}, "removed": []}
+{"t": 19043.9379072, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Miscellaneous patches"}, "removed": []}
+{"t": 19044.6043831, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "One shot drum samples and FPC drum kits"}, "removed": []}
+{"t": 19044.6596771, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "FLP projects"}, "removed": []}
+{"t": 19044.8263636, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Sorted packs of samples / patches"}, "removed": []}
+{"t": 19045.4376894, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "One shot drum samples and FPC drum kits"}, "removed": []}
+{"t": 19045.8268286, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Sorted packs of samples / patches"}, "removed": []}
+{"t": 19046.1043788, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "One shot drum samples and FPC drum kits"}, "removed": []}
+{"t": 19046.3267197, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19046.7710629, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Drums\\Cymbals"}, "removed": []}
+{"t": 19047.493158, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19047.6040734, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:00"}, "removed": []}
+{"t": 19047.6598538, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:00"}, "removed": []}
+{"t": 19049.1596948, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19049.2154663, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "One shot drum samples and FPC drum kits"}, "removed": []}
+{"t": 19049.4374565, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Drums\\Cymbals"}, "removed": []}
+{"t": 19049.4935478, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Drums\\Hats"}, "removed": []}
+{"t": 19049.5488357, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Drums\\Kits"}, "removed": []}
+{"t": 19049.6041327, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Drums\\Percussion"}, "removed": []}
+{"t": 19049.7153766, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Drums\\SFX"}, "removed": []}
+{"t": 19049.7709961, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Drums\\Snares"}, "removed": []}
+{"t": 19049.9933155, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Drums\\SFX"}, "removed": []}
+{"t": 19050.2158917, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Alb Sweep SFX.wav"}, "removed": []}
+{"t": 19050.4933369, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\FPC Bleep SFX.wav"}, "removed": []}
+{"t": 19050.7712108, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Flitered Plastic SFX.wav"}, "removed": []}
+{"t": 19050.8263136, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Flitered Ping SFX.wav"}, "removed": []}
+{"t": 19050.8820868, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Blang SFX 3.wav"}, "removed": []}
+{"t": 19050.93781, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Blang SFX 1.wav"}, "removed": []}
+{"t": 19050.9931607, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Blang SFX 3.wav"}, "removed": []}
+{"t": 19051.0485338, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Bracke Burp SFX.wav"}, "removed": []}
+{"t": 19051.1041403, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Chromo SFX.wav"}, "removed": []}
+{"t": 19051.159952, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Ekit SFX.wav"}, "removed": []}
+{"t": 19051.2154528, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Gill SFX 1.wav"}, "removed": []}
+{"t": 19051.3820557, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Nuked SFX 3.wav"}, "removed": []}
+{"t": 19051.770777, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Toy Frog SFX.wav"}, "removed": []}
+{"t": 19051.8264145, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Toy Scritch SFX.wav"}, "removed": []}
+{"t": 19052.1042328, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Toy Rip SFX.wav"}, "removed": []}
+{"t": 19052.2153269, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Toy Frog SFX.wav"}, "removed": []}
+{"t": 19052.2710254, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Toy Bird SFX.wav"}, "removed": []}
+{"t": 19052.3264646, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Toidiling Lazer SFX.wav"}, "removed": []}
+{"t": 19052.6598267, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Stomper OhNo SFX.wav"}, "removed": []}
+{"t": 19052.7708987, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Stomper Lazer SFX.wav"}, "removed": []}
+{"t": 19052.8818932, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Spooky Crash SFX.wav"}, "removed": []}
+{"t": 19052.9375061, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Wind SFX.wav"}, "removed": []}
+{"t": 19052.9931734, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Whistle SFX.wav"}, "removed": []}
+{"t": 19053.1041357, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Tri SFX 2.wav"}, "removed": []}
+{"t": 19053.3264668, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Whistle SFX.wav"}, "removed": []}
+{"t": 19053.6040613, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Wind SFX.wav"}, "removed": []}
+{"t": 19053.6604121, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Spooky Crash SFX.wav"}, "removed": []}
+{"t": 19053.8821486, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Stomper Lazer SFX.wav"}, "removed": []}
+{"t": 19054.2152333, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Stomper OhNo SFX.wav"}, "removed": []}
+{"t": 19054.3821012, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Stomper Swsh SFX.wav"}, "removed": []}
+{"t": 19054.9930603, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Stomper Lazer SFX.wav"}, "removed": []}
+{"t": 19055.0489821, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Spooky Crash SFX.wav"}, "removed": []}
+{"t": 19055.1040812, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Wind SFX.wav"}, "removed": []}
+{"t": 19055.2151371, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Whistle SFX.wav"}, "removed": []}
+{"t": 19055.2707435, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Tri SFX 2.wav"}, "removed": []}
+{"t": 19055.4934319, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Whistle SFX.wav"}, "removed": []}
+{"t": 19055.9376128, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Wind SFX.wav"}, "removed": []}
+{"t": 19056.048603, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Spooky Crash SFX.wav"}, "removed": []}
+{"t": 19056.3821879, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Wind SFX.wav"}, "removed": []}
+{"t": 19056.5484694, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Whistle SFX.wav"}, "removed": []}
+{"t": 19056.7152916, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Tri SFX 2.wav"}, "removed": []}
+{"t": 19057.2154471, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Tri SFX 1.wav"}, "removed": []}
+{"t": 19057.270808, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Squeek SFX.wav"}, "removed": []}
+{"t": 19057.3264551, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Holl SFX.wav"}, "removed": []}
+{"t": 19057.4375328, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Boom SFX.wav"}, "removed": []}
+{"t": 19058.3334309, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Holl SFX.wav"}, "removed": []}
+{"t": 19058.3887461, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Squeek SFX.wav"}, "removed": []}
+{"t": 19058.4442111, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Tri SFX 1.wav"}, "removed": []}
+{"t": 19058.500163, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Tri SFX 2.wav"}, "removed": []}
+{"t": 19058.5552088, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19059.7535711, "kind": "card_pin", "at": [338, 605]}
+{"t": 19061.0552757, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Holl SFX.wav"}, "removed": []}
+{"t": 19061.1108122, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Boom SFX.wav"}, "removed": []}
+{"t": 19061.2775617, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19061.3333656, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Target mixer track"}, "removed": []}
+{"t": 19061.6664847, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19061.7774073, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Block SFX.wav"}, "removed": []}
+{"t": 19061.999814, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Boom SFX.wav"}, "removed": []}
+{"t": 19062.2847222, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Dragging Smigen Boom SFX.wav"}, "removed": []}
+{"t": 19063.0625904, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19063.3499464, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"view.focused": ["channel_rack"], "view.caption": "Channel rack"}, "removed": []}
+{"t": 19063.3574077, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 5, "channel.selected_name": "Sampler", "channel.selected_track": 0, "channel.names": ["808 Kick", "808 Clap", "808 HiHat", "808 Snare", "FLEX Bass", "Sampler"], "channel.routes": {"808 Kick": 1, "808 Clap": 2, "808 HiHat": 3, "808 Snare": 4, "FLEX Bass": 5, "Sampler": 0}}, "removed": []}
+{"t": 19063.357589, "kind": "mistake", "step": "add_boom", "say": "That's another sound. Ctrl+Z, then drag Smigen Boom SFX."}
+{"t": 19063.3576438, "kind": "view", "mode": "step", "title": "Make the drums hit at the boom", "total": 3, "away": false, "step": 1, "caption": "Drag Smigen Boom SFX onto the Channel Rack", "why": "Dropping a sample on the Channel Rack makes it a new channel (one instrument row) you can play.", "ring": null, "region": [64, 148, 314, 1013], "on_target": false, "message": "That's another sound. Ctrl+Z, then drag Smigen Boom SFX.", "amber": false, "check": "local", "looking": "missed", "looking_for": "Smigen Boom SFX", "looking_in": "the Browser", "seq": 93}
+{"t": 19063.3637606, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"hover.label": "Loading: smigen boom sfx.wav", "channel.selected_name": "Smigen Boom SFX", "channel.names": ["808 Kick", "808 Clap", "808 HiHat", "808 Snare", "FLEX Bass", "Smigen Boom SFX"], "channel.routes": {"808 Kick": 1, "808 Clap": 2, "808 HiHat": 3, "808 Snare": 4, "FLEX Bass": 5, "Sampler": 0, "Smigen Boom SFX": 0}}, "removed": []}
+{"t": 19063.3639321, "kind": "step", "step": "place_hits", "index": 2, "reason": "advance"}
+{"t": 19063.3640212, "kind": "view", "mode": "step", "title": "Make the drums hit at the boom", "total": 3, "away": false, "step": 2, "caption": "Click step 1 on Boom, Kick, Clap", "why": "Lighting the first step button on each row makes them all hit together: that's the boom. Press Space to hear it; add more kick steps (1, 5, 9, 13) for a driving beat.", "ring": null, "region": null, "on_target": false, "message": null, "amber": false, "check": "explore", "looking": "", "explore": true, "options": ["Boom + kick on step 1 only", "Kick on 1, 5, 9, 13", "Add 808 Clap on 5 and 13"], "now": "", "hear": false, "hearing": false, "keep": "Done", "seq": 94}
+{"t": 19063.3681028, "kind": "timing", "step": "place_hits", "reason": "advance", "change_to_frame_ms": 4.3, "engine_to_frame_ms": 4.1, "action_to_frame_ms": 28.7, "action_to_change_ms": 24.4, "action": "mouse:left_up"}
+{"t": 19063.4172664, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"hover.label": "Target mixer track"}, "removed": []}
+{"t": 19063.6379804, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19065.0264477, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Target mixer track"}, "removed": []}
+{"t": 19065.0822963, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19065.1374772, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Smigen Wind SFX.wav"}, "removed": []}
+{"t": 19065.4154383, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Stomper OhNo SFX.wav"}, "removed": []}
+{"t": 19065.7487976, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19073.9162076, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Channel volume: 78%  -5.2dB  0.55"}, "removed": []}
+{"t": 19074.026087, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Target mixer track"}, "removed": []}
+{"t": 19074.2483172, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19074.3041155, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 Snare"}, "removed": []}
+{"t": 19074.4153311, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19074.4706842, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 HiHat"}, "removed": []}
+{"t": 19074.5818097, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 Clap"}, "removed": []}
+{"t": 19074.6371548, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Select"}, "removed": []}
+{"t": 19074.7484791, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19074.8043981, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00"}, "removed": []}
+{"t": 19075.0997197, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 0, "channel.selected_name": "808 Kick", "channel.selected_track": 1}, "removed": []}
+{"t": 19075.6406582, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 1, "channel.selected_name": "808 Clap", "channel.selected_track": 2}, "removed": []}
+{"t": 19076.0756152, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 2, "channel.selected_name": "808 HiHat", "channel.selected_track": 3}, "removed": []}
+{"t": 19076.811427, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 3, "channel.selected_name": "808 Snare", "channel.selected_track": 4}, "removed": []}
+{"t": 19077.7862551, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 4, "channel.selected_name": "FLEX Bass", "channel.selected_track": 5}, "removed": []}
+{"t": 19080.1370631, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:00"}, "removed": []}
+{"t": 19080.2486719, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00"}, "removed": []}
+{"t": 19081.1106346, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 5, "channel.selected_name": "Smigen Boom SFX", "channel.selected_track": 0}, "removed": []}
+{"t": 19082.0893639, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"transport.playing": 1}, "removed": []}
+{"t": 19082.3113184, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:00"}, "removed": []}
+{"t": 19084.0884139, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00"}, "removed": []}
+{"t": 19088.5337859, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"transport.playing": 0}, "removed": []}
+{"t": 19090.3666114, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:00"}, "removed": []}
+{"t": 19094.4769819, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00"}, "removed": []}
+{"t": 19094.7548828, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:00"}, "removed": []}
+{"t": 19099.7549386, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:00"}, "removed": []}
+{"t": 19100.0882753, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00"}, "removed": []}
+{"t": 19100.1995766, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19101.8106716, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00"}, "removed": []}
+{"t": 19102.0333867, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19102.3783906, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 0, "channel.selected_name": "808 Kick", "channel.selected_track": 1}, "removed": []}
+{"t": 19102.6435637, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00"}, "removed": []}
+{"t": 19102.7549856, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19102.9767908, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:00"}, "removed": []}
+{"t": 19103.2546699, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19103.4217139, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00"}, "removed": []}
+{"t": 19103.6992604, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19104.3112293, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:00"}, "removed": []}
+{"t": 19105.0327478, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:00"}, "removed": []}
+{"t": 19109.1435089, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:00"}, "removed": []}
+{"t": 19109.1989316, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:00"}, "removed": []}
+{"t": 19109.2544912, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:00"}, "removed": []}
+{"t": 19109.3661473, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:00"}, "removed": []}
+{"t": 19110.8657841, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:00"}, "removed": []}
+{"t": 19111.032464, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:15:00"}, "removed": []}
+{"t": 19111.1434505, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:00"}, "removed": []}
+{"t": 19111.421115, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:00"}, "removed": []}
+{"t": 19111.6993405, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"hover.label": "1:14:00"}, "removed": []}
+{"t": 19112.032129, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:00"}, "removed": []}
+{"t": 19112.1433526, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:00"}, "removed": []}
+{"t": 19112.5881306, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:00"}, "removed": []}
+{"t": 19112.9246166, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 1, "channel.selected_name": "808 Clap", "channel.selected_track": 2}, "removed": []}
+{"t": 19113.1434729, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:00"}, "removed": []}
+{"t": 19113.1991781, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:00"}, "removed": []}
+{"t": 19113.3657728, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:00"}, "removed": []}
+{"t": 19113.5878037, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:00"}, "removed": []}
+{"t": 19113.9765899, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19114.0322797, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00"}, "removed": []}
+{"t": 19114.1989318, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19114.7544684, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00"}, "removed": []}
+{"t": 19115.0325206, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19115.1330808, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 2, "channel.selected_name": "808 HiHat", "channel.selected_track": 3}, "removed": []}
+{"t": 19115.3096972, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00"}, "removed": []}
+{"t": 19115.3654367, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19115.4210698, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:00"}, "removed": []}
+{"t": 19115.6993198, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:00"}, "removed": []}
+{"t": 19116.143159, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:00"}, "removed": []}
+{"t": 19116.1986839, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:00"}, "removed": []}
+{"t": 19116.2545726, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:00"}, "removed": []}
+{"t": 19116.3653673, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:00"}, "removed": []}
+{"t": 19116.97244, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 3, "channel.selected_name": "808 Snare", "channel.selected_track": 4}, "removed": []}
+{"t": 19117.1988401, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:00"}, "removed": []}
+{"t": 19117.2544256, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:00"}, "removed": []}
+{"t": 19117.309938, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:00"}, "removed": []}
+{"t": 19117.4211178, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:00"}, "removed": []}
+{"t": 19117.6431041, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:00"}, "removed": []}
+{"t": 19117.9214194, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:00"}, "removed": []}
+{"t": 19117.9765714, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19118.0324476, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00"}, "removed": []}
+{"t": 19118.0877626, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19118.4209467, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00"}, "removed": []}
+{"t": 19118.4768368, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19118.6509157, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 4, "channel.selected_name": "FLEX Bass", "channel.selected_track": 5}, "removed": []}
+{"t": 19118.8100447, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00"}, "removed": []}
+{"t": 19118.9211514, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19119.0875005, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:00"}, "removed": []}
+{"t": 19119.3098763, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:00"}, "removed": []}
+{"t": 19119.5876428, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:00"}, "removed": []}
+{"t": 19119.7543278, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:00"}, "removed": []}
+{"t": 19119.8652185, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:00"}, "removed": []}
+{"t": 19120.0876777, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:00"}, "removed": []}
+{"t": 19120.7556884, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 5, "channel.selected_name": "Smigen Boom SFX", "channel.selected_track": 0}, "removed": []}
+{"t": 19120.9209622, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:00"}, "removed": []}
+{"t": 19120.9762426, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:00"}, "removed": []}
+{"t": 19121.0321357, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:00"}, "removed": []}
+{"t": 19121.1983901, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:00"}, "removed": []}
+{"t": 19121.5874985, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:00"}, "removed": []}
+{"t": 19121.643184, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19121.7546934, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00"}, "removed": []}
+{"t": 19121.9764494, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19122.3653259, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00"}, "removed": []}
+{"t": 19122.5878971, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19123.0878197, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Playing step"}, "removed": []}
+{"t": 19123.1432457, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19124.4767415, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"transport.playing": 1}, "removed": []}
+{"t": 19127.9211107, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"transport.playing": 0}, "removed": []}
+{"t": 19136.6428419, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 Snare"}, "removed": []}
+{"t": 19136.6983877, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 HiHat"}, "removed": []}
+{"t": 19136.8094565, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 Clap"}, "removed": []}
+{"t": 19137.0872764, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 Kick"}, "removed": []}
+{"t": 19137.4762543, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Select"}, "removed": []}
+{"t": 19137.7539437, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19137.9761449, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Channel display filter"}, "removed": []}
+{"t": 19138.0870519, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19138.1429135, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 Clap"}, "removed": []}
+{"t": 19138.309538, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 Kick"}, "removed": []}
+{"t": 19138.6424983, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19138.7539448, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 Kick"}, "removed": []}
+{"t": 19138.9205631, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19140.0317626, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 Kick"}, "removed": []}
+{"t": 19140.2540447, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19142.1984682, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:00"}, "removed": []}
+{"t": 19142.2539116, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19142.3092928, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Select"}, "removed": []}
+{"t": 19142.3650376, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 Kick"}, "removed": []}
+{"t": 19142.4206479, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Target mixer track"}, "removed": []}
+{"t": 19142.4763301, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Channel volume: 78%  -5.2dB  0.55"}, "removed": []}
+{"t": 19142.6429167, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19147.4760606, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Channel panning: Centered"}, "removed": []}
+{"t": 19147.698454, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Target mixer track"}, "removed": []}
+{"t": 19147.7537781, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 Clap"}, "removed": []}
+{"t": 19147.8094727, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00"}, "removed": []}
+{"t": 19147.8647993, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19147.9202764, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00"}, "removed": []}
+{"t": 19148.0870108, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:00"}, "removed": []}
+{"t": 19148.1981652, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:00"}, "removed": []}
+{"t": 19148.2535529, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Select"}, "removed": []}
+{"t": 19148.3091569, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 Kick"}, "removed": []}
+{"t": 19148.4207143, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19148.6984263, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 Kick"}, "removed": []}
+{"t": 19153.7534478, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:00"}, "removed": []}
+{"t": 19153.8090347, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19153.9206108, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:00"}, "removed": []}
+{"t": 19153.9755779, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Playing step"}, "removed": []}
+{"t": 19154.0315018, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:00"}, "removed": []}
+{"t": 19154.086821, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19154.2534284, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Pattern selector"}, "removed": []}
+{"t": 19154.3088808, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19154.4756502, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Loop mode"}, "removed": []}
+{"t": 19154.5316909, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19154.6980803, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19154.7533988, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00"}, "removed": []}
+{"t": 19154.8089428, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:00"}, "removed": []}
+{"t": 19155.0316928, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 Kick"}, "removed": []}
+{"t": 19155.197941, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19155.8645325, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 Kick"}, "removed": []}
+{"t": 19156.2346156, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"view.focused": ["plugin", "plugin_generator"], "view.caption": "808 Kick (Insert 1)", "plugin.focused": "Basic 808 Kick", "channel.selected": 0, "channel.selected_name": "808 Kick", "channel.selected_track": 1}, "removed": []}
+{"t": 19156.2362907, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_mixer_track", "changed": {"mixer.selected": 1, "mixer.selected_name": "Insert 1", "mixer.slots": [null, null, null, null, null, null, null, null, null, null], "mixer.slots_used": 0}, "removed": []}
+{"t": 19156.8577164, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Close"}, "removed": []}
+{"t": 19157.1945311, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"view.focused": ["channel_rack"], "view.caption": "Channel rack", "plugin.focused": null}, "removed": []}
+{"t": 19157.2469361, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19157.3023357, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:00"}, "removed": []}
+{"t": 19157.3575288, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19157.4133078, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 Kick"}, "removed": []}
+{"t": 19157.4688506, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19157.7482704, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Target mixer track"}, "removed": []}
+{"t": 19158.0798385, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19158.3577706, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Target mixer track"}, "removed": []}
+{"t": 19158.8902053, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_mixer_track", "changed": {"hover.label": "Target mixer track: Insert 2", "mixer.selected": 2, "mixer.selected_name": "Insert 2", "channel.selected_track": 2, "channel.routes": {"808 Kick": 2, "808 Clap": 2, "808 HiHat": 3, "808 Snare": 4, "FLEX Bass": 5, "Sampler": 0, "Smigen Boom SFX": 0}}, "removed": []}
+{"t": 19158.9178587, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_mixer_track", "changed": {"hover.label": "Target mixer track: Insert 3", "mixer.selected": 3, "mixer.selected_name": "Insert 3", "channel.selected_track": 3, "channel.routes": {"808 Kick": 3, "808 Clap": 2, "808 HiHat": 3, "808 Snare": 4, "FLEX Bass": 5, "Sampler": 0, "Smigen Boom SFX": 0}}, "removed": []}
+{"t": 19158.9690524, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"hover.label": "Target mixer track: Insert 4", "mixer.selected": 4, "mixer.selected_name": "Insert 4", "channel.selected_track": 4, "channel.routes": {"808 Kick": 4, "808 Clap": 2, "808 HiHat": 3, "808 Snare": 4, "FLEX Bass": 5, "Sampler": 0, "Smigen Boom SFX": 0}}, "removed": []}
+{"t": 19159.0515565, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_mixer_track", "changed": {"hover.label": "Target mixer track: Insert 5", "mixer.selected": 5, "mixer.selected_name": "Insert 5", "channel.selected_track": 5, "channel.routes": {"808 Kick": 5, "808 Clap": 2, "808 HiHat": 3, "808 Snare": 4, "FLEX Bass": 5, "Sampler": 0, "Smigen Boom SFX": 0}}, "removed": []}
+{"t": 19159.3802244, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_mixer_track", "changed": {"hover.label": "Target mixer track: Insert 4", "mixer.selected": 4, "mixer.selected_name": "Insert 4", "channel.selected_track": 4, "channel.routes": {"808 Kick": 4, "808 Clap": 2, "808 HiHat": 3, "808 Snare": 4, "FLEX Bass": 5, "Sampler": 0, "Smigen Boom SFX": 0}}, "removed": []}
+{"t": 19159.4344413, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_mixer_track", "changed": {"hover.label": "Target mixer track: Insert 3", "mixer.selected": 3, "mixer.selected_name": "Insert 3", "channel.selected_track": 3, "channel.routes": {"808 Kick": 3, "808 Clap": 2, "808 HiHat": 3, "808 Snare": 4, "FLEX Bass": 5, "Sampler": 0, "Smigen Boom SFX": 0}}, "removed": []}
+{"t": 19159.4965822, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_mixer_track", "changed": {"hover.label": "Target mixer track: Insert 2", "mixer.selected": 2, "mixer.selected_name": "Insert 2", "channel.selected_track": 2, "channel.routes": {"808 Kick": 2, "808 Clap": 2, "808 HiHat": 3, "808 Snare": 4, "FLEX Bass": 5, "Sampler": 0, "Smigen Boom SFX": 0}}, "removed": []}
+{"t": 19160.3312925, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_mixer_track", "changed": {"hover.label": "Target mixer track: Insert 1", "mixer.selected": 1, "mixer.selected_name": "Insert 1", "channel.selected_track": 1, "channel.routes": {"808 Kick": 1, "808 Clap": 2, "808 HiHat": 3, "808 Snare": 4, "FLEX Bass": 5, "Sampler": 0, "Smigen Boom SFX": 0}}, "removed": []}
+{"t": 19160.580135, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Target mixer track"}, "removed": []}
+{"t": 19160.746794, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Channel volume: 78%  -5.2dB  0.55"}, "removed": []}
+{"t": 19160.8575449, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Channel panning: Centered"}, "removed": []}
+{"t": 19160.9684252, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Mute / solo"}, "removed": []}
+{"t": 19161.0245328, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19162.1351864, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Target mixer track"}, "removed": []}
+{"t": 19162.191064, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:00"}, "removed": []}
+{"t": 19162.2465226, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:00"}, "removed": []}
+{"t": 19162.3020114, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:04:00"}, "removed": []}
+{"t": 19162.3578868, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:10:00"}, "removed": []}
+{"t": 19162.4131525, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:11:00"}, "removed": []}
+{"t": 19162.4685011, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:12:00"}, "removed": []}
+{"t": 19163.4134153, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:10:00"}, "removed": []}
+{"t": 19163.4685836, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19164.913105, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Playing step"}, "removed": []}
+{"t": 19164.9685798, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:00"}, "removed": []}
+{"t": 19165.0240763, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:00"}, "removed": []}
+{"t": 19165.1350303, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:00"}, "removed": []}
+{"t": 19166.913051, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19166.9682603, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19167.0238966, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00"}, "removed": []}
+{"t": 19167.0797775, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:00"}, "removed": []}
+{"t": 19167.1914698, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:00"}, "removed": []}
+{"t": 19167.2462761, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00"}, "removed": []}
+{"t": 19167.3576553, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Select"}, "removed": []}
+{"t": 19167.4687552, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00"}, "removed": []}
+{"t": 19167.6907803, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Select"}, "removed": []}
+{"t": 19168.0242149, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19168.5795965, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00"}, "removed": []}
+{"t": 19168.6353707, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19168.8023232, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00"}, "removed": []}
+{"t": 19168.8569808, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Select"}, "removed": []}
+{"t": 19168.9132618, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19171.190795, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Select"}, "removed": []}
+{"t": 19171.2462453, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Smigen Boom SFX"}, "removed": []}
+{"t": 19171.3015225, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "FLEX Bass"}, "removed": []}
+{"t": 19171.3572542, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 Snare"}, "removed": []}
+{"t": 19171.468158, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 HiHat"}, "removed": []}
+{"t": 19171.6907506, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 Clap"}, "removed": []}
+{"t": 19172.0239873, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Select"}, "removed": []}
+{"t": 19172.1910284, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19172.3572938, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00"}, "removed": []}
+{"t": 19172.7464142, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 Clap"}, "removed": []}
+{"t": 19173.1351475, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19173.24605, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 Kick"}, "removed": []}
+{"t": 19173.4130486, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19173.5240543, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 Kick"}, "removed": []}
+{"t": 19173.8017051, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 Clap"}, "removed": []}
+{"t": 19173.8571748, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19173.9679865, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "808 Snare"}, "removed": []}
+{"t": 19174.0238309, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "FLEX Bass"}, "removed": []}
+{"t": 19174.1907012, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Smigen Boom SFX"}, "removed": []}
+{"t": 19175.0792833, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00"}, "removed": []}
+{"t": 19175.4966247, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 4, "channel.selected_name": "FLEX Bass", "channel.selected_track": 5}, "removed": []}
+{"t": 19176.0401598, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 3, "channel.selected_name": "808 Snare", "channel.selected_track": 4}, "removed": []}
+{"t": 19176.4761631, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 4, "channel.selected_name": "FLEX Bass", "channel.selected_track": 5}, "removed": []}
+{"t": 19179.4682687, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:00"}, "removed": []}
+{"t": 19179.5237335, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:00"}, "removed": []}
+{"t": 19179.579324, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19180.412899, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:00"}, "removed": []}
+{"t": 19180.4681054, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:15:00"}, "removed": []}
+{"t": 19180.5232855, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:00"}, "removed": []}
+{"t": 19180.5791091, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:02:00"}, "removed": []}
+{"t": 19180.6471553, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 3, "channel.selected_name": "808 Snare", "channel.selected_track": 4}, "removed": []}
+{"t": 19180.7464685, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"hover.label": "2:01:00"}, "removed": []}
+{"t": 19181.2459714, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:02:00"}, "removed": []}
+{"t": 19182.8012669, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:00"}, "removed": []}
+{"t": 19182.8568305, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:00"}, "removed": []}
+{"t": 19182.9129851, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Playing step"}, "removed": []}
+{"t": 19182.9683838, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:00"}, "removed": []}
+{"t": 19183.0236283, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:00"}, "removed": []}
+{"t": 19183.134375, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:15:00"}, "removed": []}
+{"t": 19183.2459424, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:00"}, "removed": []}
+{"t": 19183.6907294, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:00"}, "removed": []}
+{"t": 19183.7459964, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:00"}, "removed": []}
+{"t": 19183.8570289, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:02:00"}, "removed": []}
+{"t": 19184.634882, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:15:00"}, "removed": []}
+{"t": 19184.6902235, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:00"}, "removed": []}
+{"t": 19184.7461164, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:00"}, "removed": []}
+{"t": 19184.8015186, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19184.8568161, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00"}, "removed": []}
+{"t": 19184.9684672, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:00"}, "removed": []}
+{"t": 19185.0796957, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:00"}, "removed": []}
+{"t": 19185.2457943, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00"}, "removed": []}
+{"t": 19185.4901702, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 4, "channel.selected_name": "FLEX Bass", "channel.selected_track": 5}, "removed": []}
+{"t": 19185.9685908, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"hover.label": "1:02:00"}, "removed": []}
+{"t": 19186.0792186, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"hover.label": "1:01:00"}, "removed": []}
+{"t": 19186.9481182, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 1, "channel.selected_name": "808 Clap", "channel.selected_track": 2}, "removed": []}
+{"t": 19187.2273195, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 2, "channel.selected_name": "808 HiHat", "channel.selected_track": 3}, "removed": []}
+{"t": 19187.4496541, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 3, "channel.selected_name": "808 Snare", "channel.selected_track": 4}, "removed": []}
+{"t": 19187.6347784, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:00"}, "removed": []}
+{"t": 19187.6901417, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:00"}, "removed": []}
+{"t": 19188.3014377, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:00"}, "removed": []}
+{"t": 19188.3569391, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19188.4125756, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Stomper Tin SFX.wav"}, "removed": []}
+{"t": 19188.4680493, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Toy Bird SFX.wav"}, "removed": []}
+{"t": 19188.5236275, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "C:\\Program Files\\Image-Line\\FL Studio 2025\\Data\\Patches\\Packs\\Drums\\SFX\\Toy Frog SFX.wav"}, "removed": []}
+{"t": 19188.6347414, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19189.079408, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Sample preview"}, "removed": []}
+{"t": 19189.135022, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19193.8012118, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:00"}, "removed": []}
+{"t": 19194.24552, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19194.3012077, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:00"}, "removed": []}
+{"t": 19194.467829, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:00"}, "removed": []}
+{"t": 19194.523027, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19194.6901877, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00"}, "removed": []}
+{"t": 19194.8013206, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19195.023663, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00"}, "removed": []}
+{"t": 19195.0791378, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:00"}, "removed": []}
+{"t": 19195.2455108, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:00"}, "removed": []}
+{"t": 19195.4123727, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:00"}, "removed": []}
+{"t": 19195.46766, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:00"}, "removed": []}
+{"t": 19195.5234658, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:00"}, "removed": []}
+{"t": 19199.4121866, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:00"}, "removed": []}
+{"t": 19199.467942, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19199.5233731, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00"}, "removed": []}
+{"t": 19199.745322, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19199.8012925, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00"}, "removed": []}
+{"t": 19199.9122711, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:00"}, "removed": []}
+{"t": 19199.9675029, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:00"}, "removed": []}
+{"t": 19200.0234729, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00"}, "removed": []}
+{"t": 19200.0791857, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Select"}, "removed": []}
+{"t": 19200.5788383, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19200.6344623, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:00"}, "removed": []}
+{"t": 19200.6901762, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:03:00"}, "removed": []}
+{"t": 19200.745689, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:13:00"}, "removed": []}
+{"t": 19200.8011906, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:11:00"}, "removed": []}
+{"t": 19200.9125598, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:12:00"}, "removed": []}
+{"t": 19200.9677947, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:13:00"}, "removed": []}
+{"t": 19202.5787961, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:00"}, "removed": []}
+{"t": 19202.634148, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:00"}, "removed": []}
+{"t": 19202.6900042, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19202.7457275, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00"}, "removed": []}
+{"t": 19202.8010271, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19202.8567404, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:00"}, "removed": []}
+{"t": 19202.9122768, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00"}, "removed": []}
+{"t": 19203.189981, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Select"}, "removed": []}
+{"t": 19203.3013266, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00"}, "removed": []}
+{"t": 19203.3566913, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:00"}, "removed": []}
+{"t": 19203.4120872, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00"}, "removed": []}
+{"t": 19203.5787558, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19204.4122844, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00"}, "removed": []}
+{"t": 19204.4675048, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:00"}, "removed": []}
+{"t": 19204.5230072, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:00"}, "removed": []}
+{"t": 19204.6346773, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:00"}, "removed": []}
+{"t": 19204.6903001, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:00"}, "removed": []}
+{"t": 19204.8013506, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:00"}, "removed": []}
+{"t": 19205.1721283, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 1, "channel.selected_name": "808 Clap", "channel.selected_track": 2}, "removed": []}
+{"t": 19205.74564, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"hover.label": "1:10:00"}, "removed": []}
+{"t": 19206.3010113, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:00"}, "removed": []}
+{"t": 19206.6342872, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:00"}, "removed": []}
+{"t": 19206.6900168, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:00"}, "removed": []}
+{"t": 19207.0202946, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 2, "channel.selected_name": "808 HiHat", "channel.selected_track": 3}, "removed": []}
+{"t": 19207.8491691, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 4, "channel.selected_name": "FLEX Bass", "channel.selected_track": 5}, "removed": []}
+{"t": 19208.3280329, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 3, "channel.selected_name": "808 Snare", "channel.selected_track": 4}, "removed": []}
+{"t": 19209.7451587, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:00"}, "removed": []}
+{"t": 19209.8565259, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19212.6340923, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00"}, "removed": []}
+{"t": 19212.68949, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19212.7453552, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00"}, "removed": []}
+{"t": 19212.9120061, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19213.1596925, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 0, "channel.selected_name": "808 Kick", "channel.selected_track": 1}, "removed": []}
+{"t": 19213.3014793, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19213.3565498, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"hover.label": "1:09:00"}, "removed": []}
+{"t": 19213.4122877, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"hover.label": "1:13:00"}, "removed": []}
+{"t": 19213.468125, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"hover.label": "1:14:00"}, "removed": []}
+{"t": 19214.3563483, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:00"}, "removed": []}
+{"t": 19214.5852013, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 4, "channel.selected_name": "FLEX Bass", "channel.selected_track": 5}, "removed": []}
+{"t": 19214.8014529, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"hover.label": "1:12:00"}, "removed": []}
+{"t": 19215.1343527, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"hover.label": "1:13:00"}, "removed": []}
+{"t": 19215.4396967, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 1, "channel.selected_name": "808 Clap", "channel.selected_track": 2}, "removed": []}
+{"t": 19216.1845079, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 3, "channel.selected_name": "808 Snare", "channel.selected_track": 4}, "removed": []}
+{"t": 19216.7741653, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 2, "channel.selected_name": "808 HiHat", "channel.selected_track": 3}, "removed": []}
+{"t": 19216.967595, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:00"}, "removed": []}
+{"t": 19217.0227418, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:00"}, "removed": []}
+{"t": 19217.078933, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:00"}, "removed": []}
+{"t": 19217.1338356, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19217.1897013, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19217.3006504, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00"}, "removed": []}
+{"t": 19217.4117515, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19217.8181901, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 1, "channel.selected_name": "808 Clap", "channel.selected_track": 2}, "removed": []}
+{"t": 19218.0786645, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"hover.label": "1:06:00"}, "removed": []}
+{"t": 19218.3561597, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19218.5187703, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 2, "channel.selected_name": "808 HiHat", "channel.selected_track": 3}, "removed": []}
+{"t": 19218.9328393, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 3, "channel.selected_name": "808 Snare", "channel.selected_track": 4}, "removed": []}
+{"t": 19222.9222239, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 4, "channel.selected_name": "FLEX Bass", "channel.selected_track": 5}, "removed": []}
+{"t": 19223.3561278, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00"}, "removed": []}
+{"t": 19223.5782412, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19223.7280201, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 5, "channel.selected_name": "Smigen Boom SFX", "channel.selected_track": 0}, "removed": []}
+{"t": 19223.8560608, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00"}, "removed": []}
+{"t": 19223.9116092, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19224.0226783, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:00"}, "removed": []}
+{"t": 19224.134173, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:00"}, "removed": []}
+{"t": 19224.5782683, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:00"}, "removed": []}
+{"t": 19224.6896037, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:00"}, "removed": []}
+{"t": 19224.7451813, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:00"}, "removed": []}
+{"t": 19228.6337409, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:00"}, "removed": []}
+{"t": 19228.6893246, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:00"}, "removed": []}
+{"t": 19228.7452381, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:00"}, "removed": []}
+{"t": 19228.8005263, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:00"}, "removed": []}
+{"t": 19228.8559778, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19228.9117666, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19228.9672303, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00"}, "removed": []}
+{"t": 19229.0782025, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00"}, "removed": []}
+{"t": 19229.1892049, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19229.2449306, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00"}, "removed": []}
+{"t": 19229.4114787, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19229.7315077, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 0, "channel.selected_name": "808 Kick", "channel.selected_track": 1}, "removed": []}
+{"t": 19231.4116331, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00"}, "removed": []}
+{"t": 19231.4673585, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19231.5782829, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:00"}, "removed": []}
+{"t": 19231.6892005, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:00"}, "removed": []}
+{"t": 19231.7449361, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:00"}, "removed": []}
+{"t": 19231.96705, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:00"}, "removed": []}
+{"t": 19232.3006897, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:00"}, "removed": []}
+{"t": 19232.3557236, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:00"}, "removed": []}
+{"t": 19232.4116642, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:00"}, "removed": []}
+{"t": 19232.4670033, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:00"}, "removed": []}
+{"t": 19233.4667128, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:00"}, "removed": []}
+{"t": 19236.5226092, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:00"}, "removed": []}
+{"t": 19236.578064, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:00"}, "removed": []}
+{"t": 19236.6335414, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:00"}, "removed": []}
+{"t": 19236.7449712, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:00"}, "removed": []}
+{"t": 19236.8558909, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19236.9670142, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00"}, "removed": []}
+{"t": 19237.0778933, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19237.1333833, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00"}, "removed": []}
+{"t": 19237.1889203, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:00"}, "removed": []}
+{"t": 19237.4112486, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:00"}, "removed": []}
+{"t": 19237.4668987, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00"}, "removed": []}
+{"t": 19237.5228439, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Select"}, "removed": []}
+{"t": 19237.7444959, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:01:00"}, "removed": []}
+{"t": 19237.8002932, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:02:00"}, "removed": []}
+{"t": 19237.9668201, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:03:00"}, "removed": []}
+{"t": 19238.0781459, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:04:00"}, "removed": []}
+{"t": 19238.1333913, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19238.3002705, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:06:00"}, "removed": []}
+{"t": 19238.6335277, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:05:00"}, "removed": []}
+{"t": 19239.4285118, "kind": "change", "source": "fl.script", "cause": "fl:state:dirty_channel", "changed": {"channel.selected": 1, "channel.selected_name": "808 Clap", "channel.selected_track": 2}, "removed": []}
+{"t": 19240.0223793, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19240.0779706, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:11:00"}, "removed": []}
+{"t": 19240.1337017, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "2:01:00"}, "removed": []}
+{"t": 19240.1891761, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:16:00"}, "removed": []}
+{"t": 19240.3007452, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:14:00"}, "removed": []}
+{"t": 19240.5781161, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:00"}, "removed": []}
+{"t": 19241.3558002, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:12:00"}, "removed": []}
+{"t": 19241.4111352, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:13:00"}, "removed": []}
+{"t": 19241.911454, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"transport.playing": 1}, "removed": []}
+{"t": 19248.1338807, "kind": "change", "source": "fl.script", "cause": "fl:state:refresh", "changed": {"transport.playing": 0}, "removed": []}
+{"t": 19249.133226, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 19249.1888567, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19249.3002328, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Turn loop starter mode on or off"}, "removed": []}
+{"t": 19249.3553634, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 19250.4238685, "kind": "chosen", "step": "place_hits", "index": 2, "value": ""}
+{"t": 19250.4239749, "kind": "task_done", "recipe": "plan5"}
+{"t": 19250.4242326, "kind": "view", "mode": "done", "title": "Make the drums hit at the boom", "total": 3, "away": false, "caption": "Done", "why": "A drop lands hard when several sounds hit on the same first step. Next we can build the fade-in before it.", "step": 3, "seq": 95}
+{"t": 19250.4316735, "kind": "timing", "step": "done", "reason": "complete", "change_to_frame_ms": 7.8, "engine_to_frame_ms": 7.6, "action_to_frame_ms": 2352.3, "action_to_change_ms": 2344.5, "action": "key:0x20"}
+{"t": 19256.0586516, "kind": "task_stop", "recipe": "plan5", "at_step": 2}
+{"t": 19256.0588354, "kind": "view", "mode": "idle", "seq": 96}

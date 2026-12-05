@@ -16,7 +16,9 @@ from typing import Iterator
 from gnomon.adapters.fl.mapping import map_record
 from gnomon.core.types import Change
 
-M0_RUNS = Path(__file__).resolve().parents[4] / "spikes" / "watcher" / "runs"
+# Committed copy of the Milestone 0 recordings, with other apps' window titles and
+# classes blanked (privacy); the originals in spikes/watcher/runs stay local.
+M0_RUNS = Path(__file__).resolve().parents[3] / "tests" / "data" / "fl_replay"
 POPUP = "TQuickPopupMenuWindow"
 
 

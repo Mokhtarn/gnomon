@@ -1,0 +1,28 @@
+{"t": 42312.1220721, "kind": "adapter", "name": "win.windows", "status": "ok", "reason": ""}
+{"t": 42312.2301136, "kind": "adapter", "name": "fl.script", "status": "ok", "reason": ""}
+{"t": 42312.2332903, "kind": "adapter", "name": "fl.panels", "status": "ok", "reason": ""}
+{"t": 42312.2337308, "kind": "adapter", "name": "fl.content", "status": "ok", "reason": ""}
+{"t": 42312.2339351, "kind": "change", "source": "win.windows", "cause": "snapshot", "changed": {"window.foreground_app": "gnomon", "window.foreground_title": "python"}, "removed": []}
+{"t": 42312.2339424, "kind": "change", "source": "fl.script", "cause": "snapshot", "changed": {"channel.routes": {"808 Kick": 1, "808 Clap": 2, "808 HiHat": 3, "808 Snare": 4, "FLEX Bass": 5}, "channel.names": ["808 Kick", "808 Clap", "808 HiHat", "808 Snare", "FLEX Bass"], "view.focused": ["channel_rack"], "view.visible": ["mixer", "channel_rack", "playlist", "browser"], "view.caption": "Channel rack", "plugin.focused": null, "hover.label": "1:13:00", "mixer.selected": 0, "mixer.selected_name": "Master", "mixer.slots": [null, null, null, null, null, null, null, null, null, "Fruity Limiter"], "mixer.slots_used": 1, "channel.selected": 0, "channel.selected_name": "808 Kick", "channel.selected_track": 1, "transport.playing": 0}, "removed": []}
+{"t": 42312.2339473, "kind": "change", "source": "fl.panels", "cause": "snapshot", "changed": {"menu.open": false, "view.shown": ["mixer"]}, "removed": []}
+{"t": 42324.7615436, "kind": "change", "source": "win.windows", "cause": "event:foreground", "changed": {"window.foreground_app": "fl", "window.foreground_title": "FL Studio 2025"}, "removed": []}
+{"t": 42324.7623924, "kind": "request", "text": "add a soft synth", "asked": ""}
+{"t": 42324.7690402, "kind": "knowledge", "lines": 10, "ms": 6.0}
+{"t": 42324.7768265, "kind": "thread_error", "thread": "plan", "error": "Traceback (trimmed) ...\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\user\\Documents\\Uni\\EECE503P\\Gnomon\\gnomon\\src\\gnomon\\brain\\planner.py\", line 207, in plan\n    raise BudgetExceeded(f\"spent ${spent():.2f} of the ${self.budget:.2f} budget\")\ngnomon.brain.planner.BudgetExceeded: spent $9.63 of the $9.60 budget"}
+{"t": 42328.4241628, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:09:00"}, "removed": []}
+{"t": 42328.4792373, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:07:00"}, "removed": []}
+{"t": 42343.5904648, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:08:00"}, "removed": []}
+{"t": 42343.6463302, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Master"}, "removed": []}
+{"t": 42343.7009685, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 42343.756839, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "1:10:02"}, "removed": []}
+{"t": 42343.812509, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Target mixer track"}, "removed": []}
+{"t": 42344.2562787, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": ""}, "removed": []}
+{"t": 42346.7354023, "kind": "view", "mode": "idle", "seq": 1}
+{"t": 42346.8674415, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Channel panning: Centered"}, "removed": []}
+{"t": 42346.9236575, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Track 4"}, "removed": []}
+{"t": 42346.9786928, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Volume: 100%  0.0dB  1.00"}, "removed": []}
+{"t": 42347.0340848, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Cannot send from Master to Insert 5"}, "removed": []}
+{"t": 42347.2564845, "kind": "change", "source": "fl.script", "cause": "fl:state:idle", "changed": {"hover.label": "Insert 5"}, "removed": []}
+{"t": 42347.7453196, "kind": "change", "source": "win.windows", "cause": "event:foreground", "changed": {"window.foreground_app": "explorer", "window.foreground_title": ""}, "removed": []}
+{"t": 42348.2381189, "kind": "change", "source": "win.windows", "cause": "event:foreground", "changed": {"window.foreground_app": "code", "window.foreground_title": "Presentation prep image - Gnomon - Visual Studio Code"}, "removed": []}
+{"t": 42348.2436958, "kind": "change", "source": "win.windows", "cause": "event:foreground", "changed": {"window.foreground_app": "explorer", "window.foreground_title": ""}, "removed": []}

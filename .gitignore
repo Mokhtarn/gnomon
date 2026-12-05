@@ -16,3 +16,5 @@ __pycache__/
 gnomon/src/gnomon/lab/vision_set/
 # course handouts (grading slides, rubric): local only
 course/
+# third-party trial databases (private conversations): local only
+research/clicky-windows-trial/*.db

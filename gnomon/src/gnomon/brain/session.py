@@ -20,6 +20,7 @@ from typing import Any, Callable
 
 from gnomon.brain.checks import check
 from gnomon.brain.context import Context
+from gnomon.brain.planner import BudgetExceeded, PlanResult
 from gnomon.engine.recipe import Recipe
 
 _ids = itertools.count(1)
@@ -66,7 +67,7 @@ class PlanSession:
                         self.record("first_step_shown", plan=rid, t_ms=t_ms)
                     shown["n"] = len(streamed)
 
-        res = self.planner.plan(ctx, on_event=on_event)
+        res = self._plan(ctx, on_event=on_event)
         self.record("plan_done", plan=rid, error=res.error, timings=res.timings_ms, cost=res.cost,
                     answer=(res.plan or {}).get("kind"), json=res.plan)
         if res.error or not res.plan:
@@ -89,7 +90,7 @@ class PlanSession:
         if checked.errors:
             problems = [f"{i.where}: {i.what}" for i in checked.errors]
             self.record("repair", plan=rid, problems=problems)
-            fixed = self.planner.plan(ctx, repair=(res.raw, problems))
+            fixed = self._plan(ctx, repair=(res.raw, problems))
             if fixed.plan and fixed.plan.get("kind") == "plan":
                 again = check(fixed.plan, ctx, rid)
                 if again.recipe is not None and len(again.errors) < len(checked.errors):
@@ -106,6 +107,16 @@ class PlanSession:
         checked.recipe.partial = False
         self.to_engine("plan", checked.recipe)
         return Outcome("plan", recipe=checked.recipe, repaired=repaired, timings_ms=res.timings_ms)
+
+    def _plan(self, ctx: Context, **kw) -> PlanResult:
+        """One planner call. The spend cap (GNOMON_BUDGET) stops the call before anything is
+        spent; it comes back as an error result, so the user sees why on the card instead of
+        the planning thread dying silently (Failure Matrix, 'Spend cap reached')."""
+        try:
+            return self.planner.plan(ctx, **kw)
+        except BudgetExceeded as e:
+            self.record("budget_exceeded", error=str(e))
+            return PlanResult(model="none", error=f"Spending cap reached ({e}). Raise GNOMON_BUDGET to go on.")
 
     def _finish_partial(self, rid, header, streamed, ctx) -> None:
         checked = check({**header, "kind": "plan", "steps": list(streamed)}, ctx, rid)

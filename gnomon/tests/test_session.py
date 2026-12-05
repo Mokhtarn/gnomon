@@ -61,3 +61,27 @@ def test_a_plan_with_errors_gets_one_repair_round():
     assert out.repaired and planner.calls[1] is not None
     assert any("unknown fact 'ribbon.tab'" in p for p in planner.calls[1][1])
     assert sent[-1][1].steps[1].check == "local"                            # the fixed step
+
+
+def test_spend_cap_stops_the_call_and_the_user_sees_why(tmp_path, monkeypatch):
+    """Failure Matrix "Spend cap reached": the real Planner's cap check runs before any API call;
+    the session turns it into an error outcome (the card shows "Couldn't plan that" and the reason)
+    instead of the planning thread dying silently. Nothing reaches the engine."""
+    from gnomon.brain import planner as planner_mod
+
+    ledger = tmp_path / "spend.jsonl"
+    ledger.write_text(json.dumps({"cost": 2.0}) + "\n", encoding="utf-8")
+    monkeypatch.setattr(planner_mod, "LEDGER", ledger)
+
+    class NoCalls:                                    # any API call fails the test
+        def __getattr__(self, name):
+            raise AssertionError("the API was called past the cap")
+
+    p = object.__new__(planner_mod.Planner)           # no key needed: the cap check comes first
+    p.budget, p.client, p.name = 1.0, NoCalls(), "opus_fast"
+    sent, events = [], []
+    s = PlanSession(p, load_all(), lambda k, o: sent.append((k, o)), record=lambda k, **d: events.append(k))
+    out = s.run(excel_ctx())
+    assert out.kind == "error" and out.error.startswith("Spending cap reached")
+    assert "GNOMON_BUDGET" in out.error
+    assert sent == [] and "budget_exceeded" in events

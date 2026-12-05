@@ -197,7 +197,8 @@ def scan(fl: Path) -> dict:
     packs = d / "Packs"
     if packs.is_dir():
         for top in sorted(p for p in packs.iterdir() if p.is_dir() and p.name != "FLEX"):
-            for dirpath, _dirs, files in os.walk(top):
+            for dirpath, dirs, files in os.walk(top):
+                dirs.sort()                       # same order on every OS (Linux lists folders unsorted)
                 snd = sorted(_stem(f) for f in files if os.path.splitext(f)[1].lower() in SAMPLE_EXT)
                 fst = sorted(_stem(f) for f in files if f.lower().endswith(".fst"))
                 rel = Path(dirpath).relative_to(packs)

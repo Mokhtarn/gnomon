@@ -135,7 +135,6 @@ Item {
                             visible: !!modelData.a
                             Repeater {
                                 model: [
-                                    { label: "Show me", on: !!modelData.show, act: 0 },
                                     { label: "Guide me", on: !!modelData.guide, act: 1 },
                                     { label: "Tell me more", on: !modelData.more, act: 2 }
                                 ]

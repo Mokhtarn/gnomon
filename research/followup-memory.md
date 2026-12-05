@@ -75,5 +75,5 @@ Before this change, every request was planned from scratch: the planner saw the 
   - the control case answered with a recipe, which the test didn't accept.
   - All three were widened to accept those forms, and all saved results were rescored. No plan was rerun to get a pass. The raw plans are in the results files and can be checked by hand.
 - **n = 5, one run each, one app, no screenshot.** This shows the mechanism works. It does not measure a success rate.
-- **No comparison without memory yet.** The same five follow-ups planned without the block (`--no-memory`, about $0.15) would show what the simpler design does. Not run yet, to save credit.
+- **Comparison without memory, 2026-12-05.** The same five follow-ups on the code as it stood that day, without the block, scored **2/5**; with memory, **5/5**. Without memory: "undo that" and "make it bigger" got wrong conditions, and "no, blue" got a question ("What should be blue?"). Cost: $0.144 without the block against $0.199 with it. Raw files: `followups_results/20261205-223159.jsonl` (memory) and `20261205-223214-nomemory.jsonl`.
 - **The plans were not followed live.** Whether "Click Undo" really leaves A1 with no fill depends on the fill being the user's last action, which the instructions require.

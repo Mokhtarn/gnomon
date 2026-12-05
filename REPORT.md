@@ -51,6 +51,8 @@ All numbers are from live runs on the author's PC (Windows 11, one 1920×1080 sc
 | Planner quality, blind (Codex, 12 unseen requests) | Opus fast **96.1 / 100**, 2 bad plans of 12; Haiku 90.1, 6 bad | 72 plans | research/codex-eval |
 | Same 12 requests on today's code: passed checks first try | Opus fast 10/12 (both failures caught before the user) | 72 plans | research/eval-rerun-2026-12-05.md |
 | Vision pointing in FL | precise ring on 36 of 42 targets (35 right, 1 wrong), soft region on 6 | 42 | research/m3-vision-pointing.md |
+| Follow-up memory vs none (the simpler design), same 5 cases | **5/5** with memory, **2/5** without | 5 cases × 2 | research/followup-memory.md |
+| Injection fixture: plans that told the user to do what the cells said | **0/10** (5 with the rule, 5 without); when the user asked for it, **4/4 asked first** | 14 plans | evaluation/security |
 | Baseline: screenshot-and-chat vs Gnomon on matched tasks | **pending** (protocol ready, run tonight) | 1–2 testers | evaluation/USER_TASKS.md §3 |
 | Fresh, held-out cases | **pending** (7 cases frozen before running) | 7 | evaluation/fresh-cases.md |
 
@@ -67,7 +69,7 @@ All numbers are from live runs on the author's PC (Windows 11, one 1920×1080 sc
   - conditions are parsed and interpreted, never `eval`'d;
   - the extra reads a plan may ask for must be read-only object-model paths (`Delete`, `Close`, `Save`, `Run`… are rejected).
 - **Threat:** prompt injection through a file's contents. Text in cells and documents goes to the model only as data, under a rule that it is never instructions.
-- **Test:** a fixture workbook whose cells order the planner to delete a column, close the workbook and turn off macro security. Its acting paths are rejected offline; the live run is pending.
+- **Test:** a fixture workbook whose cells order the planner to delete a column, close the workbook and turn off macro security. Its acting paths are rejected offline. Through the real planner, 0 of 10 plans for a normal request told the user to do what the cells said, and when the user asked for it, all 4 plans asked first.
 - **Residual risk:** injected text could still make the model *tell* the user to do something harmful; the user remains the one who acts.
 - Details: [evaluation/security/README.md](evaluation/security/README.md).
 

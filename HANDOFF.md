@@ -1,9 +1,18 @@
-# Gnomon: handoff (2026-12-04, afternoon)
+# Gnomon: handoff (2026-12-04, afternoon; updated 2026-12-05 ~04:30)
 
 For a new Claude Code session picking up this project. **Read this whole file first.** It replaces the 2026-12-02 handoff, which is kept verbatim in `research/handoff-2026-12-02.md`. Everything in it that still holds is carried over here. The 2026-11-03 handoff (`research/handoff-2026-11-03.md`) is only history now, apart from its clicky-windows and HeyClicky research.
 
-**The situation in one paragraph:**
-- Gnomon is graded for EECE503P (application path). **The presentation is tomorrow, Saturday 2026-12-05**, 9:00–15:00 Beirut time, with 10 min per team plus 5 min of Q&A. The user is the only team member.
+**Start here (12-05, ~04:30, the day of the presentation):**
+- **The presentation is today**, 9:00–15:00 Beirut. **The written submission is due at midnight tonight.**
+- **The user's cut-off:** no more features. Focus on the demo and the presentation; fix more after.
+- **The plan for the talk** is `research/presentation-plan.md`: the 10 minutes, Q&A answers, staging and gaps.
+- **The grading handouts** are in `course/` (local, git-ignored), with `.txt` copies. There is no separate demo grade: the 10 individual points are the presentation and defense.
+- **The latest state** is the "Update, 12-05 ~04:30" block in §10. Decisions 110–112 are built, but their live test is pending. **174 tests pass.** The latest commit is `a8da7c3`, plus a handoff commit.
+- **Credit:** about **$1.60 left** ($7.99 of $9.60). The top-up is the user's call; tell them before anything that could use it up.
+- The paragraph below is from 12-04 and is kept for history. **§9 is built** (decision 98).
+
+**The situation in one paragraph (12-04):**
+- Gnomon is graded for EECE503P (application path). **The presentation is Saturday 2026-12-05**, 9:00–15:00 Beirut time, with 10 min per team plus 5 min of Q&A. The user is the only team member.
 - The product is feature-complete for the demo: Milestones 0–3 are built, plus follow-up memory, a watchdog and side questions. 97 decisions are recorded and 112 tests pass.
 - **What's left is mostly evidence for the grade, UI clean-up, and the user's FL testing today.** The user asked that the UI clean-up not be built in the old chat, because its context was full. It's listed in §9 and is the first build task here.
 
@@ -374,7 +383,7 @@ A **general-purpose Windows desktop guide.**
   - blind keys in `%LOCALAPPDATA%\Gnomon\blind_keys\`.
 - **Transcripts of earlier sessions** are in `C:\Users\mokht\.claude\projects\c--Users-mokht-Documents-Uni-EECE503P-Gnomon\*.jsonl`. The 12-02 to 12-04 session is `9f5310f6-...jsonl` (16 MB).
 
-## 9. UI clean-up: the user's request of 12-04, not built yet
+## 9. UI clean-up: the user's request of 12-04 (parts 1 and 2 built, decision 98; kept for history)
 
 The user: "we need ui clean ups. for example when i press ctrl alt g, i cant exit it until i type something in. i cant abort a task midway thru. just QOL things and a nicer ui to use and look at." This is **the first thing to build** in the new session (confirm scope with the user first). What the code does today, and the likely fixes:
 
@@ -437,6 +446,36 @@ The user: "we need ui clean ups. for example when i press ctrl alt g, i cant exi
 - **F, B and G built (#111):** the card can be dragged (remembered per app), shrunk, and dodges the ring; FL's
   Channel Rack, Piano Roll, Playlist and Browser are panels; the card shows "Finding …" while vision looks.
   **170 tests pass.** Live test pending.
+
+**Update, 12-05 ~04:30 (decision 112, the friend's test):**
+- **The friend tested Excel and FL:** run `gnomon/runs/20261205-024531`. The user's own report on it:
+  - Show me stalled behind a pending Done;
+  - the style gallery couldn't be located;
+  - "Total" was case-sensitive;
+  - "Smigen Boom" was below the fold, with no scroll guidance;
+  - picks should lead to the menu first;
+  - the Piano Roll and drum steps showed no area;
+  - there was no text caret.
+- **Fixed in #112, commit `a8da7c3`:**
+  - text `==`/`!=` ignores case and edge spaces;
+  - area-only targets are kept: FL panels, plus the UIA `_menu_area()` for "menu";
+  - navigate-first and area rules in the prompt;
+  - the primer walks the Browser folder by folder and gives Piano Roll key and drum-step positions;
+  - a scroll retry (`locator.user_scrolled`, 0.6 s settle);
+  - the Done nudge after 6 s idle;
+  - a blinking caret in the bar and the popup.
+- **174 tests pass.** None of 110–112 has been tested live yet; the user will test later.
+- **Known bugs, deliberately not fixed (the user's cut-off):**
+  - the Excel ring blinks while typing (RPC_E_CALL_REJECTED while a cell is being edited);
+  - reads go null on a second busy code, probably 0x8001010A, which `core/reads.py` doesn't treat as busy;
+  - a transient mistake fired on FL's "Sampler" channel name;
+  - `crash.log` grew to 12 MB of handled COM exceptions, logged by faulthandler.
+- **The user's plan now:**
+  1. the presentation;
+  2. a quick live test of 110–112 on the demo path;
+  3. the evidence documents (item 5 below) before midnight.
+  - The tester comparison hasn't been run. A tutorial-vs-Gnomon timing with the friend (n=1) is the cheapest baseline.
+- **Background:** Gnomon may still be running from the last session (run `20261205-040514`).
 
 1. **The UI clean-up (§9)**, kept small and safe: stop and dismiss first, looks second. Test with `QT_QPA_PLATFORM=offscreen`, then live with the user.
 2. **The user's FL testing today**, "the strongest selling point". Before it:

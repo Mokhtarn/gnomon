@@ -9,6 +9,12 @@ windows with readable class names, so this adapter answers `locate` with *region
           mixer.slots        the effect-slot column (its right-most inner panel)
           menu               the open popup menu (the largest one, e.g. the plugin list)
           plugin:<name>      a plugin window whose caption contains <name>
+          channel_rack       the Channel Rack (TStepSeqForm)
+          piano_roll         the Piano Roll (TEventEditForm, caption "Piano roll - ...")
+          playlist           the Playlist (TEventEditForm, caption "Playlist - ...")
+          browser            the Browser (TSampleListForm)
+The last four were added after the live test of 12-05: a plan's "Click the + at the Channel Rack's
+bottom" had nowhere to point, and the check's repair round cost 2-3 s and dropped the target.
 
 Keys (exact):
   menu.open                  an FL popup menu is open
@@ -25,6 +31,9 @@ from gnomon.platform import win
 from gnomon.platform.winevents import DESTROY, HIDE, LOCATION, SHOW, WinEvents
 
 POPUP = "TQuickPopupMenuWindow"
+# FL's main panels: window class and, where two panels share a class, how the caption starts
+PANELS = {"channel_rack": ("TStepSeqForm", ""), "browser": ("TSampleListForm", ""),
+          "piano_roll": ("TEventEditForm", "piano roll"), "playlist": ("TEventEditForm", "playlist")}
 _PRIVATE = str.maketrans("", "", "")
 
 
@@ -84,6 +93,10 @@ class FlPanelsAdapter(BaseAdapter):
                 'within "mixer.slots": the selected track\'s 10 effect slots, right side of the Mixer',
                 'within "menu": the open popup menu (e.g. the plugin list after clicking a slot)',
                 'within "plugin:<plugin name>": that plugin\'s window, e.g. plugin:Fruity Reeverb 2',
+                'within "channel_rack": the Channel Rack (channel rows, their step buttons, the + at its bottom)',
+                'within "piano_roll": the Piano Roll (its note grid, its toolbar and tools)',
+                'within "playlist": the Playlist (tracks, patterns, its toolbar)',
+                'within "browser": the Browser on the left (Packs, Plugin presets, samples)',
                 "hover: FL's hint bar text for the control (a trailing * matches any ending, e.g. "
                 '"Wet level*"); the highlight turns green when the mouse is on it.']
 
@@ -171,6 +184,12 @@ class FlPanelsAdapter(BaseAdapter):
             pops = [w for w in ws if w.cls == POPUP and _area(w.rect) > 0]
             if pops:
                 rect = max(pops, key=lambda w: _area(w.rect)).rect
+        elif within in PANELS:
+            cls, prefix = PANELS[within]
+            hits = [w for w in ws if w.cls == cls and _area(w.rect) > 0
+                    and w.title.translate(_PRIVATE).strip().lower().startswith(prefix)]
+            if hits:
+                rect = max(hits, key=lambda w: _area(w.rect)).rect
         elif within.startswith("plugin:"):
             name = within.split(":", 1)[1].lower()
             hits = [w for w in ws if w.cls == "TPluginForm" and name in w.title.translate(_PRIVATE).lower()]

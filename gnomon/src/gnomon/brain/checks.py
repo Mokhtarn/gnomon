@@ -17,7 +17,7 @@ from gnomon.engine.conditions import Condition, ConditionError, Context as CondC
 from gnomon.engine.recipe import Recipe, parse
 
 A1 = re.compile(r"^\$?[A-Z]{1,3}\$?\d+(:\$?[A-Z]{1,3}\$?\d+)?$", re.IGNORECASE)
-FL_WITHIN = re.compile(r"^(toolbar|mixer|mixer\.strips|mixer\.slots|menu|plugin:.+)$")
+FL_WITHIN = re.compile(r"^(toolbar|mixer|mixer\.strips|mixer\.slots|menu|plugin:.+|channel_rack|piano_roll|playlist|browser)$")
 UIA_WITHIN = {"", "ribbon", "menu"}
 PLACEHOLDER = re.compile(r"\{([A-Za-z_][\w.]*)\}")
 

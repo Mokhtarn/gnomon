@@ -470,6 +470,9 @@ The user: "we need ui clean ups. for example when i press ctrl alt g, i cant exi
   - reads go null on a second busy code, probably 0x8001010A, which `core/reads.py` doesn't treat as busy;
   - a transient mistake fired on FL's "Sampler" channel name;
   - `crash.log` grew to 12 MB of handled COM exceptions, logged by faulthandler.
+  - **Seen at the end of run `20261205-040514`** (FL reverb task, wrong effect loaded):
+    - one mistake line read "That's ?. Ctrl+Z undoes it.": an empty plugin name isn't caught before the text is built;
+    - the step went back again and again, and each time a Sonnet step check ran (~0.45 cents each).
 - **The user's plan now:**
   1. the presentation;
   2. a quick live test of 110–112 on the demo path;

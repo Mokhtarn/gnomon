@@ -3,6 +3,9 @@
 """Gnomon watcher probe: reports FL Studio state changes to the Gnomon listener.
 
 Read-only: it never changes the project. Each state change is one JSON line.
+The one exception to "only watching" is a preview (command 05): it plays a few
+notes on the selected channel, like pressing keys, so the user can hear a preset
+(decision 109). Nothing is recorded or saved.
 Ways out, first that works: UDP 127.0.0.1:47800; %TEMP%\\gnomon_probe.jsonl;
 SysEx on this device's MIDI output; print to View > Script output.
 FL 2025 blocks sockets and file access in scripts (seen 2026-11-29), so in
@@ -23,6 +26,8 @@ Replies go to UDP 127.0.0.1:47801 (so they never clash with the listener).
   02 a b d              mixer highlight -> ui.miDisplayRect(a, b, d*100 ms)
   03 l t r b d          rack highlight  -> ui.crDisplayRect(l, t, r, b, d*100 ms)
   04                    full dump       -> "project" record plus a fresh "state"
+  05 v d n1 n2 ...      preview         -> notes n1.. at velocity v on the selected
+                                           channel, released after d*100 ms
 Highlights change the view only, never the project.
 """
 import midi
@@ -78,6 +83,7 @@ _last = {}
 _last_snap_t = 0.0
 _idle_count = 0
 _idle_window_t = 0.0
+_note_offs = []              # (time, global channel index, note): previews to release in OnIdle
 
 
 # ── output ───────────────────────────────────────────────────────────────────
@@ -255,6 +261,7 @@ def OnInit():
 
 
 def OnDeInit():
+    _release()                                                # never leave a preview note hanging
     _send("bye")
 
 
@@ -300,6 +307,8 @@ def OnSysEx(event):
     elif cmd == 0x03 and len(args) >= 5:
         r = _api("ui", "crDisplayRect", args[0], args[1], args[2], args[3], args[4] * 100)
         _reply("highlight", target="channel_rack", args=list(args), result=repr(r))
+    elif cmd == 0x05 and len(args) >= 3:
+        _preview(args[0], args[1], args[2:])
     elif cmd == 0x04:
         _project_dump()
         _last.clear()
@@ -309,11 +318,36 @@ def OnSysEx(event):
         _reply("unknown_command", cmd=cmd, args=list(args))
 
 
+def _preview(vel, dur, notes):
+    """Play notes on the selected channel, as if keys were pressed; released in OnIdle."""
+    ch = _api("channels", "selectedChannel", 0, 0, 1)        # its global index
+    ok = isinstance(ch, int) and ch >= 0 and _now is not None
+    if ok:
+        _release(ch)                                          # a new preview cuts the last one
+        t_off = _now() + dur / 10.0
+        for n in notes:
+            _api("channels", "midiNoteOn", ch, n, vel)
+            _note_offs.append((t_off, ch, n))
+    _reply("preview", channel=ch, notes=list(notes), ok=ok)
+
+
+def _release(ch=None, t=None):
+    keep = []
+    for item in _note_offs:
+        if (ch is None or item[1] == ch) and (t is None or item[0] <= t):
+            _api("channels", "midiNoteOn", item[1], item[2], 0)
+        else:
+            keep.append(item)
+    _note_offs[:] = keep
+
+
 def OnIdle():
     global _last_snap_t, _idle_count, _idle_window_t
     if _now is None:
         return
     t = _now()
+    if _note_offs:
+        _release(t=t)
     _idle_count += 1
     if t - _idle_window_t >= 5.0:
         if _idle_window_t:

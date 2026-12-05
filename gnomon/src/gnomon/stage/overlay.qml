@@ -402,8 +402,33 @@ Item {
                     font.family: root.face; font.pixelSize: 13 * k
                     wrapMode: Text.WordWrap
                 }
-                Row {
+                Text {
+                    visible: !!root.v.now
+                    width: parent.width
+                    text: "Now: " + (root.v.now || "")
+                    color: root.inkDim; font.family: root.face; font.pixelSize: 13 * k
+                    elide: Text.ElideRight
+                }
+                Flow {                           // wraps when the card is narrow
+                    width: parent.width
                     spacing: 10 * k
+                    // Hear it (decision 109): plays the current pick; after one press, each new pick
+                    Rectangle {
+                        id: hearBtn
+                        visible: !!root.v.hear
+                        width: hearText.implicitWidth + 26 * k; height: 30 * k; radius: 15 * k
+                        color: hearArea.containsMouse ? "#34343C" : "#2A2A31"
+                        border.width: 1
+                        border.color: root.v.hearing ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.55) : root.cardLine
+                        Behavior on color { ColorAnimation { duration: 120 } }
+                        Text {
+                            id: hearText; anchors.centerIn: parent
+                            text: root.v.hearing ? "♪  Plays each pick" : "▶  Hear it"
+                            color: root.ink
+                            font.family: root.face; font.pixelSize: 13 * k; font.weight: Font.Medium
+                        }
+                        MouseArea { id: hearArea; anchors.fill: parent; hoverEnabled: true; onClicked: stage.hear() }
+                    }
                     Rectangle {
                         id: keepBtn
                         width: keepText.implicitWidth + 26 * k; height: 30 * k; radius: 15 * k
@@ -418,14 +443,6 @@ Item {
                             font.family: root.face; font.pixelSize: 13 * k; font.weight: Font.DemiBold
                         }
                         MouseArea { id: keepArea; anchors.fill: parent; hoverEnabled: true; onClicked: stage.done() }
-                    }
-                    Text {
-                        visible: !!root.v.now
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: Math.min(implicitWidth, explore.width - keepBtn.width - 10 * k)
-                        text: "Now: " + (root.v.now || "")
-                        color: root.inkDim; font.family: root.face; font.pixelSize: 13 * k
-                        elide: Text.ElideRight
                     }
                 }
             }

@@ -160,3 +160,44 @@ def test_a_popup_question_during_a_choice_knows_the_options_and_the_pick():
     t = plan_text({"request": "add a warm pad", "steps": [("Try pads", "")], "at": 0, "state": "step",
                    "explore": {"options": ["Warm Pad", "Halo Pad"], "now": "Halo Pad"}})
     assert "Suggested on the card: Warm Pad, Halo Pad; picked now: Halo Pad." in t
+
+
+# ── Hear it (decision 109) ──────────────────────────────────────────────────
+def test_hear_it_plays_now_and_then_every_new_pick_on_that_step_only():
+    eng, stage, clock, _ = setup()
+    played = []
+    eng.can_preview, eng.on_preview = True, played.append
+    change(eng, clock, channel__names=["Kick", "FLEX"], channel__selected_name="FLEX")
+    change(eng, clock, channel__selected_name="Warm Pad")
+    assert played == []                                         # nothing until asked
+    assert stage.views[-1]["hear"] is True and stage.views[-1]["hearing"] is False
+    eng.on_hear()
+    assert played == [0.0] and stage.views[-1]["hearing"] is True
+    change(eng, clock, channel__selected_name="Halo Pad")
+    assert played == [0.0, 0.35]                                # the new preset, once it has loaded
+    eng.on_done_clicked()
+    change(eng, clock, channel__selected_name="Something")       # past the choice: never plays
+    assert played == [0.0, 0.35]
+
+
+def test_hear_it_does_nothing_off_an_explore_step_or_without_a_player():
+    eng, stage, clock, _ = setup()
+    played = []
+    eng.on_preview = played.append
+    eng.on_hear()                                               # step 1 isn't a choice
+    assert played == []
+    change(eng, clock, channel__names=["Kick", "FLEX"])
+    assert stage.views[-1]["hear"] is False                     # no adapter can play: no button
+
+
+def test_the_fl_adapter_sends_the_preview_chord():
+    from gnomon.adapters.fl.script import CMD_PREVIEW, FlScriptAdapter
+    from gnomon.core.types import Health
+    sent = []
+    a = FlScriptAdapter()
+    a._out = type("Out", (), {"send": lambda self, m: sent.append(m)})()
+    a._health = Health()
+    assert a.preview() is True
+    assert list(sent[0].data)[:5] == [0x7D, 0x47, CMD_PREVIEW, 96, 15] and list(sent[0].data)[5:] == [48, 55, 64]
+    a._out = None
+    assert a.preview() is False

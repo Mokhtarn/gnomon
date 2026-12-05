@@ -199,6 +199,12 @@ class BaseAdapter:
         question, with where the app shows them. Local, fast (a few ms), [] when none."""
         return []
 
+    def preview(self) -> bool:
+        """Let the user hear the current choice on an explore step (decision 109), e.g. FL plays a
+        short chord on the selected channel. Changes nothing in the user's work. False when
+        this adapter can't."""
+        return False
+
     def details(self) -> dict[str, Value]:
         """For the planner, read once per request (not polled, not usable in conditions): the
         larger things that help it plan, e.g. a sheet's cells or a document's outline.

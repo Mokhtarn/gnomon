@@ -145,6 +145,11 @@ class Stage(QObject):
         """Done on a step checked by screenshot; "Use this one" on an explore step."""
         self._on_action("done", ())
 
+    @Slot()
+    def hear(self):
+        """Hear it, on an explore step."""
+        self._on_action("hear", ())
+
     def owns_cursor(self) -> bool:
         """The cursor is over the card: clicks there are on Gnomon, not the app."""
         return self._clickable

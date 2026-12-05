@@ -40,7 +40,7 @@ from gnomon.brain.ask import Turn  # noqa: E402
 from gnomon.brain.capture import capture  # noqa: E402
 from gnomon.brain.context import Context, add_knowledge, gather  # noqa: E402
 from gnomon.brain.memory import SessionMemory  # noqa: E402
-from gnomon.core.types import AppInfo, Change, Target, app_key, now  # noqa: E402
+from gnomon.core.types import AppInfo, BaseAdapter, Change, Target, app_key, now  # noqa: E402
 from gnomon.engine.engine import Engine  # noqa: E402
 from gnomon.engine.recipe import load_all  # noqa: E402
 from gnomon.input.rawinput import Input  # noqa: E402
@@ -98,6 +98,7 @@ class Gnomon:
         self.engine.on_assumed = self._on_assumed
         self.engine.on_goal_check = self._on_goal_check
         self.engine.on_continue = self._on_continue
+        self.engine.on_preview = self._on_preview
         self.engine.on_reads = self._on_reads
         self.memory = Memory(scale=self.stage._scale)
         self.locator = Locator(self.engine.post, self.memory)
@@ -203,6 +204,8 @@ class Gnomon:
             self.choose(args[0])
         elif action == "done":
             self.engine.post("done_clicked")
+        elif action == "hear":
+            self.engine.post("hear")
         elif action == "resume":
             self.resume()
         elif action == "reroute":
@@ -555,6 +558,18 @@ class Gnomon:
         threading.Thread(target=work, name="goal-check", daemon=True).start()
         return True
 
+    def _on_preview(self, delay: float) -> None:
+        """Engine thread: play the current choice (Hear it), after `delay` (a new preset loading)."""
+        def play():
+            ok = any(a.preview() for a in list(self.adapters))
+            self._record("preview", ok=ok, delay=delay)
+        if delay > 0:
+            t = threading.Timer(delay, play)
+            t.daemon = True
+            t.start()
+        else:
+            threading.Thread(target=play, name="preview", daemon=True).start()
+
     def _on_reads(self, reads: dict[str, str]) -> None:
         """Engine thread: the running plan's declared reads go to the app's adapters (they
         were validated in the plan checks; parsed again here for the adapters)."""
@@ -665,6 +680,7 @@ class Gnomon:
                 if snap:
                     self.engine.post("change", Change(t=now(), changed=snap, cause="snapshot", source=a.name))
             self.locator.set_app(app, adapters)
+            self.engine.can_preview = any(type(a).preview is not BaseAdapter.preview for a in adapters)
             return True
 
     def _watchdog(self) -> None:

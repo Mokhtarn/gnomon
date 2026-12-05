@@ -49,6 +49,7 @@ DONE_LINGER_S = 8.0      # the recap stays this long
 ACTION_WINDOW_S = 5.0    # an action older than this is not "the action that did it"
 SETTLE_S = 0.8           # a screenshot-checked step is assumed done this long after the user's last action
 GOAL_GRACE_S = 0.6       # a fact goal that's false after the last step gets this long to come true
+PREVIEW_DELAY_S = 0.35   # after a new pick, before Hear it plays it (the preset is still loading)
 MENU_WAIT_S = 20.0       # the longest a check waits for an open menu to close (menu.open can stick)
 
 
@@ -92,6 +93,11 @@ class Engine:
         self._was_held: dict[int, bool] = {}
         self._done_at = 0.0
         self._chosen: set[int] = set()          # explore steps the user pressed "Use this one" on
+        # Hear it (decision 109): the app's adapters can play the current choice; once pressed on
+        # an explore step, every new pick there plays by itself
+        self.can_preview = False
+        self.on_preview: Callable[[float], None] | None = None       # (delay s) -> the app plays it
+        self._hear_key: tuple | None = None
         self._actions: list[tuple[float, str]] = []
         self._settle_at: float | None = None
         self.on_assumed: Callable[[int, Step], None] | None = None   # -> background screenshot check
@@ -156,6 +162,8 @@ class Engine:
             dirty |= self._hover()
         if self._exploring() and self.step.track in ch.changed:
             dirty = True                            # the card's "Now: ..." follows the choice
+            if self._hear_key == (self.recipe.id, self.pos) and self.on_preview:
+                self.on_preview(PREVIEW_DELAY_S)    # a new preset: let it load, then play it
         if not moved and self.mode == "step" and self.detour is None and not self._exploring():
             explained = self._mistake_keys
             hits = [k for k in ch.changed if k in self.recipe.watch and k not in explained]
@@ -183,6 +191,15 @@ class Engine:
             self._choose(self.clock())
         elif s.check == "model":
             self._assume_done(self.clock())
+
+    def on_hear(self) -> None:
+        """The card's Hear it: play the current choice now, and each new pick on this step."""
+        if not self._exploring() or not self.on_preview:
+            return
+        self._hear_key = (self.recipe.id, self.pos)
+        self._rec("hear", step=self.step.id, value=self._track_value(self.step))
+        self.on_preview(0.0)
+        self._push()
 
     def _choose(self, t: float) -> None:
         """The user keeps what they picked on an explore step: on to the next step."""
@@ -722,7 +739,8 @@ class Engine:
                  on_target=self.on_target, message=self.mistake, amber=self.detour is not None,
                  check=s.check)
         if s.explore:
-            v.update(explore=True, options=[self.fmt(o) for o in s.options], now=self._track_value(s))
+            v.update(explore=True, options=[self.fmt(o) for o in s.options], now=self._track_value(s),
+                     hear=self.can_preview, hearing=self._hear_key == (r.id, self.pos))
         return v
 
     def _push(self) -> None:

@@ -17,7 +17,10 @@ from gnomon.adapters.fl.mapping import map_record
 from gnomon.core.types import AppInfo, BaseAdapter, Capabilities, Health, KeySpec, now
 
 HEAD = (0x7D, 0x47, 0x7F)            # mido strips F0/F7
-CMD_PING, CMD_DUMP = 0x01, 0x04
+CMD_PING, CMD_DUMP, CMD_PREVIEW = 0x01, 0x04, 0x05
+# the preview chord (decision 109): an open C major (C3 G3 E4), soft enough for pads and keys,
+# low enough to say something about a bass; held 1.5 s
+PREVIEW_NOTES, PREVIEW_VEL, PREVIEW_TENTHS = (48, 55, 64), 96, 15
 
 FIX_PORTS = ("loopMIDI isn't running, or it has no 'Gnomon out' port. Start loopMIDI; "
              "it needs two ports: 'loopMIDI Port' and 'Gnomon out'.")
@@ -116,6 +119,7 @@ class FlScriptAdapter(BaseAdapter):
         self._seq = 0
         self._health = Health("down", "not started")
         self.rtt_ms: float | None = None
+        self._send_lock = threading.Lock()            # ping, dump and previews come from different threads
 
     def matches(self, app: AppInfo) -> bool:
         return app.key == "fl"
@@ -173,7 +177,15 @@ class FlScriptAdapter(BaseAdapter):
 
     def command(self, cmd: int, *args: int) -> None:
         if self._out is not None:
-            self._out.send(mido.Message("sysex", data=(0x7D, 0x47, cmd) + tuple(a & 0x7F for a in args)))
+            with self._send_lock:
+                self._out.send(mido.Message("sysex", data=(0x7D, 0x47, cmd) + tuple(a & 0x7F for a in args)))
+
+    def preview(self) -> bool:
+        """A short chord on the selected channel, played by the FL script like pressed keys."""
+        if self._out is None or not self._health.ok:
+            return False
+        self.command(CMD_PREVIEW, PREVIEW_VEL, PREVIEW_TENTHS, *PREVIEW_NOTES)
+        return True
 
     def describe(self) -> list[KeySpec]:
         k = KeySpec

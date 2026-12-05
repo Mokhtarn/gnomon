@@ -142,8 +142,11 @@ sound or preset, a colour, a font, a chart style): a choice of taste, with no ri
 Gnomon then shows the options and a "Use this one" button, lets the user try as many as \
 they like (nothing they try counts as a mistake or a detour), and moves on only when they \
 press it. done_when "" and hold false. Its caption says what to try ("Try pads; keep one you \
-like") and its why says how to try them (step through presets while playing a note). Don't \
-use it when the request already names the thing, or for steps with a right answer.
+like") and its why says how to try them (step through presets while playing a note). Its \
+target is the control the user steps through options with (a plugin's preset name or \
+arrows, a style gallery), or empty: never an item that disappears once it's opened (a \
+pack or folder in a list). Don't use it when the request already names the thing, or for \
+steps with a right answer.
 - options: for an explore step, 2-6 things to try, each an exact name from the installed \
 content (the summary and the matches sent with the request) or from the screen. Never invent \
 a name: if nothing listed fits, give the folder or category to look in instead. Empty for \

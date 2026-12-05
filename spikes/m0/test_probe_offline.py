@@ -46,7 +46,8 @@ def fake_modules(state):
     plugins.getParamValue = lambda p, t, s: [0.25, 0.5][p]
 
     channels = types.ModuleType("channels")
-    channels.selectedChannel = lambda: 0
+    channels.selectedChannel = lambda canBeNone=0, offset=0, indexGlobal=0: 0
+    channels.midiNoteOn = lambda ch, note, vel, slot=-1: state["calls"].append(("note", ch, note, vel))
     channels.channelCount = lambda: 1
     channels.getChannelName = lambda c: "Piano"
     channels.getTargetFxTrack = lambda c: 1
@@ -132,6 +133,29 @@ def main():
     recv_all(socks[probe.REPLY_PORT])
     check(state["calls"] == [("mi", 1, 1, 2000), ("cr", 0, 0, 4, 1, 1000)],
           f"highlight commands call FL ({state['calls']})")
+
+    # preview (decision 109): notes on the selected channel, released by OnIdle after d*100 ms
+    state["calls"].clear()
+    clock = [1000.0]
+    probe._now = lambda: clock[0]
+    probe.OnSysEx(Ev([0xF0, 0x7D, 0x47, 0x05, 90, 12, 48, 55, 64, 0xF7]))
+    r = recv_all(socks[probe.REPLY_PORT])
+    check(state["calls"] == [("note", 0, 48, 90), ("note", 0, 55, 90), ("note", 0, 64, 90)]
+          and r and r[0]["kind"] == "preview" and r[0]["ok"], f"preview plays the chord ({state['calls']}, {r})")
+    clock[0] += 0.5
+    probe.OnIdle()
+    check(len(state["calls"]) == 3, "notes still held before their time")
+    clock[0] += 1.0
+    probe.OnIdle()
+    check(state["calls"][3:] == [("note", 0, 48, 0), ("note", 0, 55, 0), ("note", 0, 64, 0)],
+          f"notes released after 1.2 s ({state['calls'][3:]})")
+    probe.OnSysEx(Ev([0xF0, 0x7D, 0x47, 0x05, 90, 50, 60, 0xF7]))
+    probe.OnSysEx(Ev([0xF0, 0x7D, 0x47, 0x05, 90, 50, 62, 0xF7]))
+    check(("note", 0, 60, 0) in state["calls"], "a new preview cuts the last one")
+    probe.OnDeInit()
+    check(("note", 0, 62, 0) in state["calls"] and not probe._note_offs, "nothing left hanging on exit")
+    recv_all(socks[probe.REPLY_PORT]); recv_all(socks[probe.PORT])
+    probe._now = __import__("time").time
 
     other = Ev([0xF0, 0x41, 0x10, 0xF7])
     probe.OnSysEx(other)

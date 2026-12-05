@@ -44,7 +44,7 @@ uv run python -m gnomon.lab.try_request --context fl_project4 "your request"    
   - a request it can't do;
   - something that needs a hidden panel in FL.
 
-**Option B: live, in the app (Windows, Excel; FL also needs loopMIDI).** Follow [README.md](README.md), "Run the app". Open `gnomon/fixtures/chart_data.xlsx` or `presentation/demo/Orders.xlsx`, press Ctrl+Alt+G, and ask for anything. Watch three things:
+**Option B: live, in the app (Windows, Excel; FL also needs loopMIDI).** Follow [DEMO.md](DEMO.md): setup, demo files and a few chosen tasks. Open `gnomon/fixtures/chart_data.xlsx` or `presentation/demo/Orders.xlsx`, press Ctrl+Alt+G, and ask for anything. Watch three things:
 - how fast the next ring appears after you act;
 - what happens when you do something off-script (the amber card: Resume or Reroute);
 - what happens when you make a known mistake (a one-line correction).

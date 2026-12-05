@@ -8,6 +8,7 @@ EECE 503P/798S, Fall 2026, **application path**. One-person team: Mokhtar Nasser
 
 | If you want… | Read |
 |---|---|
+| **To try it yourself in ~20 minutes** (setup, demo files, a few chosen tasks in Excel, Word and FL, then explore) | [DEMO.md](DEMO.md) |
 | **A two-hour review route** (rerun, try your own request, the depth story, assumptions to challenge) | [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) |
 | The evidence for each of the 13 rubric criteria, with rerun commands | [EVALUATION.md](EVALUATION.md) |
 | The report (problem, design, results, limits) | [REPORT.md](REPORT.md) |
@@ -69,7 +70,6 @@ uv run python -m gnomon.lab.traces ../evaluation/traces/*   # the trace summary 
 | `research/` | Experiments and measurements, including the independent (Codex, blind) planner evaluation in `research/codex-eval/` |
 | `docs/` | Architecture, adapter interface, decisions |
 | `MILESTONE0–3.md`, `PLAN.md` | The plan and each milestone's progress and live runs |
-| `HANDOFF.md` | Working notes between sessions (process record) |
 | `spikes/` | Milestone 0 measurement code |
 
 ## How it was built

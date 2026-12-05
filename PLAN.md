@@ -1,6 +1,6 @@
 # Gnomon plan
 
-Status: proposed 2026-11-16 (second version, general purpose), not yet approved. Once approved, this replaces the "Agreed architecture" and "NEXT STEP" sections of `HANDOFF.md`. The goals, the clicky-windows verdict and the HeyClicky research in `HANDOFF.md` still stand.
+Status: proposed 2026-11-16 (second version, general purpose), not yet approved. Once approved, this replaces the "Agreed architecture" and "NEXT STEP" sections of the working notes. The goals, the clicky-windows verdict and the HeyClicky research in `HANDOFF.md` still stand.
 
 ## Changes from the user, 2026-11-28 (these override the sections below)
 

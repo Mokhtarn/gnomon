@@ -63,7 +63,7 @@ HOTKEYS = {"ask": "ctrl+alt+g", "why": "ctrl+alt+w", "stop": "ctrl+alt+x", "pick
            "resume": "ctrl+alt+r", "quit": "ctrl+alt+q"}
 BAR_ESC = "esc"                # registered only while the command bar is open, so it works without focus
 # Stop planning once total recorded API spend reaches this (the prepaid credit); raise it after a top-up.
-BUDGET = float(os.environ.get("GNOMON_BUDGET", "9.6"))       # ledger $3.80 + $5.87 left (2026-12-03)
+BUDGET = float(os.environ.get("GNOMON_BUDGET", "14.6"))      # ledger $9.63 at the cap + $5 top-up (2026-12-05)
 # Planner calls after the last step, per request: so a goal that can't be met, or a model that
 # keeps looking, can't loop (each is a full planner call, ~$0.05)
 MAX_CONTINUES = {"goal": 2, "look": 3}

@@ -2,6 +2,8 @@
 
 Status: current as of Milestone 2 (2026-12-02). First drafted 2026-11-29 from `research/m0-findings.md`, built in Milestone 1, extended in Milestone 2 with the planner, the command bar, streaming plans, richer Office facts, the goal check and look steps. Decisions are referenced by number from `docs/DECISIONS.md`.
 
+**Start with [ARCHITECTURE.md](ARCHITECTURE.md)** (2026-12-05): the up-to-date overview, every model call, the plan and event-log formats, the Failure Matrix and the security boundary. This file stays the detailed reference for adapters, facts, pointing, conditions and the engine.
+
 ## The pieces
 
 ```

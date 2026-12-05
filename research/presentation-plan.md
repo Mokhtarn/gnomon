@@ -37,7 +37,7 @@ The grading handouts are in `course/` (local only, git-ignored): `grading-slides
 | 1:00–4:30 | **Live demo in FL.** Press Ctrl+Alt+G and ask for a soft synth for a fading-in intro, then answer its clarifying question. The ring goes to "+", you click, and it moves on by itself. **Say aloud: "I didn't press next; it read the app."** Then FLEX, then the preset explore step with Hear it, then a side question with Show me, then Done. **Three points:** it moves on by itself, it never clicks for you, you can ask it anything mid-task | The representative case; the expected final state is a new FLEX channel with a chosen preset |
 | 4:30–6:00 | **Architecture.** Adapters give facts. Opus 5.5 fast plans once. The local engine moves on in about 30 ms with no model call. Sonnet checks a step only where no fact can. Vision points with Haiku, then Sonnet. **Who decides:** the agent chooses the plan, the targets and the options; the rules enforce the schema, the repair round, checks on known facts only and no silent re-plans; the person approves every action, every Reroute and every Done | Agentic decisions |
 | 6:00–7:30 | **Evidence.** Time to step 1: 1.85 s offline, 1.9–3.7 s live in the friend's run. Codex's blind evaluation of the models. Vision: 32 of 42 targets, 1 wrong ring (2%), median 1.3 s. The synth task cost about 10 cents in total. 174 tests. **The baseline: a tutorial, with no Gnomon. Not measured** | AgentOps |
-| 7:30–9:00 | **Failure: "Smigen Boom"** (run `20261205-024531`, at 426–515 s). Vision returned `found: false` three times because the sample was below the fold. The user asked where it was, the answer pointed at the Browser, and a mistake correction fired. **It didn't fake a ring.** Fix (decision 112): lead the user folder by folder, and look again after a scroll. **Second case:** "Total" against "total" failed the step's check, so text checks now ignore case. **Protected action:** Gnomon can't click or type; its only action is the Hear it preview | Failure, trace, recovery, security |
+| 7:30–9:00 | **Failure: "Smigen Boom"** (run `20261205-024531`, at 426–515 s). Vision returned `found: false` three times because the sample was below the fold (48 s with no ring, 434–482 s). The user asked where it was, the answer pointed at the Browser, and the user scrolled and dragged the right sample at 514 s. **It didn't fake a ring.** Correction from reading the trace on 12-05: the "That's another sound" at 515.1 s was a *false* mistake. FL briefly names a loading sample "Sampler", and 0.1 s later the name became "Smigen Boom SFX" and Gnomon advanced (29 ms after the drop). It's the known, unfixed "Sampler" bug. The deck says so Fix (decision 112): lead the user folder by folder, and look again after a scroll. **Second case:** "Total" against "total" failed the step's check, so text checks now ignore case. **Protected action:** Gnomon can't click or type; its only action is the Hear it preview | Failure, trace, recovery, security |
 | 9:00–10:00 | **Limits.** One app at a time; adapters needed; 5–20 cents a task on Opus; Windows only; no user study. **The decision it changes:** a few hundred lines of adapter make a guide instant and certain. Close on the opening line | Limits; the decision |
 
 ## Q&A answers to have ready
@@ -57,17 +57,13 @@ The grading handouts are in `course/` (local only, git-ignored): `grading-slides
   - The user made the product decisions, logged in `docs/DECISIONS.md`: the user does every action, off-script handling and no nagging, explore steps, dropping Blender.
   - The user also designed the blind evaluation and ran the live tests.
 
-## Slides (about 7)
+## Slides (built 12-05 ~05:30: `presentation/Gnomon.pptx`, from `presentation/build_deck.js`)
 
-1. Title and the one line
-2. The problem
-3. Demo (switch to the live screen)
-4. Architecture and who decides
-5. Evidence
-6. The failure trace
-7. Limits and the close
+The user's edits at ~05:00: no "Not measured yet" on slides, "it would change if" keeps only "no readable state" (vision getting fast is obvious), no "My part" (solo), more engineering, mention side questions.
 
-The poster uses the same diagram, the numbers, the failure trace and a QR code to the video.
+Main (12): title · who needs this · demo · how it works · **inside a step** (the real FLEX step) · **side questions** · the decision (facts, < 30 ms vs 2.7 s) · evidence · where it fails (Smigen Boom) · **recovery** (Failure Matrix) · limits · close. Backup: the pointing ladder · Copilot Vision. The three bold ones are drafts for the user to keep or cut. The title slide's notes carry the minute-by-minute timing.
+
+Architecture and API documentation for the session: `docs/ARCHITECTURE.md`.
 
 ## Gaps to state plainly
 

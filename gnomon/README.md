@@ -4,6 +4,8 @@ A guide that sits on top of Windows apps and points at the next control. You do 
 
 Needs an Anthropic API key in `.env` at the repo root or in `gnomon/.env` (`ANTHROPIC_API_KEY=...`, git-ignored). Planning stops once recorded spend reaches `GNOMON_BUDGET` dollars (default 4.9; the ledger is `%LOCALAPPDATA%\Gnomon\spend.jsonl`).
 
+Architecture and API documentation: [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).
+
 ## Run
 
 ```

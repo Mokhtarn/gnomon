@@ -95,7 +95,7 @@ function dot(slide, x, y, d, color, name) {
   slide.addShape(pres.shapes.OVAL, { x, y, w: d, h: d, fill: { color }, line: { type: "none" }, objectName: name });
 }
 // Progress: the card's own step dots. Done = grey, current = blue pill, ahead = dark.
-const MAIN = 15;
+const MAIN = 16;
 function progress(slide, i) {
   let x = 0.6;
   for (let k = 0; k < MAIN; k++) {
@@ -350,38 +350,38 @@ If anything breaks: say what broke, then replay a logged run or the backup video
     s.addText("03  ·  ALTERNATIVES", { placeholder: "kicker" });
     s.addText("What a beginner can use today", { placeholder: "title" });
 
-    const hdr = ["", "Points on your screen", "Knows you did the step", "You make the clicks", "Works in"];
+    const hdr = ["", "Points on your screen", "Knows you did the step", "You make the clicks", "Each step costs", "Works in"];
     const data = [
-      ["Tutorial video", "in the video, not yours", "no", "yes", "any app"],
-      ["Chatbot + screenshot", "describes it in words", "no: you screenshot again", "yes", "any app"],
-      ["Gopher, inside FL Studio", "no: answers in its own panel", "—", "2026: it does it for you", "FL Studio only"],
-      ["HeyClicky", "yes: its cursor flies there", "no: looks only when you ask", "yes", "any app · voice"],
-      ["Copilot Vision, Highlights", "yes: highlights the control", "usually not: you ask again", "yes", "any window · voice · M365"],
-      ["Computer-use agent", "no: it acts itself", "yes", "no: it clicks for you", "any app"],
-      ["Gnomon", "yes: a ring on the control", "yes: from the app, ~60 ms", "yes", "apps with an adapter"],
+      ["Tutorial video", "in the video, not yours", "no", "yes", "nothing", "any app"],
+      ["Chatbot + screenshot", "describes it in words", "no: screenshot again", "yes", "a screenshot + a model call", "any app"],
+      ["Gopher, in FL Studio", "no: answers in its panel", "—", "2026: it does it", "—", "FL Studio only"],
+      ["HeyClicky", "yes: its cursor flies there", "no: only when you ask", "yes", "a screenshot + a model call", "any app · voice"],
+      ["Copilot Vision", "yes: highlights the control", "usually not: ask again", "yes", "a model call on the screen", "any window · voice · M365"],
+      ["Computer-use agent", "no: it acts itself", "yes", "no: it clicks", "a screenshot + a model call", "any app"],
+      ["Gnomon", "yes: a ring on it", "yes: from the app", "yes", "nothing: a fact check", "any app; instant with an adapter"],
     ];
     const bottom = (c) => [{ type: "none" }, { type: "none" }, { pt: 0.75, color: c }, { type: "none" }];
-    const rowsT = [hdr.map((h) => ({ text: h, options: { color: K.mute, fontSize: 11, border: bottom(H.accent4) } }))];
+    const rowsT = [hdr.map((h) => ({ text: h, options: { color: K.mute, fontSize: 10.5, border: bottom(H.accent4) } }))];
     data.forEach((r, i) => {
       const last = i === data.length - 1;
       rowsT.push(r.map((v, j) => ({ text: v, options: {
-        color: last ? K.ink : j === 0 ? K.ink : K.dim, fontFace: last || j === 0 ? F.semi : F.body, fontSize: 12.5,
+        color: last ? K.ink : j === 0 ? K.ink : K.dim, fontFace: last || j === 0 ? F.semi : F.body, fontSize: 11.5,
         border: bottom(last ? H.dk1 : H.accent6) } })));
     });
     const ty = 1.7, hh = 0.4, rh = 0.46;
     ring(s, 0.5, ty + hh + 6 * rh + 0.02, 12.3, rh - 0.04, H.accent1, "ring on gnomon row", 0.08);
-    s.addTable(rowsT, { x: 0.6, y: ty, w: 12.1, colW: [2.75, 2.55, 2.45, 2.0, 2.35], rowH: [hh, rh, rh, rh, rh, rh, rh, rh],
+    s.addTable(rowsT, { x: 0.6, y: ty, w: 12.1, colW: [1.95, 2.05, 1.9, 1.45, 2.2, 2.55], rowH: [hh, rh, rh, rh, rh, rh, rh, rh],
       margin: [0, 0.08, 0, 0.08], valign: "middle", fontFace: F.body, fill: { color: H.dk1, transparency: 100 }, objectName: "alternatives table" });
 
     const cards = [
-      ["WHERE IT WINS", K.good, "HeyClicky and Copilot point too, but look only when you ask: after each click you ask again. Gnomon reads the app, so it knows the step is done and moves on in ~60 ms, and it catches a wrong click."],
-      ["WHERE IT LOSES", K.amber, "It needs an adapter per app. HeyClicky, Copilot and agents work on any app from day one, and can span several apps."],
+      ["WHERE IT WINS", K.good, "HeyClicky and Copilot point too, but look only when asked. Gnomon reads the app: it knows a step is done in ~60 ms, catches a wrong click, and steps cost nothing (synth task: ~10¢)."],
+      ["WHERE IT LOSES", K.amber, "Without an adapter it falls back to accessibility and vision: slower, less sure. One app per task (its own dialogs, like Save As, are fine); the others can span apps."],
     ];
     cards.forEach(([k, c, t], i) => {
       const x = 0.6 + i * 6.15;
-      box(s, x, 5.58, 5.95, 1.15, { rectRadius: 0.1, objectName: "alt card " + (i + 1) });
-      kickerLabel(s, k, x + 0.22, 5.7, 4, c);
-      T(s, t, { x: x + 0.22, y: 5.96, w: 5.5, h: 0.7, fontSize: 13, color: K.dim });
+      box(s, x, 5.55, 5.95, 1.25, { rectRadius: 0.1, objectName: "alt card " + (i + 1) });
+      kickerLabel(s, k, x + 0.22, 5.66, 4, c);
+      T(s, t, { x: x + 0.22, y: 5.92, w: 5.55, h: 0.8, fontSize: 12.5, color: K.dim });
     });
 
     progress(s, 4);
@@ -466,9 +466,72 @@ Sources (checked 2026-12-04/05): Microsoft support, "Get started with vision in 
     s.addNotes(
 `Architecture.
 "Adapters turn the app into facts: Excel and Word through COM, FL through a MIDI script, anything else through UI Automation."
-"Opus 5.5 fast plans once. Each step carries a check written on those facts. From then on a local engine re-checks the facts on every change and moves on in about 30 milliseconds, with no model call."
+"Opus 5.5 fast plans once. Each step carries a check written on those facts. From then on a local engine re-checks the facts on every change and moves on in about 60 milliseconds (median 56 ms), with no model call."
 "Models come back only where a fact can't answer: Sonnet checks a step from a screenshot, vision finds a control no adapter can name, and side questions."
 Who decides: the agent picks the plan, targets and options. The rules enforce the schema, one repair round, checks on known facts only, no silent re-plans. You approve every action, every Reroute, every Done.`);
+  }
+
+  // =====================================================================
+  // 4b. The planner and the adapters: what goes in, what comes out
+  // =====================================================================
+  {
+    const s = content("How it works");
+    s.addText("05  ·  THE PLANNER AND THE ADAPTERS", { placeholder: "kicker" });
+    s.addText("What the planner gets, and what it decides", { placeholder: "title" });
+
+    const cols = [
+      ["AN ADAPTER", "One small class per app, the only app-specific code. Word 411 lines, Excel 605, FL ~990.", [
+        ["Facts", "what it reads and means; every change, live"],
+        ["Pointing", "an exact box, or the panel it’s in"],
+        ["Content", "what’s installed: FL’s presets, packs, plugins"],
+        ["Know-how", "a short primer on how the app works"],
+      ], K.good],
+      ["THE PLANNER GETS", "Gathered while you type; the stable parts are cached.", [
+        ["Your request", "and this window’s last few requests"],
+        ["A screenshot", "of the app window"],
+        ["The facts now", "and the list of facts it may use"],
+        ["Controls and content", "named controls on screen, matching presets"],
+      ], K.ring],
+      ["IT DECIDES", "Opus 5.5 fast, once, streamed: step 1 shows in ~1.9 s.", [
+        ["Plan, ask or recipe", "one question with choices when it must"],
+        ["Each step", "what to click, why, and where (the target)"],
+        ["When it’s done", "a condition on facts the engine checks"],
+        ["Mistakes to catch", "and where the user should choose by ear"],
+      ], K.amber],
+    ];
+    const cw = 3.85, cg = 0.28, cy = 1.75, ch = 4.0;
+    cols.forEach(([k, sub, items, c], i) => {
+      const x = 0.6 + i * (cw + cg);
+      box(s, x, cy, cw, ch, { rectRadius: 0.12, objectName: "col " + k });
+      kickerLabel(s, k, x + 0.25, cy + 0.22, cw - 0.5, c);
+      T(s, sub, { x: x + 0.25, y: cy + 0.52, w: cw - 0.5, h: 0.62, fontSize: 11.5, color: K.mute });
+      items.forEach(([a, b], j) => {
+        const y = cy + 1.25 + j * 0.68;
+        dot(s, x + 0.25, y + 0.1, 0.1, c, `${k} dot ${j + 1}`);
+        T(s, a, { x: x + 0.47, y, w: cw - 0.7, h: 0.28, fontFace: F.semi, fontSize: 13.5 });
+        T(s, b, { x: x + 0.47, y: y + 0.28, w: cw - 0.7, h: 0.3, fontSize: 11.5, color: K.dim });
+      });
+      if (i < 2) arrow(s, x + cw + 0.03, cy + ch / 2, x + cw + cg - 0.03, cy + ch / 2, K.mute, "arrow col " + (i + 1));
+    });
+
+    box(s, 0.6, 5.98, 12.1, 0.68, { rectRadius: 0.1, fill: { color: K.bg }, line: { color: K.surf2, width: 1 }, objectName: "checks strip" });
+    T(s, [
+      { text: "From today’s run:  ", options: { fontFace: F.semi, color: K.ink } },
+      { text: "FL’s script reports ", options: { color: K.dim } },
+      { text: "plugin.focused", options: { fontFace: F.mono, color: K.ink, fontSize: 12 } },
+      { text: "; the plan’s step waited for ", options: { color: K.dim } },
+      { text: "plugin.focused == \"FLEX\"", options: { fontFace: F.mono, color: K.ring, fontSize: 12 } },
+      { text: " and moved on 0.35 s after the click, with no model call.", options: { color: K.dim } },
+    ], { x: 0.85, y: 5.98, w: 11.7, h: 0.68, fontSize: 12.5, valign: "middle" });
+
+    progress(s, 6);
+    s.addNotes(
+`The planner and the adapters.
+An adapter is the only app-specific code: one small Python class per app. It says which facts it can read and what each means, publishes every change live, finds a control (an exact box in Office, the right panel in FL), and for FL also lists what's installed (presets, packs, plugins) plus a short primer. Word 411 lines, Excel 605, FL about 990.
+The planner gets: the request and this window's last few requests; a screenshot of the app window; the facts now and the catalogue of facts it may use in conditions; the named controls on screen; and the installed content matching the request. The catalogue and primer are the same on every request, so they're a cached block.
+It decides, once and streamed so step 1 shows in about 1.9 s: plan, ask one question with choices, or use a hand-verified recipe. Each step: caption, why, target (label, where, hover names), done_when as a condition on facts, mistakes to catch, and explore steps where the user picks by ear.
+Then local checks: every condition must use known facts, every target must be pointable; one repair round if not. After that the engine runs the plan without the model.
+Example from today: done_when 'plugin.focused == "FLEX"' — FL's script reports that, so the step moved on 0.35 s after the click.`);
   }
 
   // =====================================================================
@@ -476,7 +539,7 @@ Who decides: the agent picks the plan, targets and options. The rules enforce th
   // =====================================================================
   {
     const s = content("How it works");
-    s.addText("05  ·  INSIDE A STEP  ·  FROM THE PLAN IN RUN 20261205-024531", { placeholder: "kicker" });
+    s.addText("06  ·  INSIDE A STEP  ·  FROM THE PLAN IN RUN 20261205-024531", { placeholder: "kicker" });
     s.addText("Each step carries its own proof that it’s done", { placeholder: "title" });
 
     box(s, 0.6, 1.9, 6.0, 3.55, { rectRadius: 0.12, fill: { color: K.bg }, line: { color: K.surf2, width: 1 }, objectName: "code panel" });
@@ -517,7 +580,7 @@ Who decides: the agent picks the plan, targets and options. The rules enforce th
       if (k < 3) T(s, "›", { x: x + 2.86, y: 5.95, w: 0.23, h: 0.6, fontSize: 16, color: K.mute, align: "center", valign: "middle" });
     });
 
-    progress(s, 6);
+    progress(s, 7);
     s.addNotes(
 `[NEW, DRAFT: keep or cut] The engineering core in one step.
 This is the real FLEX step Opus wrote in the friend's run (plan cost $0.064; step 1 on screen at 1.91 s).
@@ -533,7 +596,7 @@ Before a step shows: it's streamed (step 1 shows while the rest is written), che
   // =====================================================================
   {
     const s = content("How it works");
-    s.addText("06  ·  ASK IT ANYTHING, MID-TASK", { placeholder: "kicker" });
+    s.addText("07  ·  ASK IT ANYTHING, MID-TASK", { placeholder: "kicker" });
     s.addText("A side question never derails the task", { placeholder: "title" });
 
     // mock question popup
@@ -577,7 +640,7 @@ Before a step shows: it's streamed (step 1 shows while the rest is written), che
     ], { x: 6.8, y: 5.1, w: 5.9, h: 0.7, fontSize: 13 });
     T(s, "It never touches the engine, so the running task can’t break.", { x: 6.8, y: 5.95, w: 5.9, h: 0.3, fontFace: F.semi, fontSize: 13, color: K.good });
 
-    progress(s, 7);
+    progress(s, 8);
     s.addNotes(
 `[NEW, DRAFT: keep or cut] Side questions.
 Two real questions from the friend's run 20261205-024531:
@@ -593,7 +656,7 @@ This is what screenshot-and-chat can't do: you never have to explain what you're
   // =====================================================================
   {
     const s = content("How it works");
-    s.addText("07  ·  THE DECISION I DEFEND", { placeholder: "kicker" });
+    s.addText("08  ·  THE DECISION I DEFEND", { placeholder: "kicker" });
     s.addText("Check each step with facts, not screenshots", { placeholder: "title" });
 
     ring(s, 0.6, 1.95, 5.85, 2.75, H.accent1, "ring on fact check", 0.16);
@@ -621,7 +684,7 @@ This is what screenshot-and-chat can't do: you never have to explain what you're
       { text: "Then there are no facts to read, and Gnomon falls back to UI Automation and vision: already built, but slower and less certain.", options: { color: K.dim } },
     ], { x: 0.6, y: 5.9, w: 12.1, h: 0.5, fontSize: 14 });
 
-    progress(s, 8);
+    progress(s, 9);
     s.addNotes(
 `The one decision I defend: facts over pixels.
 Numbers, all from the friend's run 20261205-024531:
@@ -639,7 +702,7 @@ Backup decision if asked: the model choice. Codex scored six models blind; Opus 
   pres.addSection({ title: "Evidence" });
   {
     const s = content("Evidence");
-    s.addText("08  ·  EVIDENCE", { placeholder: "kicker" });
+    s.addText("09  ·  EVIDENCE", { placeholder: "kicker" });
     s.addText("What’s measured", { placeholder: "title" });
 
     const tiles = [
@@ -685,7 +748,7 @@ Backup decision if asked: the model choice. Codex scored six models blind; Opus 
     ], { x: 8.6, y: 4.1, w: 4.1, h: 1.5, fontSize: 14, paraSpaceAfter: 8 });
     T(s, "research/codex-eval/report.md", { x: 8.6, y: 5.75, w: 4.1, h: 0.3, fontFace: F.mono, fontSize: 11, color: K.mute });
 
-    progress(s, 9);
+    progress(s, 10);
     s.addNotes(
 `Evidence.
 - Time to step 1: 1.86 s median offline (n = 10, the blind eval), 1.9–3.7 s live in the friend's run.
@@ -700,7 +763,7 @@ If asked about gaps: there's no tutorial baseline on the same task yet, one real
   // =====================================================================
   {
     const s = content("Evidence");
-    s.addText("09  ·  WHERE IT FAILS  ·  RUN 20261205-024531", { placeholder: "kicker" });
+    s.addText("10  ·  WHERE IT FAILS  ·  RUN 20261205-024531", { placeholder: "kicker" });
     s.addText("A sample Gnomon couldn’t see", { placeholder: "title" });
 
     const x0 = 0.9, x1 = 12.4, t0 = 420, t1 = 518, ly = 2.95;
@@ -740,7 +803,7 @@ If asked about gaps: there's no tutorial baseline on the same task yet, one real
         { x: x + 0.25, y: 4.92, w: 3.6, h: 1.75, fontSize: 12.5, color: K.dim, lineSpacingMultiple: 1.05 });
     });
 
-    progress(s, 10);
+    progress(s, 11);
     s.addNotes(
 `The failure, from the trace: gnomon/runs/20261205-024531/events.jsonl, 422–515 s.
 - 422.8 s: step shown, "Drag Smigen Boom SFX onto the Channel Rack".
@@ -760,7 +823,7 @@ Protected action: Gnomon can't click or type. Its only action is the Hear it pre
   // =====================================================================
   {
     const s = content("Evidence");
-    s.addText("10  ·  RECOVERY", { placeholder: "kicker" });
+    s.addText("11  ·  RECOVERY", { placeholder: "kicker" });
     s.addText("What breaks, how Gnomon notices, what you see", { placeholder: "title" });
 
     const head = ["What breaks", "How Gnomon notices", "What it does", "What you see"];
@@ -785,7 +848,7 @@ Protected action: Gnomon can't click or type. Its only action is the Hear it pre
       { text: "It can’t click or type. Plan reads are checked to be read-only paths, and conditions are parsed, never run. Its one action is the Hear it preview.", options: { color: K.dim } },
     ], { x: 0.6, y: 6.25, w: 12.1, h: 0.5, fontSize: 13 });
 
-    progress(s, 11);
+    progress(s, 12);
     s.addNotes(
 `[NEW, DRAFT: keep or cut] The failure matrix, short version. Every row is built and logged in events.jsonl.
 - The highlighted row is the timeout case the rubric asks about: an Office adapter stuck inside a COM call. Its reading loop beats a heartbeat; once a second the app checks it; 5 s without a beat means stuck. A fresh adapter is started on the same app and swapped in only once it's up, with the plan's reads and a fresh snapshot. The task keeps running. At most one try per 20 s. Tested in test_watchdog.py (decision 96).
@@ -802,11 +865,11 @@ Safety: Gnomon can't click or type. Plan-declared reads must be read-only proper
   pres.addSection({ title: "Close" });
   {
     const s = content("Close");
-    s.addText("11  ·  LIMITS", { placeholder: "kicker" });
+    s.addText("12  ·  LIMITS", { placeholder: "kicker" });
     s.addText("What it can’t do yet", { placeholder: "title" });
 
     const lim = [
-      ["One app at a time", "a task can’t span FL and Excel"],
+      ["One app at a time", "a task can’t span FL and Excel; the app’s own dialogs (Save As) are fine"],
       ["Speed needs app state", "fast steps and step checks both read it; without it, vision and a ~2 s model check"],
       ["5–20¢ a task", "Opus fast planning; cheaper models planned worse"],
       ["Windows only", "COM, UI Automation, a Windows overlay"],
@@ -833,7 +896,7 @@ Safety: Gnomon can't click or type. Plan-declared reads must be read-only proper
       T(s, t, { x: x + 0.1, y: 6.08, w: 2.66, h: 0.55, fontSize: 12.5, color: K.dim, align: "center", valign: "middle" });
     });
 
-    progress(s, 12);
+    progress(s, 13);
     s.addNotes(
 `Limits: one app at a time; speed and step checks depend on the app exposing its state (where it exposes nothing, vision finds the control and a model checks the step, about 2 s instead of about 60 ms); 5–20 cents a task on Opus fast; Windows only; FL needs loopMIDI and the script; and it guides rather than does, on purpose.
 Privacy, said plainly: every plan sends a screenshot of the app window plus its contents (a sheet's cells, a document's outline) to Anthropic's API. Gnomon doesn't save screenshots (only the lab recorder does), and the question popup can go without one (Screen off), but planning always sends one, and nothing is redacted. The run logs keep typed requests, questions and file paths, locally and git-ignored. A fix would be a redaction pass and a local-only mode, which needs a local model.
@@ -846,7 +909,7 @@ If asked who built what: Claude Code wrote much of the code; I made the product 
   // =====================================================================
   {
     const s = content("Close");
-    s.addText("12  ·  NEXT APPS", { placeholder: "kicker" });
+    s.addText("13  ·  NEXT APPS", { placeholder: "kicker" });
     s.addText("Any app that exposes its state can get an adapter", { placeholder: "title" });
 
     kickerLabel(s, "BUILT", 0.6, 1.98, 2);
@@ -886,7 +949,7 @@ If asked who built what: Claude Code wrote much of the code; I made the product 
     T(s, "Third-party plugin windows (VSTs) and remote desktops expose nothing: vision finds the control and a model checks the step, about 2 s each instead of about 60 ms.",
       { x: 2.6, y: 5.88, w: 9.9, h: 0.72, fontSize: 13, color: K.dim, valign: "middle" });
 
-    progress(s, 13);
+    progress(s, 14);
     s.addNotes(
 `Next apps. "Gnomon's speed comes from reading the app, so the question for any new app is what it exposes."
 Built: Word and Excel through COM; FL Studio through its MIDI controller scripting, over loopMIDI. That's the pattern: if FL had no scripting, there'd be no FL adapter.

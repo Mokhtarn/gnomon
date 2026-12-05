@@ -95,7 +95,7 @@ function dot(slide, x, y, d, color, name) {
   slide.addShape(pres.shapes.OVAL, { x, y, w: d, h: d, fill: { color }, line: { type: "none" }, objectName: name });
 }
 // Progress: the card's own step dots. Done = grey, current = blue pill, ahead = dark.
-const MAIN = 12;
+const MAIN = 13;
 function progress(slide, i) {
   let x = 0.6;
   for (let k = 0; k < MAIN; k++) {
@@ -250,6 +250,25 @@ If asked about a baseline: "I haven't timed the tutorial way against Gnomon on t
   }
 
   // =====================================================================
+  // 2b. The app, as a beginner sees it: full-bleed FL screenshot
+  // =====================================================================
+  {
+    const s = content("Opening");
+    // 1280x670 capture; cover the 13.333 x 7.5 slide, cropping the sides.
+    s.addImage({ path: path.join(__dirname, "assets", "fl-busy.jpg"), x: 0, y: 0, w: 7.5 * 1280 / 670, h: 7.5,
+      sizing: { type: "cover", w: 13.333, h: 7.5 }, altText: "FL Studio: browser, mixer with 16 inserts, playlist, toolbar",
+      objectName: "fl screenshot" });
+    box(s, 0.6, 6.35, 5.6, 0.62, { rectRadius: 0.31, fill: { color: K.bg, transparency: 8 },
+      line: { color: K.ring, width: 1.25 }, objectName: "caption pill",
+      shadow: { type: "outer", color: "000000", blur: 20, offset: 4, angle: 90, opacity: 0.6 } });
+    T(s, "Now find where to add a soft synth.", { x: 0.85, y: 6.35, w: 5.2, h: 0.62, fontSize: 18, valign: "middle" });
+    s.addNotes(
+`0:50. Let it land. Say nothing for two or three seconds.
+"This is FL Studio. One project, one view. You want a soft synth for an intro. Where do you click?"
+Pause. "That's the problem. Let me show you Gnomon doing it."`);
+  }
+
+  // =====================================================================
   // 3. Demo
   // =====================================================================
   pres.addSection({ title: "Demo" });
@@ -304,7 +323,7 @@ If asked about a baseline: "I haven't timed the tutorial way against Gnomon on t
       T(s, w, { x, y: 5.85, w: 1.96, h: 0.5, fontFace: F.semi, fontSize: 12, align: "center", valign: "middle" });
     });
 
-    progress(s, 2);
+    progress(s, 3);
     s.addNotes(
 `0:50–4:00. Switch to the live screen now.
 Staged beforehand: loopMIDI, then FL with an empty project and the Gnomon script reloaded. Gnomon started, one warm-up request done. No game running, notifications off.
@@ -386,7 +405,7 @@ If anything breaks: say what broke, then replay run 20261205-024531 or the backu
       T(s, b, { x: x + 0.25, y: 6.15, w: 3.6, h: 0.5, fontSize: 12, color: K.dim });
     });
 
-    progress(s, 3);
+    progress(s, 4);
     s.addNotes(
 `Architecture.
 "Adapters turn the app into facts: Excel and Word through COM, FL through a MIDI script, anything else through UI Automation."
@@ -441,7 +460,7 @@ Who decides: the agent picks the plan, targets and options. The rules enforce th
       if (k < 3) T(s, "›", { x: x + 2.86, y: 5.95, w: 0.23, h: 0.6, fontSize: 16, color: K.mute, align: "center", valign: "middle" });
     });
 
-    progress(s, 4);
+    progress(s, 5);
     s.addNotes(
 `[NEW, DRAFT: keep or cut] The engineering core in one step.
 This is the real FLEX step Opus wrote in the friend's run (plan cost $0.064; step 1 on screen at 1.91 s).
@@ -501,7 +520,7 @@ Before a step shows: it's streamed (step 1 shows while the rest is written), che
     ], { x: 6.8, y: 5.1, w: 5.9, h: 0.7, fontSize: 13 });
     T(s, "It never touches the engine, so the running task can’t break.", { x: 6.8, y: 5.95, w: 5.9, h: 0.3, fontFace: F.semi, fontSize: 13, color: K.good });
 
-    progress(s, 5);
+    progress(s, 6);
     s.addNotes(
 `[NEW, DRAFT: keep or cut] Side questions.
 Two real questions from the friend's run 20261205-024531:
@@ -545,7 +564,7 @@ This is what screenshot-and-chat can't do: you never have to explain what you're
       { text: "Then there are no facts to read, and Gnomon falls back to UI Automation and vision: already built, but slower and less certain.", options: { color: K.dim } },
     ], { x: 0.6, y: 5.9, w: 12.1, h: 0.5, fontSize: 14 });
 
-    progress(s, 6);
+    progress(s, 7);
     s.addNotes(
 `The one decision I defend: facts over pixels.
 Numbers, all from the friend's run 20261205-024531:
@@ -609,7 +628,7 @@ Backup decision if asked: the model choice. Codex scored six models blind; Opus 
     ], { x: 8.6, y: 4.1, w: 4.1, h: 1.5, fontSize: 14, paraSpaceAfter: 8 });
     T(s, "research/codex-eval/report.md", { x: 8.6, y: 5.75, w: 4.1, h: 0.3, fontFace: F.mono, fontSize: 11, color: K.mute });
 
-    progress(s, 7);
+    progress(s, 8);
     s.addNotes(
 `Evidence.
 - Time to step 1: 1.86 s median offline (n = 10, the blind eval), 1.9–3.7 s live in the friend's run.
@@ -664,7 +683,7 @@ If asked about gaps: there's no tutorial baseline on the same task yet, one real
         { x: x + 0.25, y: 4.92, w: 3.6, h: 1.75, fontSize: 12.5, color: K.dim, lineSpacingMultiple: 1.05 });
     });
 
-    progress(s, 8);
+    progress(s, 9);
     s.addNotes(
 `The failure, from the trace: gnomon/runs/20261205-024531/events.jsonl, 422–515 s.
 - 422.8 s: step shown, "Drag Smigen Boom SFX onto the Channel Rack".
@@ -709,7 +728,7 @@ Protected action: Gnomon can't click or type. Its only action is the Hear it pre
       { text: "It can’t click or type. Plan reads are checked to be read-only paths, and conditions are parsed, never run. Its one action is the Hear it preview.", options: { color: K.dim } },
     ], { x: 0.6, y: 6.25, w: 12.1, h: 0.5, fontSize: 13 });
 
-    progress(s, 9);
+    progress(s, 10);
     s.addNotes(
 `[NEW, DRAFT: keep or cut] The failure matrix, short version. Every row is built and logged in events.jsonl.
 - The highlighted row is the timeout case the rubric asks about: an Office adapter stuck inside a COM call. Its reading loop beats a heartbeat; once a second the app checks it; 5 s without a beat means stuck. A fresh adapter is started on the same app and swapped in only once it's up, with the plan's reads and a fresh snapshot. The task keeps running. At most one try per 20 s. Tested in test_watchdog.py (decision 96).
@@ -757,7 +776,7 @@ Safety: Gnomon can't click or type. Plan-declared reads must be read-only proper
       T(s, t, { x: x + 0.1, y: 6.08, w: 2.66, h: 0.55, fontSize: 12.5, color: K.dim, align: "center", valign: "middle" });
     });
 
-    progress(s, 10);
+    progress(s, 11);
     s.addNotes(
 `Limits: one app at a time; it needs an adapter per app (otherwise UI Automation and vision, slower); 5–20 cents a task on Opus fast; Windows only; FL needs loopMIDI and the script; and it guides rather than does, on purpose.
 Privacy, said plainly: every plan sends a screenshot of the app window plus its contents (a sheet's cells, a document's outline) to Anthropic's API. Gnomon doesn't save screenshots (only the lab recorder does), and the question popup can go without one (Screen off), but planning always sends one, and nothing is redacted. The run logs keep typed requests, questions and file paths, locally and git-ignored. A fix would be a redaction pass and a local-only mode, which needs a local model.
